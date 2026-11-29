@@ -64,7 +64,7 @@ describe('shared admin toolbar controls', () => {
         await trigger.trigger('click')
         await wrapper.get('.domain-dropdown-menu').trigger('click')
         expect(trigger.attributes('aria-expanded')).toBe('true')
-        document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
         await wrapper.vm.$nextTick()
         expect(trigger.attributes('aria-expanded')).toBe('false')
         await trigger.trigger('click')
@@ -73,7 +73,7 @@ describe('shared admin toolbar controls', () => {
         expect(trigger.attributes('aria-expanded')).toBe('false')
         wrapper.unmount()
         wrapper = null
-        expect(remove).toHaveBeenCalledWith('click', expect.any(Function))
-        expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function))
+        expect(remove).toHaveBeenCalledWith('pointerdown', expect.any(Function), true)
+        expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function), true)
     })
 })

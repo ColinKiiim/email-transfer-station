@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+import { useDismissable } from '@/utils/dismissable'
 import { adminApi } from '../admin-api'
 import AdminEmptyState from './AdminEmptyState.vue'
 import AdminRefreshButton from './AdminRefreshButton.vue'
@@ -37,17 +38,10 @@ const closeMenu = () => {
     activeMenuId.value = null
 }
 
-const handleDocumentClick = (event) => {
-    if (activeMenuId.value !== null && !event.target?.closest?.('.action-dropdown')) {
-        closeMenu()
-    }
-}
-
-const handleDocumentKeydown = (event) => {
-    if (event.key === 'Escape' && activeMenuId.value !== null) {
-        closeMenu()
-    }
-}
+useDismissable(() => activeMenuId.value !== null, {
+    contains: (target) => Boolean(target.closest?.('.action-dropdown.is-open')),
+    close: closeMenu,
+})
 
 const load = async () => {
     await refreshCodes()
@@ -175,15 +169,11 @@ onMounted(() => {
     load().catch((reason) => {
         if (!disposed) error.value = reason?.message || t('failed')
     })
-    window.addEventListener('click', handleDocumentClick)
-    window.addEventListener('keydown', handleDocumentKeydown)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 })
 
 onBeforeUnmount(() => {
     disposed = true
-    window.removeEventListener('click', handleDocumentClick)
-    window.removeEventListener('keydown', handleDocumentKeydown)
     document.removeEventListener('visibilitychange', handleVisibilityChange)
     clearScheduledTimer()
 })
@@ -283,7 +273,7 @@ onBeforeUnmount(() => {
                             aria-haspopup="menu"
                             :aria-label="tRes('moreActions')"
                             :title="tRes('moreActions')"
-                            @click.stop="toggleMenu(row.id)">
+                            @click="toggleMenu(row.id)">
                             {{ tRes('more') }}
                             <span class="dropdown-arrow" aria-hidden="true">
                                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">

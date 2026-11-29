@@ -1,6 +1,7 @@
 <script setup>
 import { Transition, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+import { useDismissable } from '@/utils/dismissable'
 
 import MailContentRenderer from '../../components/MailContentRenderer.vue'
 import { formatNumber, statusClass } from '../admin-formatters'
@@ -56,14 +57,10 @@ const clearAllMailFilters = () => {
     }
 }
 
-const handleClickOutside = (e) => {
-    if (selectDropdownRef.value && !selectDropdownRef.value.contains(e.target)) {
-        showSelectMenu.value = false
-    }
-    if (readerMenuRef.value && !readerMenuRef.value.contains(e.target)) {
-        showReaderMenu.value = false
-    }
-}
+useDismissable(() => showSelectMenu.value, {
+    contains: (target) => Boolean(selectDropdownRef.value?.contains(target)),
+    close: () => { showSelectMenu.value = false },
+})
 
 const handleSelectAllToggle = () => {
     if (props.model.isAllVisibleSelected || props.model.isSomeVisibleSelected || props.model.selectedMailCount > 0) {
@@ -123,6 +120,10 @@ const openAdjacentMail = async (step) => {
 
 const showReaderMenu = ref(false)
 const readerMenuRef = ref(null)
+useDismissable(() => showReaderMenu.value, {
+    contains: (target) => Boolean(readerMenuRef.value?.contains(target)),
+    close: () => { showReaderMenu.value = false },
+})
 
 const setRenderMode = (mode) => {
     props.model.ui.mailRenderMode = mode
@@ -168,11 +169,9 @@ const handleRowFocusOut = (event, row) => {
 }
 
 onMounted(() => {
-    window.addEventListener('click', handleClickOutside)
     syncHeaderCheckbox()
 })
 onBeforeUnmount(() => {
-    window.removeEventListener('click', handleClickOutside)
     props.actions.cancelPrefetchMail?.()
 })
 
@@ -255,7 +254,7 @@ defineExpose({
                         <button type="button" class="mail-select-all-arrow"
                             :aria-label="t('selectionOptions')"
                             :aria-expanded="showSelectMenu"
-                            @click.stop="showSelectMenu = !showSelectMenu">
+                            @click="showSelectMenu = !showSelectMenu">
                             <span class="dropdown-arrow" aria-hidden="true">
                                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="6 9 12 15 18 9" />
@@ -512,7 +511,7 @@ defineExpose({
                             <button type="button" class="reader-icon-btn"
                                 :aria-label="t('moreActions')" :title="t('moreActions')"
                                 :aria-expanded="showReaderMenu" aria-haspopup="menu"
-                                @click.stop="showReaderMenu = !showReaderMenu">
+                                @click="showReaderMenu = !showReaderMenu">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /></svg>
                             </button>
                             <div v-show="showReaderMenu" class="mail-select-menu reader-menu" role="menu">

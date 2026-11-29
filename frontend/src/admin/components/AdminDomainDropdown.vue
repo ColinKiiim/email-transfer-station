@@ -1,5 +1,7 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
+
+import { useDismissable } from '../../utils/dismissable'
 
 const props = defineProps({
     selectedDomain: { type: String, default: 'all' },
@@ -19,26 +21,9 @@ const select = (domain) => {
     isOpen.value = false
 }
 
-const handleClickOutside = (event) => {
-    if (isOpen.value && root.value && !root.value.contains(event.target)) {
-        isOpen.value = false
-    }
-}
-
-const handleKeydown = (event) => {
-    if (event.key === 'Escape') {
-        isOpen.value = false
-    }
-}
-
-onMounted(() => {
-    window.addEventListener('click', handleClickOutside)
-    window.addEventListener('keydown', handleKeydown)
-})
-
-onBeforeUnmount(() => {
-    window.removeEventListener('click', handleClickOutside)
-    window.removeEventListener('keydown', handleKeydown)
+useDismissable(() => isOpen.value, {
+    contains: (target) => Boolean(root.value?.contains(target)),
+    close: () => { isOpen.value = false },
 })
 </script>
 
@@ -47,7 +32,7 @@ onBeforeUnmount(() => {
         <button type="button" class="filter-chip domain-chip"
             :class="{ 'is-active': !isAllSelected }"
             :aria-expanded="isOpen"
-            @click.stop="isOpen = !isOpen">
+            @click="isOpen = !isOpen">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
                 <line x1="2" x2="22" y1="12" y2="12" />

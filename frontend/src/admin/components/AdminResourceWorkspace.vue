@@ -1,6 +1,7 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+import { menuPositionFor, useDismissable } from '@/utils/dismissable'
 
 import { cellText, formatNumber, statusClass } from '../admin-formatters'
 import AdminEmptyState from './AdminEmptyState.vue'
@@ -55,26 +56,17 @@ const closeAllMenus = () => {
     activeMenuUserId.value = null
 }
 
-const handleDocumentClick = (event) => {
-    if ((activeMenuAddressId.value !== null || activeMenuDomainId.value !== null || activeMenuUserId.value !== null) && !event.target?.closest?.('.action-dropdown')) {
-        closeAllMenus()
-    }
+// The table scrolls horizontally, so an absolutely placed menu would be clipped;
+// the open menu is drawn fixed next to its trigger instead.
+const menuStyle = ref({})
+const placeMenu = (event) => {
+    menuStyle.value = menuPositionFor(event?.currentTarget)
 }
 
-const handleDocumentKeydown = (event) => {
-    if (event.key === 'Escape') {
-        closeAllMenus()
-    }
-}
-
-onMounted(() => {
-    window.addEventListener('click', handleDocumentClick)
-    window.addEventListener('keydown', handleDocumentKeydown)
-})
-
-onBeforeUnmount(() => {
-    window.removeEventListener('click', handleDocumentClick)
-    window.removeEventListener('keydown', handleDocumentKeydown)
+useDismissable(() => activeMenuAddressId.value !== null || activeMenuDomainId.value !== null || activeMenuUserId.value !== null, {
+    contains: (target) => Boolean(target.closest?.('.action-dropdown.is-open')),
+    close: closeAllMenus,
+    closeOnScroll: true,
 })
 
 const recentMails = computed(() => {
@@ -452,7 +444,7 @@ const isPrimaryPanel = (panel) => (
                                             aria-haspopup="menu"
                                             :aria-label="t('moreActions')"
                                             :title="t('moreActions')"
-                                            @click.stop="toggleUserMenu(row.id)">
+                                            @click="placeMenu($event); toggleUserMenu(row.id)">
                                             {{ t('more') }}
                                             <span class="dropdown-arrow" aria-hidden="true">
                                                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -460,7 +452,7 @@ const isPrimaryPanel = (panel) => (
                                                 </svg>
                                             </span>
                                         </button>
-                                        <div v-show="activeMenuUserId === row.id" class="action-dropdown-menu" role="menu"
+                                        <div v-show="activeMenuUserId === row.id" class="action-dropdown-menu" role="menu" :style="menuStyle"
                                             :aria-label="t('moreActions')">
                                             <button class="action-menu-item" role="menuitem" type="button"
                                                 :disabled="!row.sourceId || !!model.actionBusy"
@@ -495,7 +487,7 @@ const isPrimaryPanel = (panel) => (
                                             aria-haspopup="menu"
                                             :aria-label="t('moreActions')"
                                             :title="t('moreActions')"
-                                            @click.stop="toggleAddressMenu(row.id)">
+                                            @click="placeMenu($event); toggleAddressMenu(row.id)">
                                             {{ t('more') }}
                                             <span class="dropdown-arrow" aria-hidden="true">
                                                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -503,7 +495,7 @@ const isPrimaryPanel = (panel) => (
                                                 </svg>
                                             </span>
                                         </button>
-                                        <div v-show="activeMenuAddressId === row.id" class="action-dropdown-menu" role="menu"
+                                        <div v-show="activeMenuAddressId === row.id" class="action-dropdown-menu" role="menu" :style="menuStyle"
                                             :aria-label="t('moreActions')">
                                             <button class="action-menu-item" role="menuitem" type="button"
                                                 :disabled="!row.sourceId || !!model.actionBusy"
@@ -557,7 +549,7 @@ const isPrimaryPanel = (panel) => (
                                             aria-haspopup="menu"
                                             :aria-label="t('moreActions')"
                                             :title="t('moreActions')"
-                                            @click.stop="toggleDomainMenu(row.id)">
+                                            @click="placeMenu($event); toggleDomainMenu(row.id)">
                                             {{ t('more') }}
                                             <span class="dropdown-arrow" aria-hidden="true">
                                                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -565,7 +557,7 @@ const isPrimaryPanel = (panel) => (
                                                 </svg>
                                             </span>
                                         </button>
-                                        <div v-show="activeMenuDomainId === row.id" class="action-dropdown-menu" role="menu"
+                                        <div v-show="activeMenuDomainId === row.id" class="action-dropdown-menu" role="menu" :style="menuStyle"
                                             :aria-label="t('moreActions')">
                                             <button v-if="row.receiveMode === 'cloudflare_email'" class="action-menu-item" role="menuitem" type="button"
                                                 :disabled="!row.sourceId || !!model.actionBusy"

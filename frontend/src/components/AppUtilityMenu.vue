@@ -11,13 +11,14 @@
  * Written against the design tokens rather than Naive UI so it sits correctly
  * inside both the admin console shell and the access shell.
  */
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useGlobalState } from '../store'
 import { getLocaleLabel, SUPPORTED_LOCALES } from '../i18n/locale-registry'
 import { isSupportedLocale, replaceLocaleInFullPath } from '../i18n/utils'
 import { useScopedI18n } from '@/i18n/app'
+import { useDismissable } from '../utils/dismissable'
 
 const { isDark, toggleDark, preferredLocale } = useGlobalState()
 const { t, locale } = useScopedI18n('components.AppUtilityMenu')
@@ -32,27 +33,13 @@ const currentLanguage = computed(() => getLocaleLabel(isSupportedLocale(locale.v
 
 const close = () => { open.value = false }
 
-const onDocumentPointerDown = (event) => {
-    if (root.value && !root.value.contains(event.target)) close()
-}
-const onDocumentKeydown = (event) => {
-    if (event.key === 'Escape') close()
-}
-
 const toggle = () => {
     open.value = !open.value
-    if (open.value) {
-        document.addEventListener('pointerdown', onDocumentPointerDown)
-        document.addEventListener('keydown', onDocumentKeydown)
-    } else {
-        document.removeEventListener('pointerdown', onDocumentPointerDown)
-        document.removeEventListener('keydown', onDocumentKeydown)
-    }
 }
 
-onBeforeUnmount(() => {
-    document.removeEventListener('pointerdown', onDocumentPointerDown)
-    document.removeEventListener('keydown', onDocumentKeydown)
+useDismissable(() => open.value, {
+    contains: (target) => Boolean(root.value?.contains(target)),
+    close,
 })
 
 const switchTheme = () => {
