@@ -8,6 +8,8 @@ import { useIsMobile } from '../utils/composables'
 import { utcToLocalDate } from '../utils';
 import { SendRound } from '@vicons/material'
 import ShadowHtmlComponent from './ShadowHtmlComponent.vue'
+import MobileReaderPage from './MobileReaderPage.vue'
+import { useRouteSelection } from '../utils/route-selection'
 import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
 
 const message = useMessage()
@@ -44,6 +46,7 @@ const page = ref(1)
 const pageSize = ref(20)
 
 const curMail = ref(null);
+const routeSent = useRouteSelection('sent_id')
 const showCode = ref(false)
 
 const multiActionMode = ref(false)
@@ -124,7 +127,22 @@ const clickRow = async (row) => {
     return;
   }
   curMail.value = row;
+  if (isMobile.value) await routeSent.open(row.id);
 };
+
+// Back from the phone reader page returns to the list as it was.
+const closeMail = async () => {
+  if (isMobile.value && routeSent.selectedId.value) {
+    await routeSent.close();
+    return;
+  }
+  curMail.value = null;
+};
+
+watch(() => routeSent.selectedId.value, (id) => {
+  if (!isMobile.value) return;
+  curMail.value = id ? (data.value.find((item) => String(item.id) === id) || null) : null;
+});
 
 const mailItemClass = (row) => {
   return curMail.value && row.id == curMail.value.id ? 'mail-row-active' : '';
@@ -138,6 +156,7 @@ const deleteMail = async () => {
   try {
     await props.deleteMail(curMail.value.id);
     message.success(t("success"));
+    await closeMail();
     curMail.value = null;
     await refresh();
   } catch (error) {
@@ -269,7 +288,6 @@ onMounted(async () => {
                         <strong>TO:</strong> {{ row.to_mail }}
                       </span>
                       <span class="row-meta">
-                        <span class="row-id">#{{ row.id }}</span>
                         <span class="row-date">{{ utcToLocalDate(row.created_at, useUTCDate) }}</span>
                       </span>
                     </div>
@@ -291,10 +309,9 @@ onMounted(async () => {
               <div class="detail-header-info">
                 <h2 class="detail-subject">{{ curMail.subject || '(无主题)' }}</h2>
                 <div class="detail-meta-row">
-                  <span class="meta-tag"><strong>ID:</strong> #{{ curMail.id }}</span>
-                  <span class="meta-tag"><strong>时间:</strong> {{ utcToLocalDate(curMail.created_at, useUTCDate) }}</span>
-                  <span class="meta-tag" v-if="curMail.address"><strong>发件人:</strong> {{ curMail.address }}</span>
-                  <span class="meta-tag"><strong>收件人:</strong> {{ curMail.to_mail }}</span>
+                  <span class="meta-tag"><strong>{{ t('metaTime') }}:</strong> {{ utcToLocalDate(curMail.created_at, useUTCDate) }}</span>
+                  <span class="meta-tag" v-if="curMail.address"><strong>{{ t('metaFrom') }}:</strong> {{ curMail.address }}</span>
+                  <span class="meta-tag"><strong>{{ t('metaTo') }}:</strong> {{ curMail.to_mail }}</span>
                 </div>
               </div>
               <div class="detail-actions">
@@ -302,7 +319,7 @@ onMounted(async () => {
                   {{ t('showCode') }}
                 </n-button>
                 <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ t('delete') }}</n-button>
-                <n-button size="small" quaternary @click="curMail = null">
+                <n-button size="small" quaternary @click="closeMail">
                   ✕
                 </n-button>
               </div>
@@ -312,6 +329,10 @@ onMounted(async () => {
               <pre v-else-if="!curMail.is_html" class="plain-body">{{ curMail.content }}</pre>
               <ShadowHtmlComponent v-else :htmlContent="curMail.content || ''" :isDark="isDark" />
             </div>
+            <details class="sent-tech-info">
+              <summary>{{ t('technicalInfo') }}</summary>
+              <span>{{ t('mailId') }} {{ curMail.id }}</span>
+            </details>
           </div>
           <div class="empty-detail" v-else>
             <n-result status="info" :title="isLoaded && count === 0 ? t('emptySent') : t('pleaseSelectMail')">
@@ -350,9 +371,6 @@ onMounted(async () => {
             <div class="row-main">
               <div class="row-head">
                 <span class="row-recipient"><strong>TO:</strong> {{ row.to_mail }}</span>
-                <span class="row-meta">
-                  <span class="row-id">#{{ row.id }}</span>
-                </span>
               </div>
               <div class="row-body">
                 <span class="row-subject">{{ row.subject || '(无主题)' }}</span>
@@ -361,33 +379,51 @@ onMounted(async () => {
           </n-list-item>
         </n-list>
       </div>
-      <n-drawer v-model:show="curMail" width="100%" placement="bottom" style="height: 82vh;">
-        <n-drawer-content :title="curMail ? curMail.subject : ''" closable>
-          <div v-if="curMail" class="mobile-detail-content">
-            <div class="detail-meta-row" style="margin-bottom: 12px;">
-              <span class="meta-tag"><strong>ID:</strong> #{{ curMail.id }}</span>
-              <span class="meta-tag"><strong>时间:</strong> {{ utcToLocalDate(curMail.created_at, useUTCDate) }}</span>
-              <span class="meta-tag"><strong>收件人:</strong> {{ curMail.to_mail }}</span>
-            </div>
-            <div style="margin-bottom: 14px; display: flex; gap: 8px;">
-              <n-button size="small" tertiary type="info" @click="showCode = !showCode">
-                {{ t('showCode') }}
-              </n-button>
-              <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ t('delete') }}</n-button>
-            </div>
-            <div class="detail-body-card">
-              <pre v-if="showCode" class="raw-code">{{ curMail.raw }}</pre>
-              <pre v-else-if="!curMail.is_html" class="plain-body">{{ curMail.content }}</pre>
-              <ShadowHtmlComponent v-else :htmlContent="curMail.content || ''" :isDark="isDark" />
-            </div>
+      <MobileReaderPage v-if="curMail" :title="curMail.subject || ''" @back="closeMail">
+        <div class="mobile-detail-content">
+          <div class="detail-meta-row" style="margin-bottom: 12px;">
+            <span class="meta-tag"><strong>{{ t('metaTime') }}:</strong> {{ utcToLocalDate(curMail.created_at, useUTCDate) }}</span>
+            <span class="meta-tag"><strong>{{ t('metaTo') }}:</strong> {{ curMail.to_mail }}</span>
           </div>
-        </n-drawer-content>
-      </n-drawer>
+          <div style="margin-bottom: 14px; display: flex; gap: 8px;">
+            <n-button size="small" tertiary type="info" @click="showCode = !showCode">
+              {{ t('showCode') }}
+            </n-button>
+            <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ t('delete') }}</n-button>
+          </div>
+          <div class="detail-body-card">
+            <pre v-if="showCode" class="raw-code">{{ curMail.raw }}</pre>
+            <pre v-else-if="!curMail.is_html" class="plain-body">{{ curMail.content }}</pre>
+            <ShadowHtmlComponent v-else :htmlContent="curMail.content || ''" :isDark="isDark" />
+          </div>
+          <details class="sent-tech-info">
+            <summary>{{ t('technicalInfo') }}</summary>
+            <span>{{ t('mailId') }} {{ curMail.id }}</span>
+          </details>
+        </div>
+      </MobileReaderPage>
     </div>
   </div>
 </template>
 
 <style scoped>
+.sent-tech-info {
+  margin-top: 12px;
+  color: var(--ets-text-muted, #94a3b8);
+  font-size: 12px;
+}
+
+.sent-tech-info summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.sent-tech-info span {
+  display: inline-block;
+  margin-top: 6px;
+  user-select: all;
+}
+
 .sendbox-wrapper {
   width: 100%;
   height: 100%;

@@ -9,7 +9,10 @@ const mocks = vi.hoisted(() => ({
 }))
 vi.mock('../admin-api', () => ({ adminApi: mocks }))
 vi.mock('../../api', () => ({ api: { fetch: mocks.fetch } }))
-vi.mock('vue-router', () => ({ useRoute: () => ({ params: { token: 'fixture' } }) }))
+vi.mock('vue-router', () => ({
+    useRoute: () => ({ params: { token: 'fixture' }, query: {} }),
+    useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+}))
 vi.mock('naive-ui', async (importOriginal) => ({
     ...(await importOriginal()),
     useMessage: () => ({ error: mocks.error, success: vi.fn() }),

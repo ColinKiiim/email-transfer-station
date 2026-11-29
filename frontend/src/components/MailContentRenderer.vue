@@ -207,7 +207,6 @@ const handleSaveToS3 = async (filename, blob) => {
           <div class="sender-headline">
             <strong class="sender-name">{{ mail.source }}</strong>
             <time class="sender-timestamp">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</time>
-            <span class="mail-id-tag">#{{ mail.id }}</span>
           </div>
           <div v-if="showEMailTo" class="recipient-line">
             <span class="recipient-label">{{ t('recipient') || '收件人' }}:</span>
@@ -281,6 +280,14 @@ const handleSaveToS3 = async (filename, blob) => {
       </iframe>
       <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="safeMessage" :isDark="isDark" class="mail-html" />
     </div>
+
+    <details v-if="mail.id" class="mail-tech-info">
+      <summary>{{ t('technicalInfo') }}</summary>
+      <dl>
+        <dt>{{ t('mailId') }}</dt>
+        <dd>{{ mail.id }}</dd>
+      </dl>
+    </details>
   </div>
 
   <!-- 全屏抽屉 -->
@@ -297,8 +304,7 @@ const handleSaveToS3 = async (filename, blob) => {
               <div class="sender-headline">
                 <strong class="sender-name">{{ mail.source }}</strong>
                 <time class="sender-timestamp">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</time>
-                <span class="mail-id-tag">#{{ mail.id }}</span>
-              </div>
+                  </div>
               <div v-if="showEMailTo" class="recipient-line">
                 <span class="recipient-label">{{ t('recipient') || '收件人' }}:</span>
                 <span class="recipient-address">{{ mail.address }}</span>
@@ -457,13 +463,27 @@ const handleSaveToS3 = async (filename, blob) => {
   font-variant-numeric: tabular-nums;
 }
 
-.mail-id-tag {
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--ets-surface-sunken, rgba(0, 0, 0, 0.2));
+.mail-tech-info {
+  margin-top: 12px;
   color: var(--ets-text-muted, #94a3b8);
+  font-size: 12px;
+}
+
+.mail-tech-info summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.mail-tech-info dl {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 0;
+}
+
+.mail-tech-info dd {
+  margin: 0;
   font-family: var(--ets-font-mono, monospace);
+  user-select: all;
 }
 
 .recipient-line {

@@ -170,6 +170,8 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailContentRenderer": {
+    "technicalInfo": { "en": "Technical details", "zh": "技术信息" },
+    "mailId": { "en": "Message ID", "zh": "邮件 ID" },
     "attachments": {
       "en": "View Attachments",
       "zh": "查看附件"
@@ -238,6 +240,11 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.SendBox": {
+    "metaTime": { "en": "Time", "zh": "时间" },
+    "metaFrom": { "en": "From", "zh": "发件人" },
+    "metaTo": { "en": "To", "zh": "收件人" },
+    "technicalInfo": { "en": "Technical details", "zh": "技术信息" },
+    "mailId": { "en": "Message ID", "zh": "邮件 ID" },
     "cancelMultiAction": {
       "en": "Cancel Multi Action",
       "zh": "取消多选"
@@ -604,10 +611,6 @@ export const MESSAGE_REGISTRY = {
     "mailbox": {
       "en": "Mail Box",
       "zh": "收件箱"
-    },
-    "query": {
-      "en": "Query",
-      "zh": "查询"
     },
     "s3Attachment": {
       "en": "S3 Attachment",
@@ -4782,6 +4785,9 @@ export const MESSAGE_REGISTRY = {
       "en": "Product surfaces",
       "zh": "产品导航"
     }
+  },
+  "components.MobileReaderPage": {
+    "back": { "en": "Back", "zh": "返回" }
   },
   "utils.confirm": {
     "cancel": { "en": "Cancel", "zh": "取消" },
