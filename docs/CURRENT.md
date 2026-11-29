@@ -1,6 +1,19 @@
 # Current project state
 
-Updated: 2026-11-08 (Asia/Singapore)
+Updated: 2026-11-30 (Asia/Singapore)
+
+## UI review fixes on the shared shell — 2026-11-30
+
+The UI review fixes (plain-language errors, one dismiss rule for menus, one
+confirmation system, local admin times, 16px touch fields, mouse-only hover,
+one password field, copy cleanup) were rebased onto the HIG redesign and
+re-applied to the shared inbox: in-app delete dialog, direct bulk download,
+in-place delete progress, a phone reader that is a history entry
+(`?mail_id=`), in-place sign-out confirmation in the user workspace, and one
+empty state on "my addresses". Commits 7ee98dc..8b09611 on main. CI run
+46319385029 passed; Deploy run 46319538764 deployed Pages (Worker skipped: no
+`WORKER_WRANGLER_TOML` secret, no Worker change). E2E passed in the
+dispatched CI run 46319647763.
 
 ## Apple HIG UI unification — 2026-11-08
 
