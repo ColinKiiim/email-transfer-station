@@ -292,3 +292,16 @@ html.dark {
     outline: 2px solid var(--ets-focus-ring);
     outline-offset: 2px;
 }
+
+/* iOS zooms into any field under 16px when it gets focus; keep touch fields at 16px. */
+@media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea,
+    .n-input .n-input__input-el,
+    .n-input .n-input__textarea-el,
+    .n-base-selection .n-base-selection-label,
+    .n-base-selection .n-base-selection-input {
+        font-size: 16px !important;
+    }
+}

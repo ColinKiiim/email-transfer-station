@@ -493,8 +493,10 @@ onMounted(async () => {
   z-index: 2;
 }
 
-.sendbox-mail-row:hover {
-  background-color: var(--ets-hover);
+@media (hover: hover) and (pointer: fine) {
+  .sendbox-mail-row:hover {
+    background-color: var(--ets-hover);
+  }
 }
 
 .mail-row-active {

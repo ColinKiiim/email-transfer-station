@@ -4786,6 +4786,10 @@ export const MESSAGE_REGISTRY = {
       "zh": "产品导航"
     }
   },
+  "components.ApplePasswordInput": {
+    "show": { "en": "Show password", "zh": "显示密码" },
+    "hide": { "en": "Hide password", "zh": "隐藏密码" }
+  },
   "components.MobileReaderPage": {
     "back": { "en": "Back", "zh": "返回" }
   },

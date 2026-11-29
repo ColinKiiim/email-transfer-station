@@ -399,8 +399,10 @@ select:focus {
     transition: background-color 120ms ease;
 }
 
-.item:hover {
-    background: var(--surface-soft);
+@media (hover: hover) and (pointer: fine) {
+    .item:hover {
+        background: var(--surface-soft);
+    }
 }
 
 .identity strong {
@@ -428,9 +430,11 @@ select:focus {
     transition: all 120ms ease;
 }
 
-.code:hover {
-    background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, transparent));
-    border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+    .code:hover {
+        background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, transparent));
+        border-color: var(--accent);
+    }
 }
 
 .actions {

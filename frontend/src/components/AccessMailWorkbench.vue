@@ -1109,6 +1109,14 @@ onBeforeUnmount(() => {
   font-weight: 400;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .mail-row:hover .user-mail-row-actions {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
 .mail-row-main {
   display: flex;
   gap: 8px;

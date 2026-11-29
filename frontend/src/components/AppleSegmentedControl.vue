@@ -96,9 +96,11 @@ const onKeyDown = async (event, currentIndex) => {
   white-space: nowrap;
 }
 
-.segment-item:hover:not(.is-active) {
-  color: var(--ets-text);
-  background: rgba(128, 128, 128, 0.06);
+@media (hover: hover) and (pointer: fine) {
+  .segment-item:hover:not(.is-active) {
+    color: var(--ets-text);
+    background: rgba(128, 128, 128, 0.06);
+  }
 }
 
 .segment-item.is-active {

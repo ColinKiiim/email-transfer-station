@@ -204,8 +204,10 @@ watch(
     transition: background-color var(--ets-motion-fast), color var(--ets-motion-fast);
 }
 
-.user-portal-link:hover {
-    background: var(--ets-brand-soft);
-    color: var(--ets-brand-hover);
+@media (hover: hover) and (pointer: fine) {
+    .user-portal-link:hover {
+        background: var(--ets-brand-soft);
+        color: var(--ets-brand-hover);
+    }
 }
 </style>

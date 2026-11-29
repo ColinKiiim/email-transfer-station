@@ -184,9 +184,11 @@ body,
   background-clip: content-box;
 }
 
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--ets-scrollbar-thumb-hover, color-mix(in oklch, var(--ets-text-muted) 68%, transparent));
-  background-clip: content-box;
+@media (hover: hover) and (pointer: fine) {
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--ets-scrollbar-thumb-hover, color-mix(in oklch, var(--ets-text-muted) 68%, transparent));
+    background-clip: content-box;
+  }
 }
 
 *::-webkit-scrollbar-corner {

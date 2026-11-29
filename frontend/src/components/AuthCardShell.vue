@@ -198,8 +198,10 @@ defineProps({
   transition: background var(--ets-motion-fast, 120ms) ease, transform 60ms ease, opacity var(--ets-motion-fast, 120ms) ease;
 }
 
-:deep(.auth-submit-btn:hover:not(:disabled)) {
-  background: var(--ets-brand-hover, #115ea3);
+@media (hover: hover) and (pointer: fine) {
+  :deep(.auth-submit-btn:hover:not(:disabled)) {
+    background: var(--ets-brand-hover, #115ea3);
+  }
 }
 
 :deep(.auth-submit-btn:active:not(:disabled)) {
@@ -236,9 +238,11 @@ defineProps({
   transition: color var(--ets-motion-fast, 120ms) ease, background var(--ets-motion-fast, 120ms) ease;
 }
 
-:deep(.auth-aux-link:hover) {
-  background: var(--ets-hover);
-  color: var(--ets-brand-hover, #115ea3);
+@media (hover: hover) and (pointer: fine) {
+  :deep(.auth-aux-link:hover) {
+    background: var(--ets-hover);
+    color: var(--ets-brand-hover, #115ea3);
+  }
 }
 
 /* Ensure any embedded Naive UI input in auth-card adheres to the exact same HIG dimensions */

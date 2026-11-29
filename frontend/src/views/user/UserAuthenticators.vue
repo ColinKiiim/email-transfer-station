@@ -175,9 +175,11 @@ onBeforeUnmount(() => {
   transition: all 0.15s ease;
 }
 
-.code:hover {
-  border-color: var(--ets-brand);
-  background: rgba(37, 99, 235, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .code:hover {
+    border-color: var(--ets-brand);
+    background: rgba(37, 99, 235, 0.08);
+  }
 }
 
 .copy-icon {
@@ -186,9 +188,11 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-.code:hover .copy-icon {
-  opacity: 1;
-  transform: scale(1.1);
+@media (hover: hover) and (pointer: fine) {
+  .code:hover .copy-icon {
+    opacity: 1;
+    transform: scale(1.1);
+  }
 }
 
 .count {
@@ -208,8 +212,10 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.danger-btn:hover {
-  background: rgba(239, 68, 68, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .danger-btn:hover {
+    background: rgba(239, 68, 68, 0.08);
+  }
 }
 
 @media (max-width: 700px) {

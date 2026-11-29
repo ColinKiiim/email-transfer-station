@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from 'vue'
 
+import { useScopedI18n } from '@/i18n/app'
+
 defineOptions({
   inheritAttrs: false,
 })
@@ -27,6 +29,7 @@ const props = defineProps({
 defineEmits(['update:modelValue'])
 
 const visible = ref(false)
+const { t } = useScopedI18n('components.ApplePasswordInput')
 </script>
 
 <template>
@@ -45,9 +48,9 @@ const visible = ref(false)
       type="button"
       class="apple-password-toggle"
       :disabled="disabled"
-      :aria-label="visible ? 'Hide password' : 'Show password'"
-      :title="visible ? '隐藏密码' : '显示密码'"
-      tabindex="-1"
+      :aria-label="visible ? t('hide') : t('show')"
+      :aria-pressed="visible ? 'true' : 'false'"
+      :title="visible ? t('hide') : t('show')"
       @click="visible = !visible"
     >
       <svg
@@ -107,14 +110,16 @@ const visible = ref(false)
   border: none;
   border-radius: var(--ets-radius-sm, 6px);
   background: transparent;
-  color: var(--ets-text-muted);
+  color: var(--ets-text-muted, currentColor);
   cursor: pointer;
   transition: color var(--ets-motion-fast, 120ms) ease, background var(--ets-motion-fast, 120ms) ease;
 }
 
-.apple-password-toggle:hover:not(:disabled) {
-  color: var(--ets-text);
-  background: var(--ets-hover, rgba(255, 255, 255, 0.08));
+@media (hover: hover) and (pointer: fine) {
+  .apple-password-toggle:hover:not(:disabled) {
+    color: var(--ets-text, currentColor);
+    background: var(--ets-hover, rgba(127, 127, 127, 0.12));
+  }
 }
 
 .apple-password-toggle:disabled {

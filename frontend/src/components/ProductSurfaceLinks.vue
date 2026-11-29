@@ -48,9 +48,11 @@ const iconPaths = {
   transition: background-color var(--ets-motion-fast) ease, color var(--ets-motion-fast) ease;
 }
 
-.surface-link:hover {
-  background: var(--ets-hover);
-  color: var(--ets-text-strong);
+@media (hover: hover) and (pointer: fine) {
+  .surface-link:hover {
+    background: var(--ets-hover);
+    color: var(--ets-text-strong);
+  }
 }
 
 .surface-link.router-link-exact-active {

@@ -68,25 +68,32 @@ export const cellText = (row, key) => row?.[key] == null || row?.[key] === '' ? 
 export const formatNumber = (value) => Number(value || 0).toLocaleString('zh-CN')
 export const formatBadgeCount = (value) => Number(value || 0) > 99 ? '99+' : formatNumber(value)
 
-export const formatDate = (value) => {
-    if (!value) return '-'
-    return String(value).replace('T', ' ').replace(/\.\d+Z?$/, '').replace(/Z$/, '')
-}
-
-export const formatShortDate = (value) => {
-    const full = formatDate(value)
-    if (full === '-') return full
-    const match = full.match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})(?::\d{2})?/)
-    if (match) return `${match[2]}-${match[3]} ${match[4]}`
-    return full
-}
-
 // D1 CURRENT_TIMESTAMP values are UTC without a zone marker.
 const parseStoredTime = (value) => {
     if (!value) return null
     const text = String(value).trim().replace(' ', 'T')
     const date = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(text) ? text : `${text}Z`)
     return Number.isNaN(date.getTime()) ? null : date
+}
+
+const pad = (number) => String(number).padStart(2, '0')
+// A no-break space keeps the date and the time on one line.
+const NBSP = ' '
+
+// Stored UTC times shown in the viewer's local time zone.
+export const formatDate = (value) => {
+    if (!value) return '-'
+    const date = parseStoredTime(value)
+    if (!date) return String(value)
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}${NBSP}`
+        + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
+export const formatShortDate = (value) => {
+    if (!value) return '-'
+    const date = parseStoredTime(value)
+    if (!date) return String(value)
+    return `${pad(date.getMonth() + 1)}-${pad(date.getDate())}${NBSP}${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
 // Gmail list dates: time today, month and day this year, full date before.

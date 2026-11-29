@@ -115,9 +115,11 @@ const switchLanguage = async (value) => {
     transition: background-color var(--ets-motion-fast) var(--ets-motion-ease), color var(--ets-motion-fast) var(--ets-motion-ease);
 }
 
-.utility-trigger:hover {
-    background: var(--ets-hover);
-    color: var(--ets-text);
+@media (hover: hover) and (pointer: fine) {
+    .utility-trigger:hover {
+        background: var(--ets-hover);
+        color: var(--ets-text);
+    }
 }
 
 .utility-trigger:focus-visible,
@@ -169,8 +171,10 @@ const switchLanguage = async (value) => {
     cursor: pointer;
 }
 
-.utility-item:hover {
-    background: var(--ets-hover);
+@media (hover: hover) and (pointer: fine) {
+    .utility-item:hover {
+        background: var(--ets-hover);
+    }
 }
 
 .utility-separator {

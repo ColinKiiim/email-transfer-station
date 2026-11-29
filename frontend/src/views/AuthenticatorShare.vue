@@ -168,9 +168,11 @@ onBeforeUnmount(() => {
     user-select: none;
 }
 
-.code-box:hover {
-    border-color: var(--ets-brand, #2563eb);
-    background: var(--ets-brand-soft, #eff6ff);
+@media (hover: hover) and (pointer: fine) {
+    .code-box:hover {
+        border-color: var(--ets-brand, #2563eb);
+        background: var(--ets-brand-soft, #eff6ff);
+    }
 }
 
 .code-digits {
@@ -194,9 +196,11 @@ onBeforeUnmount(() => {
     flex-shrink: 0;
 }
 
-.code-box:hover .copy-icon {
-    opacity: 1;
-    transform: scale(1.15);
+@media (hover: hover) and (pointer: fine) {
+    .code-box:hover .copy-icon {
+        opacity: 1;
+        transform: scale(1.15);
+    }
 }
 
 .code-countdown {

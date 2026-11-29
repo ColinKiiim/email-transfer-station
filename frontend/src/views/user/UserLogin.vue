@@ -317,8 +317,10 @@ const oauth2Login = async (clientID) => {
     transition: background var(--ets-motion-fast, 120ms) ease;
 }
 
-.oauth-btn:hover {
-    background: var(--ets-hover);
+@media (hover: hover) and (pointer: fine) {
+    .oauth-btn:hover {
+        background: var(--ets-hover);
+    }
 }
 
 .oauth2-icon {

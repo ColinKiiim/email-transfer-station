@@ -97,9 +97,11 @@ body:has(.admin-next) .n-message-container {
     background-clip: content-box;
 }
 
-.admin-next-host .admin-next *::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--muted) 68%, transparent);
-    background-clip: content-box;
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .admin-next *::-webkit-scrollbar-thumb:hover {
+        background: color-mix(in srgb, var(--muted) 68%, transparent);
+        background-clip: content-box;
+    }
 }
 
 .admin-next-host .login-page {
@@ -241,8 +243,10 @@ body:has(.admin-next) .n-message-container {
     transition: all 120ms ease;
 }
 
-.admin-next-host .login-submit:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 90%, white);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .login-submit:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--accent) 90%, white);
+    }
 }
 
 .admin-next-host button,
@@ -428,9 +432,11 @@ html.dark .admin-next-host .gmail-loading-pill {
     position: relative;
 }
 
-.admin-next-host .searchbox:hover {
-    background: var(--surface-hover);
-    border-color: color-mix(in srgb, var(--border) 70%, var(--accent));
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .searchbox:hover {
+        background: var(--surface-hover);
+        border-color: color-mix(in srgb, var(--border) 70%, var(--accent));
+    }
 }
 
 .admin-next-host .searchbox:focus-within {
@@ -545,8 +551,10 @@ html.dark .admin-next-host .gmail-loading-pill {
     padding-inline: 0;
 }
 
-.admin-next-host .btn:hover {
-    box-shadow: var(--shadow-pop);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .btn:hover {
+        box-shadow: var(--shadow-pop);
+    }
 }
 
 .admin-next-host .btn.primary {
@@ -727,8 +735,10 @@ html.dark .admin-next-host .gmail-loading-pill {
     box-shadow: var(--shadow-border);
 }
 
-.admin-next-host .overview-entry:hover {
-    box-shadow: var(--shadow-pop);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .overview-entry:hover {
+        box-shadow: var(--shadow-pop);
+    }
 }
 
 .admin-next-host .overview-entry.primary-entry {
@@ -808,10 +818,16 @@ html.dark .admin-next-host .gmail-loading-pill {
     white-space: normal;
 }
 
-.admin-next-host .help-tip:hover::after,
 .admin-next-host .help-tip:focus-visible::after {
     transform: translateX(-50%) translateY(0);
     opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .help-tip:hover::after {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
 }
 
 .admin-next-host .panel {
@@ -937,10 +953,16 @@ html.dark .admin-next-host .gmail-loading-pill {
     background: color-mix(in srgb, var(--fg) 6%, transparent);
 }
 
-.admin-next-host .domain-option:hover,
 .admin-next-host .domain-option:focus {
     background: var(--surface-hover);
     color: var(--fg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .domain-option:hover {
+        background: var(--surface-hover);
+        color: var(--fg);
+    }
 }
 
 .admin-next-host .domain-option.is-selected {
@@ -999,15 +1021,19 @@ html.dark .admin-next-host .gmail-loading-pill {
     stroke-linejoin: round;
 }
 
-.admin-next-host .reader-icon-btn:hover:not(:disabled) {
-    background: var(--surface-hover);
-    color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .reader-icon-btn:hover:not(:disabled) {
+        background: var(--surface-hover);
+        color: var(--fg);
+    }
 }
 
 /* The confirmation step guards delete, so it stays quiet until hovered. */
-.admin-next-host .detail-delete-btn:hover:not(:disabled) {
-    background: var(--danger-soft);
-    color: var(--danger);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .detail-delete-btn:hover:not(:disabled) {
+        background: var(--danger-soft);
+        color: var(--danger);
+    }
 }
 
 .admin-next-host .reader-icon-btn:focus-visible {
@@ -1056,10 +1082,16 @@ html.dark .admin-next-host .gmail-loading-pill {
     transition: background-color 140ms ease;
 }
 
-.admin-next-host .column-resizer:hover,
 .admin-next-host .column-resizer:focus-visible {
     background: color-mix(in srgb, var(--accent) 24%, transparent);
     outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .column-resizer:hover {
+        background: color-mix(in srgb, var(--accent) 24%, transparent);
+        outline: none;
+    }
 }
 
 .admin-next-host .column-resizer::before {
@@ -1156,10 +1188,16 @@ html.dark .admin-next-host .gmail-loading-pill {
     white-space: nowrap;
 }
 
-.admin-next-host .facet-row:hover,
 .admin-next-host .facet-row.is-active {
     background: var(--accent-soft);
     color: color-mix(in srgb, var(--accent) 82%, var(--mix-fg));
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .facet-row:hover {
+        background: var(--accent-soft);
+        color: color-mix(in srgb, var(--accent) 82%, var(--mix-fg));
+    }
 }
 
 .admin-next-host .facet-row b {
@@ -1192,9 +1230,14 @@ html.dark .admin-next-host .gmail-loading-pill {
     border-radius: var(--radius-sm);
 }
 
-.admin-next-host .domain-line:hover,
 .admin-next-host .domain-line.is-active {
     background: var(--accent-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .domain-line:hover {
+        background: var(--accent-soft);
+    }
 }
 
 .admin-next-host .tree-toggle-btn {
@@ -1226,15 +1269,26 @@ html.dark .admin-next-host .gmail-loading-pill {
     transform: rotate(0deg);
 }
 
-.admin-next-host .tree-toggle-btn:hover,
 .admin-next-host .tree-toggle-btn:focus-visible {
     color: color-mix(in srgb, var(--accent) 82%, var(--mix-fg));
     outline: none;
 }
 
-.admin-next-host .domain-line .domain-row,
-.admin-next-host .domain-line .domain-row:hover {
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .tree-toggle-btn:hover {
+        color: color-mix(in srgb, var(--accent) 82%, var(--mix-fg));
+        outline: none;
+    }
+}
+
+.admin-next-host .domain-line .domain-row {
     background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .domain-line .domain-row:hover {
+        background: transparent;
+    }
 }
 
 .admin-next-host .tree-children {
@@ -1293,9 +1347,11 @@ html.dark .admin-next-host .gmail-loading-pill {
     font-size: 12px;
 }
 
-.admin-next-host .cell-actions button:hover {
-    color: var(--fg);
-    box-shadow: inset 0 0 0 1px var(--border);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .cell-actions button:hover {
+        color: var(--fg);
+        box-shadow: inset 0 0 0 1px var(--border);
+    }
 }
 
 .admin-next-host .cell-actions button:disabled {
@@ -1413,11 +1469,13 @@ html.dark .admin-next-host .gmail-loading-pill {
     stroke-width: 1.8;
 }
 
-.admin-next-host .mail-page-btn:hover:not(:disabled),
-.admin-next-host .mail-view-toggle-btn:hover:not(:disabled) {
-    background: var(--surface-hover);
-    color: var(--fg);
-    border-color: var(--border);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-page-btn:hover:not(:disabled),
+    .admin-next-host .mail-view-toggle-btn:hover:not(:disabled) {
+        background: var(--surface-hover);
+        color: var(--fg);
+        border-color: var(--border);
+    }
 }
 
 .admin-next-host .mail-view-toggle-btn.is-active {
@@ -1481,10 +1539,12 @@ html.dark .admin-next-host .gmail-loading-pill {
     stroke: currentColor;
 }
 
-.admin-next-host .filter-chip:hover {
-    background: var(--surface-hover);
-    color: var(--fg);
-    border-color: var(--border-strong);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .filter-chip:hover {
+        background: var(--surface-hover);
+        color: var(--fg);
+        border-color: var(--border-strong);
+    }
 }
 
 .admin-next-host .filter-chip:active {
@@ -1506,10 +1566,12 @@ html.dark .admin-next-host .gmail-loading-pill {
     padding: 0 8px;
 }
 
-.admin-next-host .filter-chip.clear-chip:hover {
-    color: var(--danger, #ff453a);
-    border-color: color-mix(in srgb, var(--danger, #ff453a) 40%, transparent);
-    background: color-mix(in srgb, var(--danger, #ff453a) 10%, transparent);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .filter-chip.clear-chip:hover {
+        color: var(--danger, #ff453a);
+        border-color: color-mix(in srgb, var(--danger, #ff453a) 40%, transparent);
+        background: color-mix(in srgb, var(--danger, #ff453a) 10%, transparent);
+    }
 }
 
 .admin-next-host .mail-header-controls {
@@ -1540,8 +1602,10 @@ html.dark .admin-next-host .gmail-loading-pill {
     overflow: visible;
 }
 
-.admin-next-host .mail-select-all-wrapper:hover {
-    background: var(--surface-hover);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-select-all-wrapper:hover {
+        background: var(--surface-hover);
+    }
 }
 
 .admin-next-host .mail-select-all-trigger {
@@ -1562,8 +1626,10 @@ html.dark .admin-next-host .gmail-loading-pill {
     box-sizing: border-box;
 }
 
-.admin-next-host .mail-select-all-trigger:hover {
-    background: color-mix(in srgb, var(--fg) 6%, transparent);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-select-all-trigger:hover {
+        background: color-mix(in srgb, var(--fg) 6%, transparent);
+    }
 }
 
 .admin-next-host .header-checkbox {
@@ -1595,9 +1661,11 @@ html.dark .admin-next-host .gmail-loading-pill {
     box-sizing: border-box;
 }
 
-.admin-next-host .mail-select-all-arrow:hover {
-    color: var(--fg);
-    background: color-mix(in srgb, var(--fg) 8%, transparent);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-select-all-arrow:hover {
+        color: var(--fg);
+        background: color-mix(in srgb, var(--fg) 8%, transparent);
+    }
 }
 
 .admin-next-host .mail-select-all-arrow:active {
@@ -1637,8 +1705,10 @@ html.dark .admin-next-host .gmail-loading-pill {
     transition: background 120ms ease;
 }
 
-.admin-next-host .select-option:hover {
-    background: var(--surface-hover);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .select-option:hover {
+        background: var(--surface-hover);
+    }
 }
 
 /* Hairline Toolbar Divider (like Gmail) */
@@ -1682,9 +1752,11 @@ html.dark .admin-next-host .gmail-loading-pill {
     stroke-width: 1.8;
 }
 
-.admin-next-host .admin-refresh-btn:hover:not(:disabled) {
-    background: var(--surface-hover);
-    color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .admin-refresh-btn:hover:not(:disabled) {
+        background: var(--surface-hover);
+        color: var(--fg);
+    }
 }
 
 .admin-next-host .admin-refresh-btn:active:not(:disabled) {
@@ -1841,8 +1913,10 @@ html.dark .admin-next-host .gmail-loading-pill {
     background: var(--surface);
 }
 
-.admin-next-host .mail-row:hover {
-    background: color-mix(in srgb, var(--accent-soft) 40%, var(--mix-bg));
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-row:hover {
+        background: color-mix(in srgb, var(--accent-soft) 40%, var(--mix-bg));
+    }
 }
 
 .admin-next-host .mail-row.is-selected {
@@ -2005,14 +2079,18 @@ html.dark .admin-next-host .gmail-loading-pill {
     stroke-width: 1.8;
 }
 
-.admin-next-host .mail-row-action-btn:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--fg) 12%, transparent);
-    color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-row-action-btn:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--fg) 12%, transparent);
+        color: var(--fg);
+    }
 }
 
-.admin-next-host .mail-row-action-btn.danger:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--danger) 18%, transparent);
-    color: var(--danger);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-row-action-btn.danger:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--danger) 18%, transparent);
+        color: var(--danger);
+    }
 }
 
 .admin-next-host .mail-row-action-btn:focus-visible {
@@ -2026,19 +2104,32 @@ html.dark .admin-next-host .gmail-loading-pill {
     cursor: default;
 }
 
-.admin-next-host .mail-row:not(.exception):hover .mail-time,
 .admin-next-host .mail-row:not(.exception):focus .mail-time,
 .admin-next-host .mail-row:not(.exception):focus-within .mail-time {
     opacity: 0;
     visibility: hidden;
 }
 
-.admin-next-host .mail-row:hover .mail-row-actions,
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-row:not(.exception):hover .mail-time {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
 .admin-next-host .mail-row:focus .mail-row-actions,
 .admin-next-host .mail-row:focus-within .mail-row-actions {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-row:hover .mail-row-actions {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
 }
 
 .admin-next-host .queue-section {
@@ -2124,10 +2215,12 @@ html.dark .admin-next-host .gmail-loading-pill {
     gap: 6px;
 }
 
-.admin-next-host .mail-copy-button:hover {
-    color: var(--accent) !important;
-    opacity: 1;
-    background: var(--surface-hover) !important;
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .mail-copy-button:hover {
+        color: var(--accent) !important;
+        opacity: 1;
+        background: var(--surface-hover) !important;
+    }
 }
 
 .admin-next-host .mail-copy-button svg {
@@ -2661,8 +2754,10 @@ html.dark .admin-next-host .gmail-loading-pill {
     cursor: pointer;
 }
 
-.admin-next-host tr[tabindex]:hover {
-    background: var(--surface-hover);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host tr[tabindex]:hover {
+        background: var(--surface-hover);
+    }
 }
 
 .admin-next-host tr.is-selected {
@@ -2709,9 +2804,11 @@ html.dark .admin-next-host .gmail-loading-pill {
     cursor: pointer;
 }
 
-.admin-next-host .cell-copy-btn:hover {
-    color: var(--accent);
-    background: var(--accent-subtle);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .cell-copy-btn:hover {
+        color: var(--accent);
+        background: var(--accent-subtle);
+    }
 }
 
 .admin-next-host .cell-copy-btn:focus-visible {
@@ -2896,9 +2993,11 @@ html.dark .admin-next-host .gmail-loading-pill {
     transition: color var(--ets-motion-fast) var(--ets-motion-ease);
 }
 
-.admin-next-host .empty-guide-link:hover {
-    color: var(--accent-hover, var(--ets-brand-hover));
-    text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .empty-guide-link:hover {
+        color: var(--accent-hover, var(--ets-brand-hover));
+        text-decoration: underline;
+    }
 }
 
 .admin-next-host .empty-guide-link:focus-visible {
@@ -3136,46 +3235,6 @@ html.dark .admin-next-host .gmail-loading-pill {
     color: var(--muted);
     font-size: 13px;
     padding: 6px 0;
-}
-
-.admin-next-host .field-password-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-}
-
-.admin-next-host .field-password-wrap .field {
-    padding-right: 38px;
-}
-
-.admin-next-host .field-password-toggle {
-    position: absolute;
-    right: 6px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    padding: 0;
-    transition: color 120ms ease, background 120ms ease;
-}
-
-.admin-next-host .field-password-toggle:hover {
-    color: var(--fg);
-    background: var(--surface-hover);
-}
-
-.admin-next-host .field-password-toggle svg {
-    width: 16px;
-    height: 16px;
 }
 
 .admin-next-host .toast {
@@ -3675,10 +3734,12 @@ html.dark .admin-next-host .gmail-loading-pill {
     transition: all 160ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.admin-next-host .overview-card:hover {
-    border-color: rgba(56, 189, 248, 0.45);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(56, 189, 248, 0.2);
-    transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .overview-card:hover {
+        border-color: rgba(56, 189, 248, 0.45);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(56, 189, 248, 0.2);
+        transform: translateY(-2px);
+    }
 }
 
 .admin-next-host .overview-card.card-flow {
@@ -3687,9 +3748,11 @@ html.dark .admin-next-host .gmail-loading-pill {
     color: var(--fg);
 }
 
-.admin-next-host .overview-card.card-flow:hover {
-    border-color: var(--accent);
-    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.16), 0 0 0 1px var(--accent);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .overview-card.card-flow:hover {
+        border-color: var(--accent);
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.16), 0 0 0 1px var(--accent);
+    }
 }
 
 .admin-next-host .overview-card.card-flow .card-kicker,
@@ -3851,10 +3914,12 @@ html.dark .admin-next-host .gmail-loading-pill {
     white-space: nowrap;
 }
 
-.admin-next-host .btn-action:hover:not(:disabled) {
-    background: var(--surface-hover);
-    color: var(--fg);
-    border-color: var(--border-strong);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .btn-action:hover:not(:disabled) {
+        background: var(--surface-hover);
+        color: var(--fg);
+        border-color: var(--border-strong);
+    }
 }
 
 .admin-next-host .btn-action.primary {
@@ -3863,10 +3928,12 @@ html.dark .admin-next-host .gmail-loading-pill {
     border-color: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
-.admin-next-host .btn-action.primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 20%, transparent);
-    color: var(--accent);
-    border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .btn-action.primary:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--accent) 20%, transparent);
+        color: var(--accent);
+        border-color: var(--accent);
+    }
 }
 
 .admin-next-host .btn-action.danger {
@@ -3875,10 +3942,12 @@ html.dark .admin-next-host .gmail-loading-pill {
     border-color: color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
-.admin-next-host .btn-action.danger:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--danger) 18%, transparent);
-    color: var(--danger);
-    border-color: var(--danger);
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .btn-action.danger:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--danger) 18%, transparent);
+        color: var(--danger);
+        border-color: var(--danger);
+    }
 }
 
 .admin-next-host .btn-action:disabled {
@@ -3930,21 +3999,34 @@ html.dark .admin-next-host .gmail-loading-pill {
     transition: background 120ms ease, color 120ms ease;
 }
 
-.admin-next-host .action-menu-item:hover:not(:disabled),
 .admin-next-host .action-menu-item:focus:not(:disabled) {
     background: var(--accent-soft);
     color: color-mix(in srgb, var(--accent) 82%, var(--mix-fg));
     outline: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .action-menu-item:hover:not(:disabled) {
+        background: var(--accent-soft);
+        color: color-mix(in srgb, var(--accent) 82%, var(--mix-fg));
+        outline: none;
+    }
+}
+
 .admin-next-host .action-menu-item.danger {
     color: var(--danger);
 }
 
-.admin-next-host .action-menu-item.danger:hover:not(:disabled),
 .admin-next-host .action-menu-item.danger:focus:not(:disabled) {
     background: var(--danger-soft);
     color: color-mix(in srgb, var(--danger) 82%, var(--mix-fg));
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .action-menu-item.danger:hover:not(:disabled) {
+        background: var(--danger-soft);
+        color: color-mix(in srgb, var(--danger) 82%, var(--mix-fg));
+    }
 }
 
 .admin-next-host .action-menu-item:disabled {
@@ -4238,6 +4320,13 @@ html.dark .admin-next-host .gmail-loading-pill {
     .admin-next-host .kbd {
         display: none;
     }
+
+    /* iOS zooms into any field under 16px when it gets focus. */
+    .admin-next-host input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    .admin-next-host select,
+    .admin-next-host textarea {
+        font-size: 16px !important;
+    }
 }
 
 @media (max-width: 900px) {
@@ -4293,19 +4382,4 @@ html.dark .admin-next-host .gmail-loading-pill {
         min-width: 0;
     }
 
-}
-
-/* A tap leaves a sticky :hover on touch screens; do not let it swap the
-   time for the hover-only row actions. */
-@media (hover: none) {
-    .admin-next-host .mail-row:not(.exception):hover:not(:focus-within) .mail-time {
-        opacity: 1;
-        visibility: visible;
-    }
-
-    .admin-next-host .mail-row:hover:not(:focus-within) .mail-row-actions {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-    }
 }
