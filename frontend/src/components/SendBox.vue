@@ -6,7 +6,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { useIsMobile } from '../utils/composables'
 import { utcToLocalDate } from '../utils';
-import { SendRound } from '@vicons/material'
+import { CloseRound, SendRound } from '@vicons/material'
 import ShadowHtmlComponent from './ShadowHtmlComponent.vue'
 import MobileReaderPage from './MobileReaderPage.vue'
 import { useRouteSelection } from '../utils/route-selection'
@@ -319,8 +319,10 @@ onMounted(async () => {
                   {{ t('showCode') }}
                 </n-button>
                 <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ t('delete') }}</n-button>
-                <n-button size="small" quaternary @click="closeMail">
-                  ✕
+                <n-button size="small" quaternary circle :aria-label="t('close')" :title="t('close')" @click="closeMail">
+                  <template #icon>
+                    <n-icon :component="CloseRound" />
+                  </template>
                 </n-button>
               </div>
             </div>

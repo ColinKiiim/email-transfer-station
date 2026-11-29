@@ -39,7 +39,6 @@ export const MESSAGE_REGISTRY = {
   },
   "components.MailBox": {
     "noSubject": { "en": "(No subject)", "zh": "(无主题)" },
-    "toAddress": { "en": "To: {address}", "zh": "收件人：{address}" },
     "autoRefresh": {
       "en": "Auto Refresh",
       "zh": "自动刷新"
@@ -234,6 +233,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.SendBox": {
+    "close": { "en": "Close", "zh": "关闭" },
     "noSubject": { "en": "(No subject)", "zh": "(无主题)" },
     "metaTime": { "en": "Time", "zh": "时间" },
     "metaFrom": { "en": "From", "zh": "发件人" },
@@ -1604,6 +1604,10 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "admin.shell": {
+    "sync": {
+      "en": "Sync",
+      "zh": "同步"
+    },
     "contextLabel": {
       "en": "Admin console",
       "zh": "管理控制台"
@@ -4244,6 +4248,52 @@ export const MESSAGE_REGISTRY = {
       "zh": "语言"
     }
   },
+  "views.user.UserAuthenticators": {
+    "authenticators": { "en": "Authenticator", "zh": "验证器" },
+    "description": { "en": "View authenticators assigned by an admin or saved from a share link.", "zh": "查看管理员分配或通过分享链接保存的验证器。" },
+    "label": { "en": "Label", "zh": "名称" },
+    "labelPlaceholder": { "en": "GitHub", "zh": "GitHub" },
+    "secretOrUri": { "en": "Secret or otpauth URI", "zh": "密钥或 otpauth 地址" },
+    "secretPlaceholder": { "en": "Paste a secret or otpauth:// URI", "zh": "粘贴密钥或 otpauth:// 地址" },
+    "add": { "en": "Add", "zh": "添加" },
+    "shareExpiry": { "en": "Link expiry (optional)", "zh": "链接有效期（可选）" },
+    "empty": { "en": "No authenticators yet.", "zh": "还没有验证器。" },
+    "noIssuer": { "en": "Authenticator", "zh": "验证器" },
+    "copyCode": { "en": "Copy verification code", "zh": "复制验证码" },
+    "share": { "en": "Share link", "zh": "分享链接" },
+    "delete": { "en": "Delete", "zh": "删除" },
+    "deleteConfirm": { "en": "Delete this authenticator?", "zh": "删除这个验证器吗？" },
+    "saved": { "en": "Saved", "zh": "已保存" },
+    "copied": { "en": "Copied", "zh": "已复制" },
+    "linkCopied": { "en": "Share link copied", "zh": "分享链接已复制" },
+    "failed": { "en": "Operation failed", "zh": "操作失败" }
+  },
+  "views.AuthenticatorShare": {
+    "kicker": { "en": "Shared authenticator", "zh": "共享验证器" },
+    "save": { "en": "Add to my account", "zh": "添加到我的账号" },
+    "expires": { "en": "Link expires:", "zh": "链接过期时间：" },
+    "invalid": { "en": "This link is invalid or expired.", "zh": "链接无效或已过期。" },
+    "copied": { "en": "Copied", "zh": "已复制" },
+    "saved": { "en": "Added to your account", "zh": "已添加到你的账号" }
+  },
+  "components.AppUtilityMenu": {
+    "settings": {
+      "en": "Appearance and language",
+      "zh": "外观与语言"
+    },
+    "darkMode": {
+      "en": "Dark mode",
+      "zh": "深色模式"
+    },
+    "lightMode": {
+      "en": "Light mode",
+      "zh": "浅色模式"
+    },
+    "language": {
+      "en": "Language",
+      "zh": "语言"
+    }
+  },
   "components.AppTopbar": {
     "home": {
       "en": "Home",
@@ -4265,9 +4315,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Product surfaces",
       "zh": "产品导航"
     }
-  },
-  "components.AccessShell": {
-    "navigation": { "en": "Sections", "zh": "导航" }
   },
   "components.ApplePasswordInput": {
     "show": { "en": "Show password", "zh": "显示密码" },

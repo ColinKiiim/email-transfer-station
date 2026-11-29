@@ -2,18 +2,31 @@
 import { errorMessage } from '../utils/api-error'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMessage } from 'naive-ui'
+import { useMediaQuery } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
-import { CloudDownloadRound } from '@vicons/material'
+import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
+import { saveBlob } from '@/utils/download'
+import { useRouteSelection } from '@/utils/route-selection'
 
 import { useGlobalState } from '../store'
 import { utcToLocalDate } from '../utils'
 import { formatMailListTime, formatMailReaderTime } from '../admin/admin-formatters'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
-import { formatSenderDisplay, processItem, revokeMailObjectUrls, revokeObjectUrl, stripHtmlForPreview } from '../utils/email-parser'
+import { formatSenderDisplay, processItem, revokeMailObjectUrls, stripHtmlForPreview } from '../utils/email-parser'
 import MailContentRenderer from './MailContentRenderer.vue'
 import AiExtractInfo from './AiExtractInfo.vue'
 
 const props = defineProps({
+  // Query key for the open mail (e.g. 'mail_id'). On a phone the reader is then a
+  // history entry, so back returns to the list, and a shared link opens the mail.
+  routeKey: {
+    type: String,
+    default: '',
+  },
+  fetchMailById: {
+    type: Function,
+    default: null,
+  },
   title: {
     type: String,
     default: '',
@@ -76,6 +89,7 @@ const emit = defineEmits(['update:addressFilter'])
 const message = useMessage()
 const { t } = useScopedI18n('components.MailBox')
 const { t: tw, locale } = useScopedI18n('components.AccessMailWorkbench')
+const { t: tc } = useScopedI18n('utils.confirm')
 const { autoRefresh, configAutoRefreshInterval, useUTCDate, loading, sendMailModel, indexTab } = useGlobalState()
 
 const rawData = ref([])
@@ -92,10 +106,7 @@ const timer = ref(null)
 const autoRefreshInterval = ref(configAutoRefreshInterval.value)
 const multiActionMode = ref(false)
 const lastSelectedMailId = ref(null)
-const showMultiActionDownload = ref(false)
-const showMultiActionDelete = ref(false)
-const multiActionDownloadZip = ref({})
-const multiActionDeleteProgress = ref({ percentage: 0, tip: '0/0' })
+const deleteProgress = ref('')
 const readerRef = ref(null)
 
 const isBusy = computed(() => isRefreshing.value || isBatchOperating.value || isRowActionBusy.value)
@@ -231,20 +242,55 @@ const backFirstPageAndRefresh = async () => {
   await refresh({ keepPage: false })
 }
 
+// Same width at which the styles below turn list and reader into two pages.
+const isPhone = useMediaQuery('(max-width: 760px)')
+const routeMail = props.routeKey ? useRouteSelection(props.routeKey) : null
+
 const clickRow = async (row, { shiftKey = false } = {}) => {
   if (multiActionMode.value) {
     toggleRowSelection(row, { shiftKey })
     return
   }
   curMail.value = row
+  if (routeMail) {
+    if (isPhone.value) await routeMail.open(row.id)
+    else await routeMail.clear()
+  }
   await applyMailReadState(row, true)
   await nextTick()
   readerRef.value?.scrollTo?.({ top: 0 })
 }
 
-const closeReader = () => {
+const closeReader = async () => {
+  if (routeMail?.selectedId.value && isPhone.value) {
+    await routeMail.close()
+    return
+  }
   curMail.value = null
+  await routeMail?.clear()
 }
+
+const openMailFromRoute = async (mailId) => {
+  if (!mailId) {
+    if (isPhone.value) curMail.value = null
+    return
+  }
+  if (String(curMail.value?.id) === mailId) return
+  let mail = data.value.find((item) => String(item.id) === mailId)
+  if (!mail && props.fetchMailById) {
+    try {
+      const result = await props.fetchMailById(mailId)
+      mail = result ? await processItem(result) : null
+    } catch (error) {
+      message.error(errorMessage(error))
+    }
+  }
+  if (!mail) return
+  curMail.value = mail
+  await applyMailReadState(mail, true)
+}
+
+if (routeMail) watch(() => routeMail.selectedId.value, (mailId) => openMailFromRoute(mailId))
 
 const currentIndex = computed(() => (curMail.value ? data.value.findIndex((mail) => mail.id === curMail.value.id) : -1))
 const positionLabel = computed(() => (currentIndex.value >= 0
@@ -278,7 +324,7 @@ const copyRecipient = async (value) => {
     await navigator.clipboard.writeText(value)
     message.success(tw('copied'))
   } catch (error) {
-    message.error(error.message || 'error')
+    message.error(errorMessage(error))
   }
 }
 
@@ -409,20 +455,16 @@ const multiActionDeleteMail = async () => {
     }
     isRefreshing.value = true
     isBatchOperating.value = true
-    multiActionDeleteProgress.value = { percentage: 0, tip: `0/${selectedMails.length}` }
     for (const [index, mail] of selectedMails.entries()) {
+      deleteProgress.value = tc('deletingProgress', { done: index, total: selectedMails.length })
       await props.deleteMail(mail.id)
-      multiActionDeleteProgress.value = {
-        percentage: Math.floor(((index + 1) / selectedMails.length) * 100),
-        tip: `${index + 1}/${selectedMails.length}`,
-      }
     }
-    showMultiActionDelete.value = true
-    message.success(t('success'))
+    message.success(tc('deletedCount', { count: selectedMails.length }))
     await refresh()
   } catch (error) {
     message.error(errorMessage(error))
   } finally {
+    deleteProgress.value = ''
     isRefreshing.value = false
     isBatchOperating.value = false
   }
@@ -442,12 +484,7 @@ const multiActionDownload = async () => {
     for (const mail of selectedMails) {
       zip.file(`${mail.id}.eml`, mail.raw)
     }
-    revokeObjectUrl(multiActionDownloadZip.value.url)
-    multiActionDownloadZip.value = {
-      url: URL.createObjectURL(await zip.generateAsync({ type: 'blob' })),
-      filename: `mails-${new Date().toISOString().replace(/:/g, '-')}.zip`,
-    }
-    showMultiActionDownload.value = true
+    saveBlob(await zip.generateAsync({ type: 'blob' }), `mails-${new Date().toISOString().replace(/:/g, '-')}.zip`)
   } catch (error) {
     message.error(errorMessage(error))
   } finally {
@@ -484,13 +521,13 @@ watch(() => props.addressFilter, async () => {
 onMounted(async () => {
   window.addEventListener('keydown', onWindowKeydown)
   await refresh()
+  if (routeMail) await openMailFromRoute(routeMail.selectedId.value)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onWindowKeydown)
   clearInterval(timer.value)
   revokeMailObjectUrls(rawData.value)
-  revokeObjectUrl(multiActionDownloadZip.value.url)
 })
 </script>
 
@@ -548,12 +585,8 @@ onBeforeUnmount(() => {
           <button type="button" class="mw-btn" :disabled="selectedCount === 0 || isBusy" @click="multiActionMarkRead(true)">{{ t('markAsRead') }}</button>
           <button type="button" class="mw-btn" :disabled="selectedCount === 0 || isBusy" @click="multiActionMarkRead(false)">{{ t('markAsUnread') }}</button>
           <button type="button" class="mw-btn" :disabled="selectedCount === 0 || isBusy" @click="multiActionDownload">{{ t('downloadMail') }}</button>
-          <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
-            <template #trigger>
-              <button type="button" class="mw-btn is-destructive" :disabled="selectedCount === 0 || isBusy">{{ t('delete') }}</button>
-            </template>
-            {{ t('deleteMailTip') }}
-          </n-popconfirm>
+          <button v-if="enableUserDeleteEmail" type="button" class="mw-btn is-destructive" :disabled="selectedCount === 0 || isBusy"
+            @click="deleteMailAfterConfirm(multiActionDeleteMail, selectedCount)">{{ deleteProgress || t('delete') }}</button>
         </div>
       </template>
 
@@ -648,15 +681,14 @@ onBeforeUnmount(() => {
                 <path d="m3 7 9 6 9-6" />
               </svg>
             </button>
-            <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteSingleMail(row)">
-              <template #trigger>
                 <button
+                  v-if="enableUserDeleteEmail"
                   type="button"
                   class="user-mail-action-btn is-danger"
                   :title="t('delete')"
                   :aria-label="t('delete')"
                   :disabled="isBusy"
-                  @click.stop
+                  @click.stop="deleteMailAfterConfirm(() => deleteSingleMail(row))"
                   @keydown.space.stop
                   @keydown.enter.stop
                 >
@@ -666,9 +698,6 @@ onBeforeUnmount(() => {
                     <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                   </svg>
                 </button>
-              </template>
-              {{ t('deleteMailTip') }}
-            </n-popconfirm>
           </span>
         </div>
 
@@ -687,14 +716,10 @@ onBeforeUnmount(() => {
             :disabled="isBusy" @click="applyMailReadState(curMail, false)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
           </button>
-          <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteCurrentMail">
-            <template #trigger>
-              <button type="button" class="mw-btn is-icon is-destructive" :aria-label="t('delete')" :title="t('delete')">
+          <button v-if="enableUserDeleteEmail" type="button" class="mw-btn is-icon is-destructive" :aria-label="t('delete')" :title="t('delete')"
+            @click="deleteMailAfterConfirm(deleteCurrentMail)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-              </button>
-            </template>
-            {{ t('deleteMailTip') }}
-          </n-popconfirm>
+          </button>
           <span class="mw-toolbar-spacer"></span>
           <span class="mw-range">{{ positionLabel }}</span>
           <button type="button" class="mw-btn is-icon" :aria-label="tw('newerMail')" :title="tw('newerMail')"
@@ -745,29 +770,6 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <n-modal v-model:show="showMultiActionDownload" preset="dialog" :title="t('downloadMail')">
-      <n-tag type="info">{{ multiActionDownloadZip.filename }}</n-tag>
-      <n-button
-        tag="a"
-        target="_blank"
-        tertiary
-        type="info"
-        size="small"
-        :download="multiActionDownloadZip.filename"
-        :href="multiActionDownloadZip.url"
-      >
-        <n-icon :component="CloudDownloadRound" />
-        {{ t('downloadMail') }} zip
-      </n-button>
-    </n-modal>
-
-    <n-modal v-model:show="showMultiActionDelete" preset="dialog" :title="`${t('delete')} ${t('success')}`" negative-text="OK">
-      <n-space justify="center">
-        <n-progress type="circle" status="error" :percentage="multiActionDeleteProgress.percentage">
-          <span>{{ multiActionDeleteProgress.tip }}</span>
-        </n-progress>
-      </n-space>
-    </n-modal>
   </div>
 </template>
 
@@ -873,9 +875,11 @@ onBeforeUnmount(() => {
   transition: background-color var(--ets-motion-fast) ease, color var(--ets-motion-fast) ease;
 }
 
-.mw-btn:hover:not(:disabled) {
-  background: var(--ets-hover);
-  color: var(--ets-text);
+@media (hover: hover) and (pointer: fine) {
+  .mw-btn:hover:not(:disabled) {
+    background: var(--ets-hover);
+    color: var(--ets-text);
+  }
 }
 
 .mw-btn:active:not(:disabled) {
@@ -892,8 +896,10 @@ onBeforeUnmount(() => {
   padding: 0;
 }
 
-.mw-btn.is-destructive:hover:not(:disabled) {
-  color: var(--ets-danger);
+@media (hover: hover) and (pointer: fine) {
+  .mw-btn.is-destructive:hover:not(:disabled) {
+    color: var(--ets-danger);
+  }
 }
 
 .mw-btn.is-spinning svg {
@@ -922,8 +928,10 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.mw-chip:hover {
-  background: var(--ets-hover);
+@media (hover: hover) and (pointer: fine) {
+  .mw-chip:hover {
+    background: var(--ets-hover);
+  }
 }
 
 .mw-chip.is-active {
@@ -1055,8 +1063,10 @@ onBeforeUnmount(() => {
   transition: background-color var(--ets-motion-fast) ease;
 }
 
-.mail-row:hover {
-  background: var(--ets-hover);
+@media (hover: hover) and (pointer: fine) {
+  .mail-row:hover {
+    background: var(--ets-hover);
+  }
 }
 
 .mail-row.is-checked {
@@ -1183,7 +1193,7 @@ onBeforeUnmount(() => {
   transition: opacity var(--ets-motion-fast) ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .mail-row:hover .mail-row-actions,
   .mail-row:focus-within .mail-row-actions {
     opacity: 1;
@@ -1209,13 +1219,17 @@ onBeforeUnmount(() => {
   height: 16px;
 }
 
-.user-mail-action-btn:hover:not(:disabled) {
-  background: var(--ets-hover);
-  color: var(--ets-text);
+@media (hover: hover) and (pointer: fine) {
+  .user-mail-action-btn:hover:not(:disabled) {
+    background: var(--ets-hover);
+    color: var(--ets-text);
+  }
 }
 
-.user-mail-action-btn.is-danger:hover:not(:disabled) {
-  color: var(--ets-danger);
+@media (hover: hover) and (pointer: fine) {
+  .user-mail-action-btn.is-danger:hover:not(:disabled) {
+    color: var(--ets-danger);
+  }
 }
 
 .user-mail-action-btn:disabled {
@@ -1395,9 +1409,11 @@ onBeforeUnmount(() => {
   height: 14px;
 }
 
-.mw-copy:hover {
-  background: var(--ets-hover);
-  color: var(--ets-brand);
+@media (hover: hover) and (pointer: fine) {
+  .mw-copy:hover {
+    background: var(--ets-hover);
+    color: var(--ets-brand);
+  }
 }
 
 /* ---------- Narrow layouts ---------- */

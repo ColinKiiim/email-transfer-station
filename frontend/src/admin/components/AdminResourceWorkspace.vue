@@ -107,14 +107,6 @@ const isPrimaryPanel = (panel) => (
 
 <template>
     <div v-if="model.activeView === 'overview'" class="overview-dashboard" :aria-label="t('overviewAria')">
-        <div class="workspace-toolbar overview-toolbar">
-            <div class="toolbar-left">
-                <AdminRefreshButton
-                    :disabled="!!model.actionBusy"
-                    :label="t('refresh')"
-                    @click="actions.handleAction('refresh')" />
-            </div>
-        </div>
         <!-- 4 High Impact KPI & Navigation Cards -->
         <div class="overview-grid">
             <button type="button" class="overview-card card-flow" @click="actions.setView('flow')">

@@ -84,17 +84,10 @@ const surfaceItems = computed(() => [
 ])
 
 const fetchMailData = async (limit, offset) => {
-  const mailId = Number(mailIdQuery.value)
-  if (Number.isInteger(mailId) && mailId > 0) {
-    const singleMail = await api.fetch(`/api/mail/${mailId}`);
-    if (singleMail) return { results: [singleMail], count: 1 };
-    return { results: [], count: 0 };
-  }
-  if (showMailIdQuery.value) {
-    return { results: [], count: 0 };
-  }
   return await api.fetch(`/api/mails?limit=${limit}&offset=${offset}`);
 };
+
+const fetchMailById = async (mailId) => await api.fetch(`/api/mail/${mailId}`);
 
 const deleteMail = async (curMailId) => {
   await api.fetch(`/api/mails/${curMailId}`, { method: 'DELETE' });
@@ -130,20 +123,12 @@ const saveToS3 = async (mail_id, filename, blob) => {
 }
 
 const mailBoxKey = ref("")
-const mailIdQuery = ref("")
-const showMailIdQuery = ref(false)
 
-const queryMail = () => {
-  mailBoxKey.value = Date.now();
-}
-
+// A link with ?mail_id= opens that mail, so it has to land on the inbox.
 watch(
   () => route.query.mail_id,
   (mailId) => {
-    const normalizedMailId = Array.isArray(mailId) ? mailId[0] : mailId;
-    showMailIdQuery.value = typeof normalizedMailId === 'string' && normalizedMailId.length > 0;
-    mailIdQuery.value = showMailIdQuery.value ? normalizedMailId : "";
-    queryMail();
+    if (mailId) indexTab.value = 'mailbox';
   },
   { immediate: true }
 )
@@ -190,16 +175,10 @@ watch(
     </template>
 
     <template v-if="activeTab === 'mailbox'">
-      <div v-if="showMailIdQuery" class="shell-toolbar">
-        <n-input-group class="index-mail-id-query">
-          <n-input v-model:value="mailIdQuery" size="small" />
-          <n-button size="small" type="primary" secondary @click="queryMail">
-            {{ t('query') }}
-          </n-button>
-        </n-input-group>
-      </div>
       <AccessMailWorkbench
         :key="mailBoxKey"
+        route-key="mail_id"
+        :fetch-mail-by-id="fetchMailById"
         :show-e-mail-to="false"
         :show-reply="openSettings.enableSendMail"
         :show-save-s3="openSettings.isS3Enabled"
@@ -251,10 +230,6 @@ watch(
 
 .index-page-wide {
   max-width: 1200px;
-}
-
-.index-mail-id-query {
-  max-width: 360px;
 }
 
 /* Address switcher sits in the top bar like a search field. */

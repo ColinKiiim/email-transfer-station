@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useScopedI18n } from '@/i18n/app'
 import { useMessage } from 'naive-ui'
-import { CloudDownloadRound, ReplyFilled, ForwardFilled, FullscreenRound } from '@vicons/material'
+import { AttachFileRound, CloudDownloadRound, ReplyFilled, ForwardFilled, FullscreenRound } from '@vicons/material'
 import ShadowHtmlComponent from "./ShadowHtmlComponent.vue";
 import AiExtractInfo from "./AiExtractInfo.vue";
 import { getDownloadEmlUrl } from '../utils/email-parser';
@@ -239,7 +239,10 @@ const handleSaveToS3 = async (filename, blob) => {
           </n-button>
           <n-button v-if="mail.attachments && mail.attachments.length > 0" size="small" tertiary type="info"
             @click="handleViewAttachments">
-            📎 {{ t('attachments') }} ({{ mail.attachments.length }})
+            <template #icon>
+              <n-icon :component="AttachFileRound" />
+            </template>
+            {{ t('attachments') }} ({{ mail.attachments.length }})
           </n-button>
           <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="mail.id + '.eml'"
             :href="downloadUrl">
@@ -335,7 +338,10 @@ const handleSaveToS3 = async (filename, blob) => {
               </n-button>
               <n-button v-if="mail.attachments && mail.attachments.length > 0" size="small" tertiary type="info"
                 @click="handleViewAttachments">
-                📎 {{ t('attachments') }} ({{ mail.attachments.length }})
+                <template #icon>
+                  <n-icon :component="AttachFileRound" />
+                </template>
+                {{ t('attachments') }} ({{ mail.attachments.length }})
               </n-button>
               <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="mail.id + '.eml'"
                 :href="downloadUrl">
@@ -519,9 +525,11 @@ const handleSaveToS3 = async (filename, blob) => {
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, opacity 120ms ease, transform 120ms ease;
 }
 
-.mail-copy-button:hover {
-  background: var(--ets-hover);
-  color: var(--ets-brand);
+@media (hover: hover) and (pointer: fine) {
+  .mail-copy-button:hover {
+    background: var(--ets-hover);
+    color: var(--ets-brand);
+  }
 }
 
 .mail-copy-button svg {

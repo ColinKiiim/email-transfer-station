@@ -27,7 +27,7 @@ const safeAnnouncement = computed(() => sanitizeRichText(announcement.value))
             <!-- Announcement section -->
             <div v-if="safeAnnouncement" class="about-announcement-card">
                 <div class="announcement-badge">
-                    <span>📢 {{ t('announcement') }}</span>
+                    <span>{{ t('announcement') }}</span>
                 </div>
                 <div class="announcement-content" v-html="safeAnnouncement"></div>
             </div>

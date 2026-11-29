@@ -1,8 +1,16 @@
 <script setup>
 import { useScopedI18n } from '@/i18n/app'
 import { confirmState, settleConfirm } from '@/utils/confirm-dialog'
+import { useDismissable } from '@/utils/dismissable'
 
 const { t } = useScopedI18n('utils.confirm')
+
+// The dialog is the top layer: Escape cancels it and stops there, so a page's
+// own Escape handler (closing a reader) does not fire as well.
+useDismissable(() => confirmState.open, {
+  contains: (target) => Boolean(target.closest?.('.confirm-dialog')),
+  close: () => settleConfirm(false),
+})
 </script>
 
 <template>

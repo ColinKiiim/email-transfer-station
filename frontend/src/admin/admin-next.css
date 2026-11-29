@@ -3701,11 +3701,6 @@ html.dark .admin-next-host .gmail-loading-pill {
     box-sizing: border-box;
 }
 
-/* Same toolbar as the other views, edge to edge above the cards. */
-.admin-next-host .overview-toolbar {
-    margin: -24px -24px 0;
-}
-
 .admin-next-host .overview-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

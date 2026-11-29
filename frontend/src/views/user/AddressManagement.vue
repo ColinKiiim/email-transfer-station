@@ -227,10 +227,10 @@ onMounted(async () => {
         </n-tabs>
         <!-- Without the bind tab (e.g. the user workspace has its own Bind page) the table stands alone. -->
         <template v-else>
-            <div class="address-table-scroll">
+            <div v-if="data.length" class="address-table-scroll">
                 <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
             </div>
-            <n-empty v-if="isLoaded && data.length === 0" class="empty-addresses" :description="t('emptyAssignedAddress')" />
+            <n-empty v-else-if="isLoaded" class="empty-addresses" :description="t('emptyAssignedAddress')" />
         </template>
     </div>
 </template>

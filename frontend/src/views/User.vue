@@ -2,6 +2,7 @@
 import { errorMessage } from '../utils/api-error'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+import { useConfirmTap } from '@/utils/confirm-dialog'
 
 import { api } from '../api'
 import { clearSessionStorageKeys } from '../utils/session'
@@ -35,8 +36,9 @@ const addressFilter = ref('')
 const addressFilterOptions = ref([])
 const addressesLoaded = ref(false)
 const userOpenSettingsWarning = ref('')
-const showLogoutConfirm = ref(false)
-const logoutLoading = ref(false)
+const { t: tc } = useScopedI18n('utils.confirm')
+// Signing out is easy to undo, so it asks in place: the first press arms the button.
+const logoutTap = useConfirmTap()
 
 const isSignedIn = computed(() => !!userSettings.value.user_email)
 const roleLabel = computed(() => userSettings.value.user_role?.role || t('noRole'))
@@ -227,12 +229,16 @@ onMounted(async () => {
         </svg>
         <span class="shell-btn-label">{{ t('sync') }}</span>
       </button>
-      <button class="shell-btn is-destructive" type="button" :aria-label="t('signOut')" @click="showLogoutConfirm = true">
+      <button class="shell-btn is-destructive" type="button"
+        :class="{ 'is-armed': logoutTap.isArmed('logout') }"
+        :data-confirm-armed="logoutTap.isArmed('logout')"
+        :aria-label="logoutTap.isArmed('logout') ? tc('confirmLogout') : t('signOut')"
+        @click="logoutTap.tap('logout', logout)">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
           <path d="M10 17l-5-5 5-5M5 12h11" />
         </svg>
-        <span class="shell-btn-label">{{ t('signOut') }}</span>
+        <span class="shell-btn-label">{{ logoutTap.isArmed('logout') ? tc('confirmLogout') : t('signOut') }}</span>
       </button>
     </template>
 
@@ -276,19 +282,6 @@ onMounted(async () => {
     </template>
   </AppShell>
 
-    <n-modal v-model:show="showLogoutConfirm" preset="dialog" :title="t('signOut')">
-      <p>{{ t('logoutConfirm') }}</p>
-      <template #action>
-        <n-space justify="end">
-          <n-button size="small" tertiary @click="showLogoutConfirm = false">
-            {{ t('cancel') }}
-          </n-button>
-          <n-button size="small" type="error" :loading="logoutLoading" @click="logout">
-            {{ t('signOut') }}
-          </n-button>
-        </n-space>
-      </template>
-    </n-modal>
 </template>
 
 <style scoped>

@@ -117,9 +117,11 @@ body:has(.ets-shell),
     transition: background-color var(--ets-motion-fast) ease, color var(--ets-motion-fast) ease;
 }
 
-.ets-shell .shell-sidebar-toggle:hover {
-    background: var(--ets-hover);
-    color: var(--ets-text);
+@media (hover: hover) and (pointer: fine) {
+    .ets-shell .shell-sidebar-toggle:hover {
+        background: var(--ets-hover);
+        color: var(--ets-text);
+    }
 }
 
 .ets-shell .shell-sidebar-toggle svg,
@@ -188,9 +190,11 @@ body:has(.ets-shell),
         border-color var(--ets-motion-fast) ease;
 }
 
-.ets-shell .shell-btn:hover:not(:disabled) {
-    background: var(--ets-hover);
-    color: var(--ets-text);
+@media (hover: hover) and (pointer: fine) {
+    .ets-shell .shell-btn:hover:not(:disabled) {
+        background: var(--ets-hover);
+        color: var(--ets-text);
+    }
 }
 
 .ets-shell .shell-btn:active:not(:disabled) {
@@ -208,8 +212,25 @@ body:has(.ets-shell),
     color: var(--ets-text);
 }
 
-.ets-shell .shell-btn.is-destructive:hover:not(:disabled) {
-    color: var(--ets-danger);
+@media (hover: hover) and (pointer: fine) {
+    .ets-shell .shell-btn.is-destructive:hover:not(:disabled) {
+        color: var(--ets-danger);
+    }
+}
+
+/* Armed for an in-place confirmation (second press runs it). */
+.ets-shell .shell-btn.is-destructive.is-armed {
+    background: var(--ets-danger);
+    border-color: var(--ets-danger);
+    color: var(--ets-text-on-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .ets-shell .shell-btn.is-destructive.is-armed:hover:not(:disabled) {
+        background: var(--ets-danger);
+        border-color: var(--ets-danger);
+        color: var(--ets-text-on-accent);
+    }
 }
 
 .ets-shell .shell-btn.is-icon {
@@ -281,7 +302,7 @@ body:has(.ets-shell),
     color: var(--ets-text-muted);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
     .ets-shell .shell-nav-link:hover:not(.is-active) {
         background: var(--ets-hover);
     }
