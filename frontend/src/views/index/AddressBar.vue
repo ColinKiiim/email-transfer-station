@@ -81,7 +81,7 @@ watch(
             <template v-if="showUserEntry" #footer>
                 <button type="button" class="auth-aux-link" @click="onUserLogin">
                     <n-icon :component="User" />
-                    <span>{{ t('userLogin') || '前往用户中心登录' }} &rarr;</span>
+                    <span>{{ t('userLogin') }} &rarr;</span>
                 </button>
             </template>
         </AuthCardShell>
@@ -114,7 +114,7 @@ watch(
     border: 1px solid var(--ets-border);
     border-radius: var(--ets-radius-lg, 12px);
     box-shadow: var(--ets-shadow-card);
-    transition: all var(--ets-motion-fast, 120ms);
+    transition: background-color var(--ets-motion-fast, 120ms), border-color var(--ets-motion-fast, 120ms), color var(--ets-motion-fast, 120ms), box-shadow var(--ets-motion-fast, 120ms), opacity var(--ets-motion-fast, 120ms), transform var(--ets-motion-fast, 120ms);
 }
 
 .center {

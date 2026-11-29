@@ -4,6 +4,7 @@ import { hashPassword } from '../utils'
 import { adminApi } from './admin-api'
 import { formatAddressCredential } from './admin-formatters'
 import { adminT } from './admin-i18n'
+import { saveBlob } from '../utils/download'
 
 const t = adminT('admin.actions')
 
@@ -350,14 +351,7 @@ export const useAdminConsoleActions = ({
                 zip.file(`${target.sourceId}.eml`, rawContent)
             }
             const blob = await zip.generateAsync({ type: 'blob' })
-            const url = URL.createObjectURL(blob)
-            const link = document.createElement('a')
-            link.href = url
-            link.download = `admin-mails-${new Date().toISOString().replace(/[:.]/g, '-')}.zip`
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-            setTimeout(() => URL.revokeObjectURL(url), 1000)
+            saveBlob(blob, `admin-mails-${new Date().toISOString().replace(/[:.]/g, '-')}.zip`)
             showSuccess(t('exportedMails', { count: targets.length }))
         } catch (error) {
             showError(error?.message || t('exportFailed'))
@@ -436,7 +430,7 @@ export const useAdminConsoleActions = ({
             showCredentialResult(
                 t('addressCreatedTitle', { address }),
                 credential,
-                result?.jwt || result?.password ? t('credentialPersistent') : t('addressCreatedNoCredential'),
+                result?.jwt || result?.password ? '' : t('addressCreatedNoCredential'),
             )
             showSuccess(t('addressCreated'))
         } catch (error) {
@@ -467,7 +461,7 @@ export const useAdminConsoleActions = ({
             showCredentialResult(
                 t('sharePackageCreatedTitle', { address: row.address }),
                 shareUrl,
-                shareUrl ? t('shareLinkPersistent') : t('sharePackageCreatedNoToken'),
+                shareUrl ? '' : t('sharePackageCreatedNoToken'),
             )
             showSuccess(t('sharePackageCreated'))
         } catch (error) {
@@ -571,7 +565,7 @@ export const useAdminConsoleActions = ({
                 showCredentialResult(
                     t('credentialTitle', { address: row.address }),
                     formatAddressCredential(row.address, result?.jwt, '', window.location.origin),
-                    t('credentialNote'),
+                    '',
                 )
             },
         )
@@ -598,7 +592,7 @@ export const useAdminConsoleActions = ({
                     showCredentialResult(
                         t('credentialRotatedTitle', { address: row.address }),
                         formatAddressCredential(result?.address || row.address, result.jwt, '', window.location.origin),
-                        t('credentialRotatedNote'),
+                        '',
                     )
                 } else {
                     showSuccess(t('credentialRotated', { address: row.address }))

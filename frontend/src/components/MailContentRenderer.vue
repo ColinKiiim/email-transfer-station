@@ -68,10 +68,10 @@ const props = defineProps({
 const actionsVisible = computed(() => (props.showActions === null ? props.showMetaBar : props.showActions))
 
 const getSenderInitial = (sender) => {
-  if (!sender) return '✉'
+  if (!sender) return '@'
   const clean = String(sender).replace(/^["'<]|["'>]$/g, '').trim()
   const first = clean.charAt(0)
-  return first.toUpperCase() || '✉'
+  return first.toUpperCase() || '@'
 }
 
 const downloadUrl = ref('')
@@ -209,7 +209,7 @@ const handleSaveToS3 = async (filename, blob) => {
             <time class="sender-timestamp">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</time>
           </div>
           <div v-if="showEMailTo" class="recipient-line">
-            <span class="recipient-label">{{ t('recipient') || '收件人' }}:</span>
+            <span class="recipient-label">{{ t('recipient') }}:</span>
             <span class="recipient-address">{{ mail.address }}</span>
             <button type="button" class="mail-copy-button" :aria-label="t('copyRecipient')"
               :title="t('copyRecipient')" @click.stop="copyRecipientAddress">
@@ -306,7 +306,7 @@ const handleSaveToS3 = async (filename, blob) => {
                 <time class="sender-timestamp">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</time>
                   </div>
               <div v-if="showEMailTo" class="recipient-line">
-                <span class="recipient-label">{{ t('recipient') || '收件人' }}:</span>
+                <span class="recipient-label">{{ t('recipient') }}:</span>
                 <span class="recipient-address">{{ mail.address }}</span>
                 <button type="button" class="mail-copy-button" :aria-label="t('copyRecipient')"
                   :title="t('copyRecipient')" @click.stop="copyRecipientAddress">
@@ -516,7 +516,7 @@ const handleSaveToS3 = async (filename, blob) => {
   background: transparent;
   color: var(--ets-text-muted, #94a3b8);
   cursor: pointer;
-  transition: all 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, opacity 120ms ease, transform 120ms ease;
 }
 
 .mail-copy-button:hover {

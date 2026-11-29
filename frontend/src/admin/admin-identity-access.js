@@ -22,7 +22,7 @@ export const buildAdminAddressRows = (rows = [], enableAddressPassword = false) 
         credentialVersion: Number(row.credential_version || 1),
         password: enableAddressPassword ? t('passwordEnabled') : t('passwordDisabled'),
         passwordTone: enableAddressPassword ? 'ok' : 'neutral',
-        note: row.owner_note || row.source_meta || t('defaultNote'),
+        note: row.owner_note || '',
         updated: row.updated_at || '-',
     }
 })
@@ -100,7 +100,7 @@ export const buildAdminAddressRail = (address) => address ? ({
     subtitle: address.address,
     tags: address.tags,
     kv: [
-        [t('kvNote'), address.note],
+        [t('kvNote'), address.note || '-'],
         [t('kvReceivedSent'), `${address.mails} / ${address.sent}`],
         [t('kvSharePackages'), t('sharePackageCount', { count: address.packages })],
         [t('kvAddressPassword'), address.password],

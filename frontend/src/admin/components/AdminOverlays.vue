@@ -266,7 +266,7 @@ onBeforeUnmount(() => {
                             autocomplete="off" />
                     </label>
                     <label v-if="model.domainActivationForm.receiveMode === 'cloudflare_email'" class="form-field">
-                        <span>Cloudflare Zone ID</span>
+                        <span>{{ t('zoneIdLabel') }}</span>
                         <input v-model="model.domainActivationForm.cloudflareZoneId" class="field"
                             :placeholder="t('zoneIdPlaceholder')" autocomplete="off" />
                     </label>
@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
                 <template v-if="model.actionModal === 'credential-result'">
                     <div id="action-modal-description" class="notice modal-notice">
                         <strong>{{ t('credentialResultTitle') }}</strong>
-                        <span>{{ model.credentialResult.note }}</span>
+                        <span v-if="model.credentialResult.note">{{ model.credentialResult.note }}</span>
                     </div>
                     <label class="form-field full">
                         <span>{{ t('credentialResultLabel') }}</span>
@@ -431,7 +431,7 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="bound-addresses-section">
                             <h4>{{ t('boundAddresses') }}</h4>
-                            <div v-if="model.userBoundAddressesLoading" class="loading-text">{{ t('running') }}...</div>
+                            <div v-if="model.userBoundAddressesLoading" class="loading-text">{{ t('loadingAddresses') }}</div>
                             <div v-else-if="!model.userBoundAddresses || model.userBoundAddresses.length === 0" class="empty-note">
                                 {{ t('noBoundAddresses') }}
                             </div>

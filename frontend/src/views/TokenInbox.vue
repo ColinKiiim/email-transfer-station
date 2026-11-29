@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../api'
+import { errorMessage } from '../utils/api-error'
 import AppShell from '../components/AppShell.vue'
 import AppUtilityMenu from '../components/AppUtilityMenu.vue'
 import AccessMailWorkbench from '../components/AccessMailWorkbench.vue'
@@ -11,7 +12,6 @@ import ProductSurfaceLinks from '../components/ProductSurfaceLinks.vue'
 import { getRouterPathWithLang } from '../utils'
 
 const route = useRoute()
-const message = useMessage()
 const { t, locale } = useScopedI18n('views.TokenInbox')
 const homePath = computed(() => getRouterPathWithLang('/', locale.value))
 const userPath = computed(() => getRouterPathWithLang('/user', locale.value))
@@ -24,6 +24,8 @@ const shareJwt = ref('')
 const address = ref('')
 const label = ref('')
 const errorText = ref('')
+// A rejected or unknown link cannot be retried; a network or server hiccup can.
+const canRetry = ref(false)
 const resolving = ref(false)
 const mailBoxKey = ref('')
 
@@ -38,6 +40,7 @@ const resolveToken = async () => {
   try {
     resolving.value = true
     errorText.value = ''
+    canRetry.value = false
     shareJwt.value = ''
     address.value = ''
     label.value = ''
@@ -53,8 +56,8 @@ const resolveToken = async () => {
     label.value = res.label || ''
     mailBoxKey.value = Date.now().toString()
   } catch (error) {
-    errorText.value = error.message || t('invalidToken')
-    message.error(errorText.value)
+    canRetry.value = Boolean(error?.status >= 500 || (!error?.status && error?.cause))
+    errorText.value = canRetry.value ? errorMessage(error) : t('invalidToken')
   } finally {
     resolving.value = false
   }
@@ -94,21 +97,11 @@ onMounted(resolveToken)
 
     <div v-else-if="errorText" class="shell-page">
       <section class="token-state-card is-error shell-page-narrow" role="alert">
-        <span>{{ t('shareTokenLabel') }}</span>
-        <h2>{{ t('invalidToken') }}</h2>
-        <p>{{ errorText }}</p>
-        <div class="token-next-steps">
-          <strong>{{ t('errorHint') }}</strong>
-          <ul>
-            <li>{{ t('errorHintAdmin') }}</li>
-            <li>{{ t('errorHintUser') }}</li>
-            <li>{{ t('errorHintTemporary') }}</li>
-          </ul>
-        </div>
+        <h2>{{ errorText }}</h2>
+        <p v-if="!canRetry">{{ t('errorHint') }}</p>
         <div class="token-actions">
-          <n-button type="primary" @click="resolveToken">{{ t('retryVerify') }}</n-button>
-          <n-button tag="a" :href="userPath" secondary>{{ t('goToUserPortal') }}</n-button>
-          <n-button tag="a" :href="homePath" quaternary>{{ t('backToHome') }}</n-button>
+          <n-button v-if="canRetry" type="primary" @click="resolveToken">{{ t('retry') }}</n-button>
+          <n-button v-else tag="a" :href="homePath" secondary>{{ t('backToHome') }}</n-button>
         </div>
       </section>
     </div>
@@ -132,9 +125,9 @@ onMounted(resolveToken)
     <div v-else class="shell-page">
       <section class="token-state-card is-error shell-page-narrow" role="alert">
         <h2>{{ t('invalidToken') }}</h2>
+        <p>{{ t('errorHint') }}</p>
         <div class="token-actions">
-          <n-button type="primary" @click="resolveToken">{{ t('retryVerify') }}</n-button>
-          <n-button tag="a" :href="homePath" quaternary>{{ t('backToHome') }}</n-button>
+          <n-button tag="a" :href="homePath" secondary>{{ t('backToHome') }}</n-button>
         </div>
       </section>
     </div>
@@ -183,27 +176,6 @@ onMounted(resolveToken)
 
 .token-state-card.is-error {
   background: var(--ets-danger-soft);
-}
-
-.token-next-steps {
-  display: grid;
-  gap: 8px;
-  border-radius: 8px;
-  padding: 12px;
-  background: var(--ets-surface-alt);
-}
-
-.token-next-steps strong {
-  color: var(--ets-danger);
-  font-size: 14px;
-}
-
-.token-next-steps ul {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--ets-text-muted);
-  font-size: 13px;
-  line-height: 1.55;
 }
 
 .token-actions {

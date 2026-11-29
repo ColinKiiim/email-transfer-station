@@ -92,7 +92,7 @@ const onKeyDown = async (event, currentIndex) => {
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--ets-motion-fast, 120ms) ease;
+  transition: background-color var(--ets-motion-fast, 120ms) ease, border-color var(--ets-motion-fast, 120ms) ease, color var(--ets-motion-fast, 120ms) ease, box-shadow var(--ets-motion-fast, 120ms) ease, opacity var(--ets-motion-fast, 120ms) ease, transform var(--ets-motion-fast, 120ms) ease;
   white-space: nowrap;
 }
 

@@ -179,7 +179,7 @@ onMounted(async () => {
             <div class="sendmail-card">
                 <div v-if="!settings.send_balance || settings.send_balance <= 0">
                     <div class="sendmail-header">
-                        <h3 class="sendmail-title">{{ t('sendmail') || '发送邮件' }}</h3>
+                        <h3 class="sendmail-title">{{ t('sendmail') }}</h3>
                     </div>
                     <n-alert type="warning" :show-icon="false" :bordered="false" class="sendmail-alert">
                         <span>{{ t('send_balance') }}: 0</span>
@@ -190,7 +190,7 @@ onMounted(async () => {
                 <div v-else>
                     <div class="sendmail-header">
                         <div class="header-title-row">
-                            <h3 class="sendmail-title">{{ t('sendmail') || '发送邮件' }}</h3>
+                            <h3 class="sendmail-title">{{ t('sendmail') }}</h3>
                             <n-tag type="info" size="small" round :bordered="false" class="balance-tag">
                                 {{ t('send_balance') }}: {{ settings.send_balance }}
                             </n-tag>

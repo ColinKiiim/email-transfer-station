@@ -30,16 +30,6 @@ const confirmThen = async (message, confirmText, run) => {
     if (await confirmAction({ message, confirmText })) await run()
 }
 
-const copyAddress = async () => {
-    if (!settings.value?.address) return
-    try {
-        await navigator.clipboard.writeText(settings.value.address)
-        message.success(t('success') || '已复制')
-    } catch {
-        message.error('复制失败')
-    }
-}
-
 const logout = async () => {
     try {
         await api.logoutAdminSession()
@@ -122,27 +112,12 @@ const changePassword = async () => {
 <template>
     <div class="settings-page-wrapper" v-if="settings.address">
         <div class="settings-container">
-            <!-- Mailbox Profile Summary Card -->
-            <SettingsCardShell class="mailbox-identity-card">
-                <div class="identity-info">
-                    <div class="identity-avatar">✉</div>
-                    <div class="identity-meta">
-                        <span class="identity-label">{{ t('currentAddress') || '当前临时邮箱' }}</span>
-                        <div class="identity-address-row">
-                            <strong class="identity-address">{{ settings.address }}</strong>
-                            <n-button @click="copyAddress" text size="tiny" class="copy-btn">
-                                📋
-                            </n-button>
-                        </div>
-                    </div>
-                </div>
-            </SettingsCardShell>
 
             <!-- Section 1: Security & Credentials -->
-            <SettingsCardShell :title="t('security') || '凭据与安全'">
+            <SettingsCardShell :title="t('security')">
                 <SettingsItemRow :title="t('showAddressCredential')">
                     <n-button @click="showAddressCredential = true" secondary size="small" type="primary">
-                        {{ t('view') || '查看凭据' }}
+                        {{ t('view') }}
                     </n-button>
                 </SettingsItemRow>
                 <SettingsItemRow
@@ -150,19 +125,19 @@ const changePassword = async () => {
                     :title="t('changePassword')"
                 >
                     <n-button @click="showChangePassword = true" secondary size="small">
-                        {{ t('edit') || '修改密码' }}
+                        {{ t('edit') }}
                     </n-button>
                 </SettingsItemRow>
             </SettingsCardShell>
 
             <!-- Section 2: Data & Session -->
-            <SettingsCardShell :title="t('dataManagement') || '邮件与会话'">
+            <SettingsCardShell :title="t('dataManagement')">
                 <SettingsItemRow
                     v-if="openSettings.enableUserDeleteEmail"
                     :title="t('clearInbox')"
                 >
                     <n-button @click="confirmThen(t('clearInboxConfirm'), tc('clear'), clearInbox)" secondary size="small" type="warning">
-                        {{ t('clearInbox') }}
+                        {{ tc('clear') }}
                     </n-button>
                 </SettingsItemRow>
                 <SettingsItemRow
@@ -170,19 +145,19 @@ const changePassword = async () => {
                     :title="t('clearSentItems')"
                 >
                     <n-button @click="confirmThen(t('clearSentItemsConfirm'), tc('clear'), clearSentItems)" secondary size="small" type="warning">
-                        {{ t('clearSentItems') }}
+                        {{ tc('clear') }}
                     </n-button>
                 </SettingsItemRow>
                 <SettingsItemRow :title="t('logout')">
                     <ConfirmTapButton secondary size="small"
-                        :label="t('logout')" :armed-label="tc('confirmLogout')" @confirm="logout" />
+                        :label="tc('signOut')" :armed-label="tc('confirmLogout')" @confirm="logout" />
                 </SettingsItemRow>
             </SettingsCardShell>
 
             <!-- Section 3: Danger Zone -->
             <SettingsCardShell
                 v-if="openSettings.enableUserDeleteEmail"
-                :title="t('dangerZone') || '危险区域'"
+                :title="t('dangerZone')"
                 :danger="true"
             >
                 <SettingsItemRow
@@ -190,7 +165,7 @@ const changePassword = async () => {
                     :danger="true"
                 >
                     <n-button @click="confirmThen(t('deleteAccountConfirm'), tc('delete'), deleteAccount)" type="error" secondary size="small">
-                        {{ t('deleteAccount') }}
+                        {{ tc('delete') }}
                     </n-button>
                 </SettingsItemRow>
             </SettingsCardShell>
@@ -233,59 +208,5 @@ const changePassword = async () => {
     display: flex;
     flex-direction: column;
     gap: 14px;
-}
-
-.mailbox-identity-card {
-    background: linear-gradient(135deg, var(--ets-surface-card, #ffffff), var(--ets-brand-soft, #f0f7ff));
-    border-color: var(--ets-border-strong, #d1d5db);
-}
-
-.identity-info {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.identity-avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--ets-brand, #2563eb);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    flex-shrink: 0;
-}
-
-.identity-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
-.identity-label {
-    font-size: 12px;
-    color: var(--ets-text-muted, #6b7280);
-}
-
-.identity-address-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.identity-address {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ets-text-strong, #111827);
-    word-break: break-all;
-}
-
-.copy-btn {
-    cursor: pointer;
-    font-size: 13px;
 }
 </style>

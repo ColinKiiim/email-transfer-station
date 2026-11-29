@@ -24,7 +24,7 @@ const { t } = useScopedI18n('views.common.Appearance')
     <div class="appearance-shell">
         <div class="appearance-container">
             <!-- Group 1: 邮件与阅读体验 -->
-            <n-card :bordered="false" embedded class="setting-group-card" :title="t('readingExperience') || '阅读体验'">
+            <n-card :bordered="false" embedded class="setting-group-card" :title="t('readingExperience')">
                 <n-form-item-row :label="t('preferShowTextMail')">
                     <n-switch v-model:value="preferShowTextMail" :round="false" />
                 </n-form-item-row>
@@ -37,7 +37,7 @@ const { t } = useScopedI18n('views.common.Appearance')
             </n-card>
 
             <!-- Group 2: 同步与刷新 -->
-            <n-card :bordered="false" embedded class="setting-group-card" :title="t('syncAndRefresh') || '刷新与比例'">
+            <n-card :bordered="false" embedded class="setting-group-card" :title="t('syncAndRefresh')">
                 <n-form-item-row :label="t('autoRefreshInterval')">
                     <n-slider v-model:value="configAutoRefreshInterval" :min="30" :max="300" :step="1" :marks="{
                         60: '60s', 120: '120s', 180: '180s', 240: '240s'
@@ -53,7 +53,7 @@ const { t } = useScopedI18n('views.common.Appearance')
             </n-card>
 
             <!-- Group 3: 界面布局 -->
-            <n-card :bordered="false" embedded class="setting-group-card" :title="t('layoutPreferences') || '界面布局'">
+            <n-card :bordered="false" embedded class="setting-group-card" :title="t('layoutPreferences')">
                 <n-form-item-row v-if="props.showUseSimpleIndex" :label="t('useSimpleIndex')">
                     <n-switch v-model:value="useSimpleIndex" :round="false" />
                 </n-form-item-row>

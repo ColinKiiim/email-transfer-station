@@ -272,7 +272,7 @@ onMounted(async () => {
                 role="button"
                 :tabindex="0"
                 :aria-pressed="isRowSelected(row)"
-                :aria-label="`TO: ${row.to_mail}, ${row.subject || '(无主题)'}`"
+                :aria-label="`${t('metaTo')}: ${row.to_mail}, ${row.subject || t('noSubject')}`"
                 class="sendbox-mail-row"
                 :class="mailItemClass(row)"
                 @click="() => clickRow(row)"
@@ -292,7 +292,7 @@ onMounted(async () => {
                       </span>
                     </div>
                     <div class="row-body">
-                      <span class="row-subject">{{ row.subject || '(无主题)' }}</span>
+                      <span class="row-subject">{{ row.subject || t('noSubject') }}</span>
                       <span class="row-preview" v-if="row.content">
                         - {{ row.content.replace(/<[^>]*>/g, '').slice(0, 80) }}
                       </span>
@@ -307,7 +307,7 @@ onMounted(async () => {
           <div v-if="curMail" class="sendbox-detail-panel">
             <div class="detail-head">
               <div class="detail-header-info">
-                <h2 class="detail-subject">{{ curMail.subject || '(无主题)' }}</h2>
+                <h2 class="detail-subject">{{ curMail.subject || t('noSubject') }}</h2>
                 <div class="detail-meta-row">
                   <span class="meta-tag"><strong>{{ t('metaTime') }}:</strong> {{ utcToLocalDate(curMail.created_at, useUTCDate) }}</span>
                   <span class="meta-tag" v-if="curMail.address"><strong>{{ t('metaFrom') }}:</strong> {{ curMail.address }}</span>
@@ -362,7 +362,7 @@ onMounted(async () => {
             role="button"
             :tabindex="0"
             :aria-pressed="isRowSelected(row)"
-            :aria-label="`TO: ${row.to_mail}, ${row.subject || '(无主题)'}`"
+            :aria-label="`${t('metaTo')}: ${row.to_mail}, ${row.subject || t('noSubject')}`"
             class="sendbox-mail-row"
             :class="mailItemClass(row)"
             @click="() => clickRow(row)"
@@ -373,7 +373,7 @@ onMounted(async () => {
                 <span class="row-recipient"><strong>TO:</strong> {{ row.to_mail }}</span>
               </div>
               <div class="row-body">
-                <span class="row-subject">{{ row.subject || '(无主题)' }}</span>
+                <span class="row-subject">{{ row.subject || t('noSubject') }}</span>
               </div>
             </div>
           </n-list-item>

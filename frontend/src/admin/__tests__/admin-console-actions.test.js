@@ -674,7 +674,7 @@ describe('admin console action controller', () => {
             await confirmPromise
 
             expect(apiMocks.revokeShareTokens).toHaveBeenCalledWith(3)
-            expect(harness.showToast).toHaveBeenCalledWith('已撤销 qa@example.test 的访问包', 'success')
+            expect(harness.showToast).toHaveBeenCalledWith('已撤销 qa@example.test 的分享链接', 'success')
         })
 
         it('disables managed domain after impact query and confirmation, aborts on cancel', async () => {

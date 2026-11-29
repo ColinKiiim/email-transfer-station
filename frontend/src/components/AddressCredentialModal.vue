@@ -110,7 +110,6 @@ const copyText = async (text) => {
   <n-modal v-model:show="modalShow" preset="card" :title="t('title')"
     style="width: min(760px, calc(100vw - 32px));">
     <section class="credential-panel">
-      <h3 class="credential-title">{{ t('addressCredential') }}</h3>
       <div class="credential-section">
         <div class="credential-field" v-if="address">
           <span class="credential-label">{{ t('currentAddress') }}</span>
@@ -146,7 +145,6 @@ const copyText = async (text) => {
       <n-collapse-item v-if="showAgent" name="agent" :title="t('agentAccess')">
         <div class="credential-section">
           <div class="credential-section-top">
-            <span class="credential-label">{{ t('agentAccess') }}</span>
             <n-button size="tiny" secondary type="primary" @click="copyText(agentText)">
               {{ t('copySection') }}
             </n-button>
@@ -171,7 +169,6 @@ const copyText = async (text) => {
       <n-collapse-item v-if="showSmtpImap" name="smtp-imap" :title="t('smtpImapAccess')">
         <div class="credential-section">
           <div class="credential-section-top">
-            <span class="credential-label">{{ t('smtpImapAccess') }}</span>
             <n-button size="tiny" secondary type="primary" @click="copyText(smtpImapText)">
               {{ t('copySection') }}
             </n-button>
@@ -223,7 +220,6 @@ const copyText = async (text) => {
       <n-collapse-item name="recipient-share" :title="t('recipientShare')">
         <div class="credential-section">
           <div class="credential-section-top">
-            <span class="credential-label">{{ t('recipientShare') }}</span>
             <n-button size="tiny" secondary type="primary" @click="copyText(shareMessageText)">
               {{ t('copySection') }}
             </n-button>
@@ -254,13 +250,6 @@ const copyText = async (text) => {
   margin-top: 14px;
 }
 
-.credential-title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
 .credential-section {
   display: grid;
   gap: 12px;
@@ -276,7 +265,7 @@ const copyText = async (text) => {
 .credential-section-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
 }
 

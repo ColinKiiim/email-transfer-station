@@ -75,11 +75,11 @@ const showNewAddressOption = computed(() => {
 const segmentedOptions = computed(() => {
     const opts = [];
     if (showAddressPasswordOption.value) {
-        opts.push({ value: 'password', label: t('passwordLogin') || '密码登录' });
+        opts.push({ value: 'password', label: t('passwordLogin') });
     }
-    opts.push({ value: 'credential', label: t('credentialLogin') || '凭据登录' });
+    opts.push({ value: 'credential', label: t('credentialLogin') });
     if (showNewAddressOption.value) {
-        opts.push({ value: 'register', label: t('getNewEmail') || '新建邮箱' });
+        opts.push({ value: 'register', label: t('getNewEmail') });
     }
     return opts;
 });
@@ -121,7 +121,7 @@ const login = async () => {
             try {
                 await props.bindUserAddress();
             } catch (error) {
-                message.error(`${t('bindUserAddressError')}: ${error.message}`);
+                message.error(t('bindUserAddressError', { reason: errorMessage(error) }));
             }
             await router.push(getRouterPathWithLang("/", locale.value));
         } catch (error) {
@@ -147,7 +147,7 @@ const login = async () => {
         try {
             await props.bindUserAddress();
         } catch (error) {
-            message.error(`${t('bindUserAddressError')}: ${error.message}`);
+            message.error(t('bindUserAddressError', { reason: errorMessage(error) }));
         }
         await router.push(getRouterPathWithLang("/", locale.value));
     } catch (error) {
@@ -203,7 +203,7 @@ const newEmail = async () => {
         try {
             await props.bindUserAddress();
         } catch (error) {
-            message.error(`${t('bindUserAddressError')}: ${error.message}`);
+            message.error(t('bindUserAddressError', { reason: errorMessage(error) }));
         }
     } catch (error) {
         message.error(errorMessage(error));
@@ -275,7 +275,7 @@ onMounted(async () => {
             v-if="segmentedOptions.length > 1"
             v-model="activeMode"
             :options="segmentedOptions"
-            :aria-label="t('mailboxAccess') || '邮箱访问'"
+            :aria-label="t('mailboxAccess')"
         />
 
         <form v-if="activeMode === 'password' && showAddressPasswordOption" class="auth-form" @submit.prevent="login">
@@ -301,7 +301,7 @@ onMounted(async () => {
             <div class="auth-field">
                 <label class="auth-label" for="mailbox-login-credential">{{ t('credential') }}</label>
                 <textarea id="mailbox-login-credential" v-model="credential" class="auth-input"
-                    :placeholder="t('credentialInput') || '请输入已保存的邮箱地址凭据'" rows="3"></textarea>
+                    :placeholder="t('credentialInput')" rows="3"></textarea>
             </div>
 
             <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="loginCfToken" />
@@ -330,7 +330,7 @@ onMounted(async () => {
 
             <div v-if="!openSettings.disableCustomAddressName" class="auth-aux-row">
                 <button type="button" class="auth-aux-link" :disabled="generateNameLoading" @click="generateName">
-                    🎲 {{ t('generateName') }}
+                    {{ t('generateName') }}
                 </button>
             </div>
 

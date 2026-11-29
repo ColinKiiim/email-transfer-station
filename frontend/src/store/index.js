@@ -1,4 +1,4 @@
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import {
     createGlobalState, useStorage, useDark, useToggle,
     useLocalStorage, useSessionStorage
@@ -8,6 +8,13 @@ export const useGlobalState = createGlobalState(
     () => {
         const isDark = useDark()
         const toggleDark = useToggle(isDark)
+        // Keep the browser bar in step with the in-app theme, not only the system one.
+        watch(isDark, (dark) => {
+            if (typeof document === 'undefined') return
+            for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+                meta.setAttribute('content', dark ? '#16181c' : '#f3f6fb')
+            }
+        }, { immediate: true })
         const loading = ref(false);
         const announcement = useLocalStorage('announcement', '');
         const useSimpleIndex = useLocalStorage('useSimpleIndex', false);

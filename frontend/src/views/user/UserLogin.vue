@@ -177,14 +177,14 @@ const oauth2Login = async (clientID) => {
                 {{ t('login') }}
             </button>
 
-            <div class="auth-aux-row">
+            <div v-if="userOpenSettings.enable && userOpenSettings.enableMailVerify" class="auth-aux-row">
                 <button type="button" class="auth-aux-link forgot-btn" @click="showModal = true">
                     {{ t('forgotPassword') }}
                 </button>
             </div>
 
             <div v-if="userOpenSettings.oauth2ClientIDs?.length" class="auth-separator">
-                <span>{{ t('or') || '或' }}</span>
+                <span>{{ t('or') }}</span>
             </div>
 
             <div v-if="userOpenSettings.oauth2ClientIDs?.length" class="auth-alt-methods">
@@ -213,7 +213,7 @@ const oauth2Login = async (clientID) => {
             <div v-if="userOpenSettings.enableMailVerify" class="auth-field">
                 <label class="auth-label" for="user-signup-code">{{ t('verifyCode') }}</label>
                 <div style="display: flex; gap: 8px;">
-                    <input id="user-signup-code" v-model="user.code" class="auth-input" type="text" placeholder="000000" style="flex: 1;" />
+                    <input id="user-signup-code" v-model="user.code" class="auth-input" type="text" inputmode="numeric" autocomplete="one-time-code" style="flex: 1;" />
                     <button type="button" class="auth-submit-btn" style="width: auto; padding: 0 14px; margin-top: 0; font-size: 13px; white-space: nowrap;"
                         :disabled="verifyCodeTimeout > 0" @click="sendVerificationCode">
                         {{ verifyCodeTimeout > 0 ? t('waitforVerifyCode', { timeout: verifyCodeTimeout }) : t('sendVerificationCode') }}
@@ -229,7 +229,7 @@ const oauth2Login = async (clientID) => {
         </form>
 
         <n-modal v-model:show="showModal" style="max-width: 480px;" preset="card" :title="t('forgotPassword')">
-            <form v-if="userOpenSettings.enable && userOpenSettings.enableMailVerify" class="auth-form" @submit.prevent="emailSignup">
+            <form class="auth-form" @submit.prevent="emailSignup">
                 <div class="auth-field">
                     <label class="auth-label" for="modal-reset-email">{{ t('email') }}</label>
                     <input id="modal-reset-email" v-model="user.email" class="auth-input" type="email" placeholder="name@domain.com" />
@@ -243,7 +243,7 @@ const oauth2Login = async (clientID) => {
                 <div class="auth-field">
                     <label class="auth-label" for="modal-reset-code">{{ t('verifyCode') }}</label>
                     <div style="display: flex; gap: 8px;">
-                        <input id="modal-reset-code" v-model="user.code" class="auth-input" type="text" placeholder="000000" style="flex: 1;" />
+                        <input id="modal-reset-code" v-model="user.code" class="auth-input" type="text" inputmode="numeric" autocomplete="one-time-code" style="flex: 1;" />
                         <button type="button" class="auth-submit-btn" style="width: auto; padding: 0 14px; margin-top: 0; font-size: 13px;"
                             :disabled="verifyCodeTimeout > 0" @click="sendVerificationCode">
                             {{ verifyCodeTimeout > 0 ? t('waitforVerifyCode', { timeout: verifyCodeTimeout }) : t('sendVerificationCode') }}
@@ -254,9 +254,6 @@ const oauth2Login = async (clientID) => {
                     {{ t('resetPassword') }}
                 </button>
             </form>
-            <n-alert v-else :show-icon="false" :bordered="false">
-                <span>{{ t('cannotForgotPassword') }}</span>
-            </n-alert>
             <template #footer>
                 <n-button @click="showModal = false">{{ t('close') }}</n-button>
             </template>

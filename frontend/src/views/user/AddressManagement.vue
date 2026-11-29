@@ -3,7 +3,7 @@ import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted, computed, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router';
-import { NBadge, NButton, useMessage } from 'naive-ui'
+import { NButton, useMessage } from 'naive-ui'
 import ConfirmTapButton from '../../components/ConfirmTapButton.vue'
 
 import { useGlobalState } from '../../store'
@@ -131,26 +131,16 @@ const columns = computed(() => [
     {
         title: t('mail_count'),
         key: "mail_count",
-        render(row) {
-            return h(NBadge, {
-                value: row.mail_count ?? 0,
-                'show-zero': true,
-                max: 99,
-                type: "success"
-            })
-        }
+        align: 'right',
+        className: 'count-cell',
+        render: (row) => Number(row.mail_count ?? 0).toLocaleString()
     },
     {
         title: t('send_count'),
         key: "send_count",
-        render(row) {
-            return h(NBadge, {
-                value: row.send_count ?? 0,
-                'show-zero': true,
-                max: 99,
-                type: "success"
-            })
-        }
+        align: 'right',
+        className: 'count-cell',
+        render: (row) => Number(row.send_count ?? 0).toLocaleString()
     },
     {
         title: t('actions'),
@@ -226,10 +216,10 @@ onMounted(async () => {
         </n-modal>
         <n-tabs v-if="showCreateOrBind && canCreateOrBindAddress" type="segment">
             <n-tab-pane name="address" :tab="t('assignedAddress')">
-                <div class="address-table-scroll">
+                <div v-if="data.length" class="address-table-scroll">
                     <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
                 </div>
-                <n-empty v-if="isLoaded && data.length === 0" class="empty-addresses" :description="t('emptyAssignedAddress')" />
+                <n-empty v-else-if="isLoaded" class="empty-addresses" :description="t('emptyAssignedAddress')" />
             </n-tab-pane>
             <n-tab-pane name="create_or_bind" :tab="t('create_or_bind')">
                 <Login />
@@ -248,6 +238,10 @@ onMounted(async () => {
 <style scoped>
 .n-data-table {
     min-width: 640px;
+}
+
+.address-table-scroll :deep(.count-cell) {
+    font-variant-numeric: tabular-nums;
 }
 
 .address-table-scroll {

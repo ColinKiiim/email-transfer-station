@@ -508,7 +508,7 @@ describe('AdminNext behavior baseline', () => {
         await nextTick()
 
         expect(wrapper.find('.gmail-loading-pill').exists()).toBe(true)
-        expect(wrapper.find('.gmail-loading-pill').text()).toBe('正在加载...')
+        expect(wrapper.find('.gmail-loading-pill').text()).toBe('正在加载…')
         expect(wrapper.find('.mail-row').exists()).toBe(true)
         expect(wrapper.find('.sync-state.sr-only').exists()).toBe(true)
 

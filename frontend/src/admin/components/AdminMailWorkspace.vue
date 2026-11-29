@@ -36,10 +36,10 @@ watch(
 )
 
 const getSenderInitial = (sender) => {
-    if (!sender) return '✉'
+    if (!sender) return '@'
     const clean = String(sender).replace(/^["'<]|["'>]$/g, '').trim()
     const first = clean.charAt(0)
-    return first.toUpperCase() || '✉'
+    return first.toUpperCase() || '@'
 }
 
 const hasActiveMailFilters = computed(() => {
@@ -117,6 +117,9 @@ const openAdjacentMail = async (step) => {
     const target = props.model.filteredMailRows?.[targetIndex]
     if (target) props.actions.selectRow('flow', target.id)
 }
+
+// "Alice <alice@x>" -> "alice@x"; the name is already shown beside it.
+const senderAddressOf = (sender) => (String(sender || '').match(/<([^>]+)>/) || [])[1] || String(sender || '')
 
 const showReaderMenu = ref(false)
 const readerMenuRef = ref(null)
@@ -279,7 +282,7 @@ defineExpose({
 
                     <AdminRefreshButton
                         :disabled="!!model.actionBusy"
-                        :label="t('refresh') || '刷新'"
+                        :label="t('refresh')"
                         @click="actions.handleAction('refresh')" />
 
                     <div class="mail-toolbar-divider" aria-hidden="true" />
@@ -326,11 +329,11 @@ defineExpose({
                     </div>
 
                     <!-- When selected == 0: Inline Filter Chips -->
-                    <div v-else class="mail-filter-chips" role="toolbar" :aria-label="t('filters') || '筛选'">
+                    <div v-else class="mail-filter-chips" role="toolbar" :aria-label="t('filters')">
                         <AdminDomainDropdown
                             v-if="model.mailHierarchy?.domains?.length"
                             :selected-domain="model.ui.domain"
-                            :all-label="t('allDomains') || '全部域名'"
+                            :all-label="t('allDomains')"
                             :all-count="formatNumber(model.mailHierarchy.queues[0]?.count ?? model.mailRows.length)"
                             :domains="model.mailHierarchy.domains.map((domain) => ({ domain: domain.domain, count: formatNumber(domain.mails || 0) }))"
                             @select="actions.setMailDomain" />
@@ -343,7 +346,7 @@ defineExpose({
                                 <rect width="20" height="16" x="2" y="4" rx="2" />
                                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                             </svg>
-                            <span>{{ t('unread') || '未读' }}</span>
+                            <span>{{ t('unread') }}</span>
                         </button>
 
                         <button type="button" class="filter-chip"
@@ -353,17 +356,17 @@ defineExpose({
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                             </svg>
-                            <span>{{ t('attachments') || '附件' }}</span>
+                            <span>{{ t('attachments') }}</span>
                         </button>
 
                         <button v-if="hasActiveMailFilters" type="button" class="filter-chip clear-chip"
-                            :title="t('clearFilters') || '清除筛选'"
+                            :title="t('clearFilters')"
                             @click="clearAllMailFilters">
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                 <line x1="6" y1="6" x2="18" y2="18"></line>
                             </svg>
-                            <span>{{ t('clearFilters') || '清除筛选' }}</span>
+                            <span>{{ t('clearFilters') }}</span>
                         </button>
                     </div>
                 </div>
@@ -424,7 +427,6 @@ defineExpose({
                     <span class="mail-sender" :title="row.sender">{{ row.senderDisplay || row.sender }}</span>
                     <span class="mail-main">
                         <strong class="mail-subject">{{ row.subject }}</strong>
-                        <span v-if="row.body" class="mail-snippet-sep">-</span>
                         <small v-if="row.body" class="mail-body-preview">{{ row.body }}</small>
                     </span>
                     <span class="mail-meta">
@@ -434,7 +436,7 @@ defineExpose({
                             </svg>
                         </span>
                         <time class="mail-time" :datetime="row.created_at" :title="row.readerTime">{{ row.listTime || row.time }}</time>
-                        <span class="mail-row-actions" role="toolbar" :aria-label="t('rowActions') || '快捷操作'">
+                        <span class="mail-row-actions" role="toolbar" :aria-label="t('rowActions')">
                             <button v-if="row.unread" type="button" class="mail-row-action-btn"
                                 :title="t('markAsRead')"
                                 :aria-label="t('markAsRead')"
@@ -560,8 +562,8 @@ defineExpose({
                             <div class="sender-row">
                                 <span class="sender-identity">
                                     <strong class="sender-name">{{ model.currentMail.senderDisplay || model.currentMail.sender }}</strong>
-                                    <span v-if="model.currentMail.senderDisplay && model.currentMail.senderDisplay !== model.currentMail.sender"
-                                        class="sender-address">{{ model.currentMail.sender }}</span>
+                                    <span v-if="senderAddressOf(model.currentMail.sender) !== (model.currentMail.senderDisplay || model.currentMail.sender)"
+                                        class="sender-address">&lt;{{ senderAddressOf(model.currentMail.sender) }}&gt;</span>
                                 </span>
                                 <time class="sender-time" :datetime="model.currentMail.created_at">{{ model.currentMail.readerTime || model.currentMail.fullTime }}</time>
                             </div>
@@ -608,7 +610,7 @@ defineExpose({
                             <Transition name="mail-body-fade" mode="out-in">
                                 <div v-if="model.isDetailParsing" key="skeleton"
                                     class="mail-body mail-body-skeleton" role="status"
-                                    aria-live="polite" aria-busy="true" :aria-label="t('loadingBody') || '正在解析邮件正文...'">
+                                    aria-live="polite" aria-busy="true" :aria-label="t('loadingBody')">
                                     <div class="skeleton-line skeleton-line-title"></div>
                                     <div class="skeleton-line"></div>
                                     <div class="skeleton-line"></div>

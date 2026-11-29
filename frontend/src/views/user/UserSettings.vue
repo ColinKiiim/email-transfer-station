@@ -22,19 +22,19 @@ const logout = async () => {
             <!-- User Profile Summary Card -->
             <SettingsCardShell class="user-identity-card">
                 <div class="identity-info">
-                    <div class="identity-avatar">👤</div>
+                    <div class="identity-avatar" aria-hidden="true">{{ (userSettings.user_email[0] || '@').toUpperCase() }}</div>
                     <div class="identity-meta">
-                        <span class="identity-label">{{ t('userAccount') || '用户账户' }}</span>
+                        <span class="identity-label">{{ t('userAccount') }}</span>
                         <strong class="identity-email">{{ userSettings.user_email }}</strong>
                     </div>
                 </div>
             </SettingsCardShell>
 
             <!-- Session Card -->
-            <SettingsCardShell :title="t('session') || '会话管理'">
+            <SettingsCardShell :title="t('session')">
                 <SettingsItemRow :title="t('logout')">
                     <ConfirmTapButton type="warning" secondary size="small"
-                        :label="t('logout')" :armed-label="tc('confirmLogout')" @confirm="logout" />
+                        :label="tc('signOut')" :armed-label="tc('confirmLogout')" @confirm="logout" />
                 </SettingsItemRow>
             </SettingsCardShell>
         </div>
@@ -77,7 +77,8 @@ const logout = async () => {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    font-size: 18px;
+    font-weight: 600;
     flex-shrink: 0;
 }
 

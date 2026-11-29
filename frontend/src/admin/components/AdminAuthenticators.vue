@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
             <div class="toolbar-left">
                 <AdminRefreshButton
                     :disabled="!!busy"
-                    :label="tRes('refresh') || '刷新'"
+                    :label="tRes('refresh')"
                     @click="load" />
             </div>
             <div class="panel-head-actions">
@@ -427,7 +427,7 @@ select:focus {
     cursor: pointer;
     padding: 4px 10px;
     border-radius: var(--radius-sm, 6px);
-    transition: all 120ms ease;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, opacity 120ms ease, transform 120ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {

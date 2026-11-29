@@ -107,6 +107,14 @@ const isPrimaryPanel = (panel) => (
 
 <template>
     <div v-if="model.activeView === 'overview'" class="overview-dashboard" :aria-label="t('overviewAria')">
+        <div class="workspace-toolbar overview-toolbar">
+            <div class="toolbar-left">
+                <AdminRefreshButton
+                    :disabled="!!model.actionBusy"
+                    :label="t('refresh')"
+                    @click="actions.handleAction('refresh')" />
+            </div>
+        </div>
         <!-- 4 High Impact KPI & Navigation Cards -->
         <div class="overview-grid">
             <button type="button" class="overview-card card-flow" @click="actions.setView('flow')">
@@ -196,7 +204,7 @@ const isPrimaryPanel = (panel) => (
                                 @click="actions.selectRow('flow', mail.id)">
                                 <td class="time-text">{{ mail.time }}</td>
                                 <td class="mono cell-truncate" :title="mail.sender">{{ mail.sender || '-' }}</td>
-                                <td><strong>{{ mail.to || '-' }}</strong></td>
+                                <td class="cell-truncate" :title="mail.to"><strong>{{ mail.to || '-' }}</strong></td>
                                 <td class="cell-truncate">{{ mail.subject || t('noSubject') }}</td>
                                 <td class="text-right">
                                     <span class="badge" :class="'badge-' + (statusClass(mail.resultTone || mail.result))">
@@ -275,13 +283,13 @@ const isPrimaryPanel = (panel) => (
                 <div class="toolbar-left">
                     <AdminRefreshButton
                         :disabled="!!model.actionBusy"
-                        :label="t('refresh') || '刷新'"
+                        :label="t('refresh')"
                         @click="actions.handleAction('refresh')" />
 
                     <AdminDomainDropdown
                         v-if="panel.id === 'addresses' && addressDomainStats.length"
                         :selected-domain="model.ui.domain"
-                        :all-label="t('allDomains') || '全部域名'"
+                        :all-label="t('allDomains')"
                         :all-count="model.addressRows.length"
                         :domains="addressDomainStats"
                         @select="actions.setFilterDomain" />
