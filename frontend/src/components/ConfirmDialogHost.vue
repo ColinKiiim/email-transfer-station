@@ -1,0 +1,42 @@
+<script setup>
+import { useScopedI18n } from '@/i18n/app'
+import { confirmState, settleConfirm } from '@/utils/confirm-dialog'
+
+const { t } = useScopedI18n('utils.confirm')
+</script>
+
+<template>
+  <n-modal :show="confirmState.open" :auto-focus="false" @update:show="(value) => { if (!value) settleConfirm(false) }">
+    <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="app-confirm-question">
+      <p id="app-confirm-question" class="confirm-dialog-question">{{ confirmState.message }}</p>
+      <div class="confirm-dialog-actions">
+        <n-button @click="settleConfirm(false)">{{ t('cancel') }}</n-button>
+        <n-button type="error" @click="settleConfirm(true)">{{ confirmState.confirmText }}</n-button>
+      </div>
+    </div>
+  </n-modal>
+</template>
+
+<style scoped>
+.confirm-dialog {
+  width: min(400px, calc(100vw - 32px));
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--ets-surface-card);
+  color: var(--ets-text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.confirm-dialog-question {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+</style>

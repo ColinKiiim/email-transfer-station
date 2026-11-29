@@ -3,7 +3,8 @@ import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted, computed, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router';
-import { NBadge, NPopconfirm, NButton, useMessage } from 'naive-ui'
+import { NBadge, NButton, useMessage } from 'naive-ui'
+import ConfirmTapButton from '../../components/ConfirmTapButton.vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -21,6 +22,7 @@ const message = useMessage()
 const router = useRouter()
 
 const { locale, t } = useScopedI18n('views.user.AddressManagement')
+const { t: tc } = useScopedI18n('utils.confirm')
 
 const data = ref([])
 const isLoaded = ref(false)
@@ -183,21 +185,13 @@ const columns = computed(() => [
             }
             if (canUnbindAddress.value) {
                 actions.push(
-                    h(NPopconfirm,
-                        {
-                            onPositiveClick: () => unbindAddress(row.id)
-                        },
-                        {
-                            trigger: () => h(NButton,
-                                {
-                                    tertiary: true,
-                                    type: "error",
-                                },
-                                { default: () => t('unbindAddress') }
-                            ),
-                            default: () => t('unbindAddressTip')
-                        }
-                    )
+                    h(ConfirmTapButton, {
+                        tertiary: true,
+                        type: "error",
+                        label: t('unbindAddress'),
+                        armedLabel: tc('confirmUnbind'),
+                        onConfirm: () => unbindAddress(row.id),
+                    })
                 );
             }
             return h('div', { class: 'user-action-cell' }, actions)

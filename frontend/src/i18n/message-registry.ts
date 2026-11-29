@@ -1134,8 +1134,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "清空收件箱"
     },
     "clearInboxConfirm": {
-      "en": "Are you sure to clear all emails in your inbox?",
-      "zh": "确定要清空你收件箱中的所有邮件吗？"
+      "en": "Clear every message in your inbox?",
+      "zh": "清空收件箱里的全部邮件？"
     },
     "clearInboxDesc": {
       "en": "Permanently clear all emails in current inbox",
@@ -1146,8 +1146,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "清空发件箱"
     },
     "clearSentItemsConfirm": {
-      "en": "Are you sure to clear all emails in your sent items?",
-      "zh": "确定要清空你发件箱中的所有邮件吗？"
+      "en": "Clear every message in your sent items?",
+      "zh": "清空发件箱里的全部邮件？"
     },
     "clearSentItemsDesc": {
       "en": "Permanently clear all sent items records",
@@ -1178,8 +1178,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "删除账户"
     },
     "deleteAccountConfirm": {
-      "en": "Are you sure to delete your account and all emails for this account?",
-      "zh": "确定要删除你的账户和其中的所有邮件吗?"
+      "en": "Delete this address and all of its messages?",
+      "zh": "删除这个邮箱地址和其中的全部邮件？"
     },
     "deleteAccountDesc": {
       "en": "Permanently destroy this mailbox address and all associated data. Irreversible!",
@@ -1270,8 +1270,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "删除"
     },
     "deleteConfirm": {
-      "en": "Are you sure to delete this attachment?",
-      "zh": "确定要删除此附件吗？"
+      "en": "Delete this attachment?",
+      "zh": "删除这个附件？"
     },
     "deleteSuccess": {
       "en": "Deleted successfully",
@@ -3815,10 +3815,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "admin.overlay": {
-    "confirmDefaultTitle": {
-      "en": "Confirm action",
-      "zh": "确认操作"
-    },
+    "confirmUnbind": { "en": "Confirm unbind", "zh": "确认解绑" },
     "confirm": {
       "en": "Confirm",
       "zh": "确认"
@@ -4191,6 +4188,14 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "admin.actions": {
+    "verbDelete": { "en": "Delete", "zh": "删除" },
+    "verbDisable": { "en": "Disable", "zh": "停用" },
+    "verbRotate": { "en": "Rotate", "zh": "轮换" },
+    "verbRevoke": { "en": "Revoke", "zh": "撤销" },
+    "verbClear": { "en": "Clear", "zh": "清空" },
+    "verbReplace": { "en": "Replace", "zh": "替换" },
+    "verbSetup": { "en": "Set up", "zh": "配置" },
+    "verbRegenerate": { "en": "Regenerate", "zh": "重新生成" },
     "copied": {
       "en": "Copied to clipboard",
       "zh": "已复制到剪贴板"
@@ -4224,8 +4229,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "没有可删除的邮件"
     },
     "confirmDeleteMails": {
-      "en": "Delete {count} {scope}? This can't be undone.",
-      "zh": "删除 {count} 封{scope}？删除后无法恢复。"
+      "en": "Delete {count} {scope}?",
+      "zh": "删除这 {count} 封{scope}？"
     },
     "deleteMailFailed": {
       "en": "Delete failed: {label}",
@@ -4356,8 +4361,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "删除地址"
     },
     "confirmDeleteAddress": {
-      "en": "Delete {address}? Its {mailCount} received messages, {sentCount} sent records, and access packages are deleted with it, and this cannot be undone.",
-      "zh": "确认删除 {address}？该地址的 {mailCount} 封收件、{sentCount} 封发送记录和访问包会一起删除，无法撤销。"
+      "en": "Delete {address} with its {mailCount} received and {sentCount} sent messages?",
+      "zh": "删除 {address} 及其 {mailCount} 封收件和 {sentCount} 条发送记录？"
     },
     "deleteAddressFailed": {
       "en": "Failed to delete address",
@@ -4376,8 +4381,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "停用域名"
     },
     "confirmDisableDomain": {
-      "en": "Disable {domain}? This affects {addressCount} addresses and {mailCount} messages; existing data is not migrated automatically.",
-      "zh": "确认停用 {domain}？影响 {addressCount} 个地址和 {mailCount} 封邮件；已有数据不会自动迁移。"
+      "en": "Disable {domain} ({addressCount} addresses, {mailCount} messages)?",
+      "zh": "停用 {domain}（{addressCount} 个地址、{mailCount} 封邮件）？"
     },
     "disableDomainFailed": {
       "en": "Failed to disable domain",
@@ -4416,8 +4421,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "凭证轮换"
     },
     "confirmRotateCredential": {
-      "en": "Rotate login credential for {address}? The previous credential will stop working.",
-      "zh": "确认轮换 {address} 的登录凭证？旧凭证将立即失效。"
+      "en": "Rotate the credential for {address} and invalidate the old one?",
+      "zh": "轮换 {address} 的凭证并让旧凭证失效？"
     },
     "credentialRotatedTitle": {
       "en": "Credential rotated: {address}",
@@ -4440,8 +4445,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "撤销访问包"
     },
     "confirmRevokeSharePackages": {
-      "en": "Revoke every active access package for {address}? Read-only links you already shared stop working immediately.",
-      "zh": "确认撤销 {address} 的全部活跃访问包？已分享的只读链接会立即失效。"
+      "en": "Revoke every share link for {address}?",
+      "zh": "撤销 {address} 的全部分享链接？"
     },
     "revokeSharePackagesFailed": {
       "en": "Failed to revoke access packages",
@@ -4460,8 +4465,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "清空地址收件"
     },
     "confirmClearInbox": {
-      "en": "Clear the inbox for {address}? This can't be undone.",
-      "zh": "清空 {address} 的收件箱？删除后无法恢复。"
+      "en": "Clear {count} messages from {address}?",
+      "zh": "清空 {address} 的 {count} 封收件？"
     },
     "clearInboxFailed": {
       "en": "Failed to clear address inbox",
@@ -4540,8 +4545,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "当前域名不是 Cloudflare zone 根域，暂不支持自动配置子域名"
     },
     "confirmReplaceCatchAll": {
-      "en": "Cloudflare already has a catch-all rule. Replace it with delivery to the Worker for {domain}?",
-      "zh": "Cloudflare 上已有 catch-all 规则。确认替换为发送到 Worker：{domain}？"
+      "en": "Replace the existing catch-all rule for {domain} in Cloudflare?",
+      "zh": "替换 {domain} 在 Cloudflare 上已有的 catch-all 规则？"
     },
     "domainNotManagedCloudflareSetup": {
       "en": "The current domain is not a managed record, so Cloudflare cannot be configured automatically",
@@ -4556,8 +4561,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "Cloudflare 自动配置"
     },
     "confirmCloudflareSetup": {
-      "en": "Configure Email Routing DNS and a catch-all to the Worker for {domain} in Cloudflare? If an existing catch-all is detected, you will be asked to confirm again.",
-      "zh": "确认在 Cloudflare 为 {domain} 配置 Email Routing DNS 和 catch-all 到 Worker？如检测到已有 catch-all，会先要求二次确认。"
+      "en": "Set up mail receiving for {domain} in Cloudflare?",
+      "zh": "在 Cloudflare 为 {domain} 配置收信？"
     },
     "domainRequired": {
       "en": "Enter a domain",
@@ -4633,15 +4638,15 @@ export const MESSAGE_REGISTRY = {
     },
     "confirmRegenerateVerification": {
       "en": "Generate a new verification address for {domain}? The old one stops working.",
-      "zh": "确认为 {domain} 生成新的验证地址？旧验证地址会失效。"
+      "zh": "为 {domain} 重新生成验证地址并让旧地址失效？"
     },
     "selectUserFirst": {
       "en": "Select a user first",
       "zh": "请先选择一个用户"
     },
     "confirmDeleteUser": {
-      "en": "Delete user {user}? All user passkeys, roles, and address bindings will be removed. This cannot be undone.",
-      "zh": "确认删除用户 {user}？该用户的全部 Passkey、角色与地址绑定记录将被一并删除，此操作无法撤销。"
+      "en": "Delete user {user} with their passkeys and address bindings?",
+      "zh": "删除用户 {user} 及其 Passkey 和地址绑定？"
     },
     "userDeleted": {
       "en": "Deleted user {user}",
@@ -4686,10 +4691,6 @@ export const MESSAGE_REGISTRY = {
     "unbindAddressFailed": {
       "en": "Failed to unbind address",
       "zh": "解绑地址失败"
-    },
-    "confirmUnbindAddress": {
-      "en": "Unbind address {address} from {user}?",
-      "zh": "确认解绑用户 {user} 的地址 {address}？"
     },
     "userCreated": {
       "en": "Created user {user}",
@@ -4747,76 +4748,6 @@ export const MESSAGE_REGISTRY = {
       "en": "unbind address",
       "zh": "解绑地址"
     },
-    "impactSelectedCount": {
-      "en": "Selected messages",
-      "zh": "选中封数"
-    },
-    "impactScope": {
-      "en": "Scope",
-      "zh": "当前范围"
-    },
-    "impactMailCount": {
-      "en": "Messages",
-      "zh": "收件数"
-    },
-    "impactSentCount": {
-      "en": "Sent records",
-      "zh": "发送数"
-    },
-    "impactPackageCount": {
-      "en": "Access packages",
-      "zh": "访问包"
-    },
-    "impactAddressCount": {
-      "en": "Addresses",
-      "zh": "地址数"
-    },
-    "impactTargetUser": {
-      "en": "Target user",
-      "zh": "目标用户"
-    },
-    "impactTargetAddress": {
-      "en": "Target address",
-      "zh": "目标地址"
-    },
-    "impactTargetDomain": {
-      "en": "Target domain",
-      "zh": "目标域名"
-    }
-  },
-  "views.user.UserAuthenticators": {
-    "authenticators": { "en": "Authenticator", "zh": "验证器" },
-    "description": { "en": "View authenticators assigned by an admin or saved from a share link.", "zh": "查看管理员分配或通过分享链接保存的验证器。" },
-    "label": { "en": "Label", "zh": "名称" },
-    "labelPlaceholder": { "en": "GitHub", "zh": "GitHub" },
-    "secretOrUri": { "en": "Secret or otpauth URI", "zh": "密钥或 otpauth 地址" },
-    "secretPlaceholder": { "en": "Paste a secret or otpauth:// URI", "zh": "粘贴密钥或 otpauth:// 地址" },
-    "add": { "en": "Add", "zh": "添加" },
-    "shareExpiry": { "en": "Link expiry (optional)", "zh": "链接有效期（可选）" },
-    "empty": { "en": "No authenticators yet.", "zh": "还没有验证器。" },
-    "noIssuer": { "en": "Authenticator", "zh": "验证器" },
-    "copyCode": { "en": "Copy verification code", "zh": "复制验证码" },
-    "share": { "en": "Share link", "zh": "分享链接" },
-    "delete": { "en": "Delete", "zh": "删除" },
-    "deleteConfirm": { "en": "Delete this authenticator?", "zh": "删除这个验证器吗？" },
-    "saved": { "en": "Saved", "zh": "已保存" },
-    "copied": { "en": "Copied", "zh": "已复制" },
-    "linkCopied": { "en": "Share link copied", "zh": "分享链接已复制" },
-    "failed": { "en": "Operation failed", "zh": "操作失败" }
-  },
-  "views.AuthenticatorShare": {
-    "kicker": { "en": "Shared authenticator", "zh": "共享验证器" },
-    "save": { "en": "Add to my account", "zh": "添加到我的账号" },
-    "expires": { "en": "Link expires:", "zh": "链接过期时间：" },
-    "invalid": { "en": "This link is invalid or expired.", "zh": "链接无效或已过期。" },
-    "copied": { "en": "Copied", "zh": "已复制" },
-    "saved": { "en": "Added to your account", "zh": "已添加到你的账号" }
-  },
-  "components.AppUtilityMenu": {
-    "settings": {
-      "en": "Appearance and language",
-      "zh": "外观与语言"
-    },
     "darkMode": {
       "en": "Dark mode",
       "zh": "深色模式"
@@ -4851,6 +4782,16 @@ export const MESSAGE_REGISTRY = {
       "en": "Product surfaces",
       "zh": "产品导航"
     }
+  },
+  "utils.confirm": {
+    "cancel": { "en": "Cancel", "zh": "取消" },
+    "delete": { "en": "Delete", "zh": "删除" },
+    "clear": { "en": "Clear", "zh": "清空" },
+    "deleteMail": { "en": "Delete this message?", "zh": "删除这封邮件？" },
+    "deleteMails": { "en": "Delete {count} selected messages?", "zh": "删除选中的 {count} 封邮件？" },
+    "confirmLogout": { "en": "Confirm sign out", "zh": "确认退出" },
+    "confirmUnbind": { "en": "Confirm unbind", "zh": "确认解绑" },
+    "confirmDelete": { "en": "Confirm delete", "zh": "确认删除" }
   },
   "utils.apiError": {
     "badRequest": {

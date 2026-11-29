@@ -181,10 +181,7 @@ describe('admin console action controller', () => {
         const deletePromise = harness.actions.deleteCurrentMail()
         expect(harness.actions.confirmDialogState.open).toBe(true)
         expect(harness.actions.confirmDialogState.tone).toBe('danger')
-        expect(harness.actions.confirmDialogState.impactItems).toEqual([
-            { label: '选中封数', value: 1 },
-            { label: '当前范围', value: '当前邮件' },
-        ])
+        expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
         harness.actions.resolveConfirm(true)
         await deletePromise
 
@@ -288,9 +285,7 @@ describe('admin console action controller', () => {
         const cancelPromise = harness.actions.deleteUserAction(harness.user)
         expect(harness.actions.confirmDialogState.open).toBe(true)
         expect(harness.actions.confirmDialogState.tone).toBe('danger')
-        expect(harness.actions.confirmDialogState.impactItems).toEqual([
-            { label: '目标用户', value: 'admin@example.test' },
-        ])
+        expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
         harness.actions.resolveConfirm(false)
         await cancelPromise
         expect(apiMocks.deleteUser).not.toHaveBeenCalled()
@@ -336,24 +331,9 @@ describe('admin console action controller', () => {
         expect(harness.showToast).toHaveBeenCalledWith('已绑定地址到用户 admin@example.test', 'success')
         expect(harness.actions.confirmDialogState.open).toBe(false)
 
-        // Cancel unbind
-        const cancelUnbind = harness.actions.unbindAddressFromUser(harness.user, { id: 5, name: 'alias@example.test' })
-        expect(harness.actions.confirmDialogState.open).toBe(true)
-        expect(harness.actions.confirmDialogState.tone).toBe('warning')
-        expect(harness.actions.confirmDialogState.impactItems).toEqual([
-            { label: '目标用户', value: 'admin@example.test' },
-            { label: '目标地址', value: 'alias@example.test' },
-        ])
-        harness.actions.resolveConfirm(false)
-        await cancelUnbind
-        expect(apiMocks.unbindUserAddress).not.toHaveBeenCalled()
+        // The unbind button confirms in place; the action itself runs directly.
+        await harness.actions.unbindAddressFromUser(harness.user, { id: 5, name: 'alias@example.test' })
         expect(harness.actions.confirmDialogState.open).toBe(false)
-
-        // Confirm unbind
-        const confirmUnbind = harness.actions.unbindAddressFromUser(harness.user, { id: 5, name: 'alias@example.test' })
-        expect(harness.actions.confirmDialogState.open).toBe(true)
-        harness.actions.resolveConfirm(true)
-        await confirmUnbind
 
         expect(apiMocks.unbindUserAddress).toHaveBeenCalledWith({
             userId: 10,
@@ -446,19 +426,15 @@ describe('admin console action controller', () => {
             expect(confirmDialogState.open).toBe(false)
 
             const pendingPromise = requestConfirm({
-                title: '删除地址',
-                message: '确定要删除该地址吗？',
-                impactItems: [{ label: '收件数', value: 12 }],
-                confirmLabel: '确认删除',
+                message: '删除这个地址？',
+                confirmLabel: '删除',
                 cancelLabel: '再想想',
             })
 
             expect(confirmDialogState.open).toBe(true)
             expect(confirmDialogState.tone).toBe('danger')
-            expect(confirmDialogState.title).toBe('删除地址')
-            expect(confirmDialogState.message).toBe('确定要删除该地址吗？')
-            expect(confirmDialogState.impactItems).toEqual([{ label: '收件数', value: 12 }])
-            expect(confirmDialogState.confirmLabel).toBe('确认删除')
+            expect(confirmDialogState.message).toBe('删除这个地址？')
+            expect(confirmDialogState.confirmLabel).toBe('删除')
             expect(confirmDialogState.cancelLabel).toBe('再想想')
             expect(typeof confirmDialogState.resolve).toBe('function')
 
@@ -526,11 +502,11 @@ describe('admin console action controller', () => {
             const harness = buildHarness()
             const { confirmDialogState, requestConfirm, resolveConfirm } = harness.actions
 
-            const firstPromise = requestConfirm({ title: '第一次确认', tone: 'danger' })
-            expect(confirmDialogState.title).toBe('第一次确认')
+            const firstPromise = requestConfirm({ message: '第一次确认', tone: 'danger' })
+            expect(confirmDialogState.message).toBe('第一次确认')
 
-            const secondPromise = requestConfirm({ title: '第二次确认', tone: 'info' })
-            expect(confirmDialogState.title).toBe('第二次确认')
+            const secondPromise = requestConfirm({ message: '第二次确认', tone: 'info' })
+            expect(confirmDialogState.message).toBe('第二次确认')
             expect(confirmDialogState.tone).toBe('info')
 
             const firstResult = await firstPromise
@@ -556,10 +532,7 @@ describe('admin console action controller', () => {
             const cancelPromise = harness.actions.deleteMailRows(rows, '选中邮件')
             expect(harness.actions.confirmDialogState.open).toBe(true)
             expect(harness.actions.confirmDialogState.tone).toBe('danger')
-            expect(harness.actions.confirmDialogState.impactItems).toEqual([
-                { label: '选中封数', value: 2 },
-                { label: '当前范围', value: '选中邮件' },
-            ])
+            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
             harness.actions.resolveConfirm(false)
             await cancelPromise
             expect(apiMocks.deleteMail).not.toHaveBeenCalled()
@@ -593,12 +566,7 @@ describe('admin console action controller', () => {
             const cancelPromise = harness.actions.handleAction('delete-address')
             expect(harness.actions.confirmDialogState.open).toBe(true)
             expect(harness.actions.confirmDialogState.tone).toBe('danger')
-            expect(harness.actions.confirmDialogState.impactItems).toEqual([
-                { label: '目标地址', value: 'qa@example.test' },
-                { label: '收件数', value: 5 },
-                { label: '发送数', value: 2 },
-                { label: '访问包', value: 1 },
-            ])
+            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
             harness.actions.resolveConfirm(false)
             await cancelPromise
             expect(apiMocks.deleteAddress).not.toHaveBeenCalled()
@@ -633,10 +601,7 @@ describe('admin console action controller', () => {
             const cancelPromise = harness.actions.handleAction('clear-inbox')
             expect(harness.actions.confirmDialogState.open).toBe(true)
             expect(harness.actions.confirmDialogState.tone).toBe('danger')
-            expect(harness.actions.confirmDialogState.impactItems).toEqual([
-                { label: '目标地址', value: 'qa@example.test' },
-                { label: '收件数', value: 9 },
-            ])
+            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
             harness.actions.resolveConfirm(false)
             await cancelPromise
             expect(apiMocks.clearAddressInbox).not.toHaveBeenCalled()
@@ -666,9 +631,7 @@ describe('admin console action controller', () => {
             const cancelPromise = harness.actions.handleAction('rotate')
             expect(harness.actions.confirmDialogState.open).toBe(true)
             expect(harness.actions.confirmDialogState.tone).toBe('warning')
-            expect(harness.actions.confirmDialogState.impactItems).toEqual([
-                { label: '目标地址', value: 'qa@example.test' },
-            ])
+            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
             harness.actions.resolveConfirm(false)
             await cancelPromise
             expect(apiMocks.rotateAddressCredential).not.toHaveBeenCalled()
@@ -698,9 +661,7 @@ describe('admin console action controller', () => {
             const cancelPromise = harness.actions.handleAction('revoke')
             expect(harness.actions.confirmDialogState.open).toBe(true)
             expect(harness.actions.confirmDialogState.tone).toBe('warning')
-            expect(harness.actions.confirmDialogState.impactItems).toEqual([
-                { label: '目标地址', value: 'qa@example.test' },
-            ])
+            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
             harness.actions.resolveConfirm(false)
             await cancelPromise
             expect(apiMocks.revokeShareTokens).not.toHaveBeenCalled()
@@ -726,11 +687,7 @@ describe('admin console action controller', () => {
             await vi.waitFor(() => expect(harness.actions.confirmDialogState.open).toBe(true))
             expect(apiMocks.getDomainImpact).toHaveBeenCalledWith(1)
             expect(harness.actions.confirmDialogState.tone).toBe('danger')
-            expect(harness.actions.confirmDialogState.impactItems).toEqual([
-                { label: '目标域名', value: 'example.test' },
-                { label: '地址数', value: 4 },
-                { label: '收件数', value: 12 },
-            ])
+            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
             harness.actions.resolveConfirm(false)
             await cancelPromise
             expect(apiMocks.disableDomain).not.toHaveBeenCalled()
@@ -759,9 +716,7 @@ describe('admin console action controller', () => {
             const cancelOuter = harness.actions.handleAction('cloudflare-setup')
             expect(harness.actions.confirmDialogState.open).toBe(true)
             expect(harness.actions.confirmDialogState.tone).toBe('warning')
-            expect(harness.actions.confirmDialogState.impactItems).toEqual([
-                { label: '目标域名', value: 'example.test' },
-            ])
+            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
             harness.actions.resolveConfirm(false)
             await cancelOuter
             expect(apiMocks.checkCloudflareDomain).not.toHaveBeenCalled()
@@ -773,7 +728,7 @@ describe('admin console action controller', () => {
             harness.actions.resolveConfirm(true)
             await vi.waitFor(() => expect(harness.actions.confirmDialogState.open).toBe(true))
             expect(harness.actions.confirmDialogState.tone).toBe('warning')
-            expect(harness.actions.confirmDialogState.message).toContain('Cloudflare 上已有 catch-all 规则')
+            expect(harness.actions.confirmDialogState.message).toContain('已有的 catch-all 规则')
             harness.actions.resolveConfirm(false)
             await conflictCancel
             expect(apiMocks.setupCloudflareDomain).not.toHaveBeenCalled()

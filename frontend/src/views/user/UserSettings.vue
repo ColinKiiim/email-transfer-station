@@ -1,17 +1,14 @@
 <script setup>
-import { ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
 import SettingsCardShell from '../../components/SettingsCardShell.vue'
 import SettingsItemRow from '../../components/SettingsItemRow.vue'
-import DestructiveConfirmModal from '../../components/DestructiveConfirmModal.vue'
+import ConfirmTapButton from '../../components/ConfirmTapButton.vue'
 
 const { userJwt, userSettings } = useGlobalState()
 
-const showLogout = ref(false)
-const loading = ref(false)
-
 const { t } = useScopedI18n('views.user.UserSettings')
+const { t: tc } = useScopedI18n('utils.confirm')
 
 const logout = async () => {
     userJwt.value = '';
@@ -36,23 +33,12 @@ const logout = async () => {
             <!-- Session Card -->
             <SettingsCardShell :title="t('session') || '会话管理'">
                 <SettingsItemRow :title="t('logout')">
-                    <n-button @click="showLogout = true" type="warning" secondary size="small">
-                        {{ t('logout') }}
-                    </n-button>
+                    <ConfirmTapButton type="warning" secondary size="small"
+                        :label="t('logout')" :armed-label="tc('confirmLogout')" @confirm="logout" />
                 </SettingsItemRow>
             </SettingsCardShell>
         </div>
 
-        <DestructiveConfirmModal
-            v-model:show="showLogout"
-            :title="t('logout')"
-            :content="t('logoutConfirm')"
-            :confirm-text="t('logout')"
-            :cancel-text="t('cancel') || '取消'"
-            type="warning"
-            :loading="loading"
-            @confirm="logout"
-        />
     </div>
 </template>
 

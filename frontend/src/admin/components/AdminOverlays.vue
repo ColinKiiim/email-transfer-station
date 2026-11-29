@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
 import { statusClass } from '../admin-formatters'
+import { useConfirmTap } from '@/utils/confirm-dialog'
 
 const props = defineProps({
     model: { type: Object, required: true },
@@ -12,6 +13,7 @@ const props = defineProps({
 
 const { t } = useScopedI18n('admin.overlay')
 
+const unbindTap = useConfirmTap()
 const showNewUserPassword = ref(false)
 const showResetPassword = ref(false)
 
@@ -466,10 +468,11 @@ onBeforeUnmount(() => {
                             <ul v-else class="bound-addresses-list">
                                 <li v-for="item in model.userBoundAddresses" :key="item.id || item.address || item.name" class="bound-address-item">
                                     <span class="bound-addr-name">{{ item.name || item.address || item.display_label || `ID #${item.id}` }}</span>
-                                    <button class="btn small danger" type="button" :disabled="!!model.actionBusy"
-                                        :aria-label="t('unbind')"
-                                        @click.stop="actions.unbindAddressFromUser(model.currentUser, item)">
-                                        {{ t('unbind') }}
+                                    <button class="btn small danger" :class="{ 'is-armed': unbindTap.isArmed(item) }" type="button"
+                                        :disabled="!!model.actionBusy"
+                                        :data-confirm-armed="unbindTap.isArmed(item) ? 'true' : 'false'"
+                                        @click.stop="unbindTap.tap(item, () => actions.unbindAddressFromUser(model.currentUser, item))">
+                                        {{ unbindTap.isArmed(item) ? t('confirmUnbind') : t('unbind') }}
                                     </button>
                                 </li>
                             </ul>
@@ -511,46 +514,14 @@ onBeforeUnmount(() => {
 
     <div v-if="model.confirmDialogState?.open" ref="confirmDialog"
         class="modal-backdrop is-open confirm-backdrop" role="alertdialog" aria-modal="true"
-        aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message" tabindex="-1"
+        aria-labelledby="confirm-dialog-question" tabindex="-1"
         data-testid="confirm-dialog-backdrop"
         @click.self="handleConfirmCancel"
         @keydown="handleConfirmKeydown">
         <div class="modal confirm-modal" :class="`tone-${model.confirmDialogState.tone || 'danger'}`"
             :aria-busy="model.actionBusy ? 'true' : 'false'">
-            <div class="modal-head">
-                <div class="confirm-head-title">
-                    <span class="confirm-tone-badge" :class="`tone-${model.confirmDialogState.tone || 'danger'}`" aria-hidden="true">
-                        <svg v-if="model.confirmDialogState.tone === 'warning'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10" />
-                            <line x1="12" y1="8" x2="12" y2="12" />
-                            <line x1="12" y1="16" x2="12.01" y2="16" />
-                        </svg>
-                        <svg v-else-if="model.confirmDialogState.tone === 'info'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10" />
-                            <line x1="12" y1="16" x2="12" y2="12" />
-                            <line x1="12" y1="8" x2="12.01" y2="8" />
-                        </svg>
-                        <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                            <line x1="12" y1="9" x2="12" y2="13" />
-                            <line x1="12" y1="17" x2="12.01" y2="17" />
-                        </svg>
-                    </span>
-                    <h2 id="confirm-dialog-title">{{ model.confirmDialogState.title || t('confirmDefaultTitle') }}</h2>
-                </div>
-                <button class="icon-btn" type="button" :aria-label="t('close')" data-testid="confirm-close-btn"
-                    :disabled="!!model.actionBusy" @click="handleConfirmCancel">
-                    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
-                </button>
-            </div>
             <div class="modal-body">
-                <p id="confirm-dialog-message" class="modal-copy confirm-message">{{ model.confirmDialogState.message }}</p>
-                <div v-if="model.confirmDialogState.impactItems?.length" class="confirm-impact-list" data-testid="confirm-impact-list">
-                    <div v-for="(item, idx) in model.confirmDialogState.impactItems" :key="item.key || item.label || idx" class="confirm-impact-item">
-                        <span class="confirm-impact-label">{{ item.label }}</span>
-                        <span class="confirm-impact-value">{{ item.value }}</span>
-                    </div>
-                </div>
+                <p id="confirm-dialog-question" class="confirm-question">{{ model.confirmDialogState.message }}</p>
             </div>
             <div class="modal-actions">
                 <button ref="cancelButton" class="btn" type="button" data-testid="confirm-cancel"

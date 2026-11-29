@@ -13,6 +13,7 @@ import { api } from './api'
 import { getNaiveLocaleConfig } from './i18n/naive-locale'
 import { DEFAULT_LOCALE, isSupportedLocale } from './i18n/utils'
 import { naiveDarkOverrides, naiveLightOverrides } from './styles/naive-theme'
+import ConfirmDialogHost from './components/ConfirmDialogHost.vue'
 
 const {
   isDark, useSideMargin, telegramApp, isTelegram,
@@ -131,6 +132,7 @@ onMounted(async () => {
           </div>
         </div>
         <n-back-top />
+        <ConfirmDialogHost />
       </n-message-provider>
     </n-notification-provider>
   </n-config-provider>

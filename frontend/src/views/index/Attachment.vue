@@ -2,9 +2,10 @@
 import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { NButton, NPopconfirm, NModal, NTag, NDataTable, NSpace, useMessage } from 'naive-ui';
+import { NButton, NModal, NTag, NDataTable, NSpace, useMessage } from 'naive-ui';
 
 import { api } from '../../api'
+import { confirmAction } from '../../utils/confirm-dialog'
 
 const message = useMessage()
 
@@ -67,9 +68,13 @@ const columns = [
                     },
                     { default: () => t('download') }
                 ),
-                h(NPopconfirm,
+                h(NButton,
                     {
-                        onPositiveClick: async () => {
+                        size: 'small',
+                        quaternary: true,
+                        type: "error",
+                        onClick: async () => {
+                            if (!await confirmAction({ message: t('deleteConfirm'), confirmText: t('delete') })) return
                             try {
                                 await api.fetch(`/api/attachment/delete`, {
                                     method: 'POST',
@@ -84,17 +89,7 @@ const columns = [
                             }
                         },
                     },
-                    {
-                        trigger: () => h(NButton,
-                            {
-                                size: 'small',
-                                quaternary: true,
-                                type: "error",
-                            },
-                            { default: () => t('delete') }
-                        ),
-                        default: () => t('deleteConfirm')
-                    }
+                    { default: () => t('delete') }
                 )
             ])
         }

@@ -9,6 +9,7 @@ import { getDownloadEmlUrl } from '../utils/email-parser';
 import { utcToLocalDate } from '../utils';
 import { useGlobalState } from '../store';
 import { sanitizeMailHtml } from '../security/safe-html';
+import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
 
 const { preferShowTextMail, useIframeShowMail, useUTCDate, isDark } = useGlobalState();
 
@@ -261,12 +262,7 @@ const handleSaveToS3 = async (filename, blob) => {
             </template>
             {{ t('fullscreen') }}
           </n-button>
-          <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="handleDelete">
-            <template #trigger>
-              <n-button tertiary type="error" size="small">{{ t('delete') }}</n-button>
-            </template>
-            {{ t('deleteMailTip') }}
-          </n-popconfirm>
+          <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(handleDelete)">{{ t('delete') }}</n-button>
         </div>
       </div>
     </div>

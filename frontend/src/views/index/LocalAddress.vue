@@ -3,7 +3,9 @@ import { errorMessage } from '../../utils/api-error'
 import { ref, h, computed, watch } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import { useScopedI18n } from '@/i18n/app'
-import { NPopconfirm, NButton } from 'naive-ui'
+import { NButton } from 'naive-ui'
+// @ts-ignore
+import ConfirmTapButton from '../../components/ConfirmTapButton.vue'
 
 // @ts-ignore
 import { useGlobalState } from '../../store'
@@ -15,6 +17,7 @@ const { jwt } = useGlobalState()
 const message = useMessage()
 
 const { t } = useScopedI18n('views.index.LocalAddress')
+const { t: tc } = useScopedI18n('utils.confirm')
 
 const tabValue = ref('address')
 const localAddressCache = useLocalStorage<string[]>("LocalAddressCache", []);
@@ -70,48 +73,31 @@ const columns = [
         title: t('actions'),
         key: 'actions',
         render(row: any) {
-            return h('div', [
-                h(NPopconfirm,
+            return h('div', { style: 'display: flex; flex-wrap: wrap; gap: 8px' }, [
+                h(NButton,
                     {
-                        onPositiveClick: () => {
+                        tertiary: true,
+                        type: "primary",
+                        onClick: () => {
                             jwt.value = row.jwt
                             location.reload()
                         }
                     },
-                    {
-                        trigger: () => h(NButton,
-                            {
-                                tertiary: true,
-                                type: "primary",
-                            },
-                            { default: () => t('changeMailAddress') }
-                        ),
-                        default: () => `${t('changeMailAddress')}?`
-                    }
+                    { default: () => t('changeMailAddress') }
                 ),
-                h(NPopconfirm,
-                    {
-                        onPositiveClick: () => {
-                            if (jwt.value === row.jwt) {
-                                return;
-                            }
-                            localAddressCache.value = localAddressCache.value.filter(
-                                (curJwt: string) => curJwt !== row.jwt
-                            );
-                        }
+                h(ConfirmTapButton, {
+                    tertiary: true,
+                    type: "warning",
+                    disabled: jwt.value === row.jwt,
+                    label: t('unbindMailAddress'),
+                    armedLabel: tc('confirmUnbind'),
+                    onConfirm: () => {
+                        if (jwt.value === row.jwt) return
+                        localAddressCache.value = localAddressCache.value.filter(
+                            (curJwt: string) => curJwt !== row.jwt
+                        );
                     },
-                    {
-                        trigger: () => h(NButton,
-                            {
-                                tertiary: true,
-                                disabled: jwt.value === row.jwt,
-                                type: "warning",
-                            },
-                            { default: () => t('unbindMailAddress') }
-                        ),
-                        default: () => `${t('unbindMailAddress')}?`
-                    }
-                )
+                })
             ])
         }
     }

@@ -2,7 +2,9 @@
 import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { NPopconfirm, NButton } from 'naive-ui'
+import { NButton } from 'naive-ui'
+// @ts-ignore
+import ConfirmTapButton from '../../components/ConfirmTapButton.vue'
 
 // @ts-ignore
 import { useGlobalState } from '../../store'
@@ -16,6 +18,7 @@ const { jwt, telegramApp } = useGlobalState()
 const message = useMessage()
 
 const { t } = useScopedI18n('views.index.TelegramAddress')
+const { t: tc } = useScopedI18n('utils.confirm')
 
 const data = ref([]);
 
@@ -73,54 +76,39 @@ const columns = [
         title: t('actions'),
         key: 'actions',
         render(row: any) {
-            return h('div', [
-                h(NPopconfirm,
+            return h('div', { style: 'display: flex; flex-wrap: wrap; gap: 8px' }, [
+                h(NButton,
                     {
-                        onPositiveClick: () => {
+                        tertiary: true,
+                        type: "primary",
+                        onClick: () => {
                             jwt.value = row.jwt
                             location.reload()
                         }
                     },
-                    {
-                        trigger: () => h(NButton,
-                            {
-                                tertiary: true,
-                                type: "primary",
-                            },
-                            { default: () => t('changeMailAddress') }
-                        ),
-                        default: () => `${t('changeMailAddress')}?`
-                    }
+                    { default: () => t('changeMailAddress') }
                 ),
-                h(NPopconfirm,
-                    {
-                        onPositiveClick: async () => {
-                            try {
-                                await api.fetch(`/telegram/unbind_address`, {
-                                    method: 'POST',
-                                    body: JSON.stringify({
-                                        initData: telegramApp.value.initData,
-                                        address: row.address
-                                    })
-                                });
-                                jwt.value = ""
-                                location.reload()
-                            } catch (error) {
-                                message.error(errorMessage(error));
-                            }
+                h(ConfirmTapButton, {
+                    tertiary: true,
+                    type: "warning",
+                    label: t('unbindMailAddress'),
+                    armedLabel: tc('confirmUnbind'),
+                    onConfirm: async () => {
+                        try {
+                            await api.fetch(`/telegram/unbind_address`, {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    initData: telegramApp.value.initData,
+                                    address: row.address
+                                })
+                            });
+                            jwt.value = ""
+                            location.reload()
+                        } catch (error) {
+                            message.error(errorMessage(error));
                         }
                     },
-                    {
-                        trigger: () => h(NButton,
-                            {
-                                tertiary: true,
-                                type: "warning",
-                            },
-                            { default: () => t('unbindMailAddress') }
-                        ),
-                        default: () => `${t('unbindMailAddress')}?`
-                    }
-                )
+                })
             ])
         }
     }

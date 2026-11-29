@@ -78,9 +78,7 @@ export const useAdminConsoleActions = ({
     const confirmDialogState = reactive({
         open: false,
         tone: 'danger',
-        title: '',
         message: '',
-        impactItems: [],
         confirmLabel: '',
         cancelLabel: '',
         autofocus: '',
@@ -103,9 +101,7 @@ export const useAdminConsoleActions = ({
         }
         return new Promise((resolve) => {
             confirmDialogState.tone = options.tone || 'danger'
-            confirmDialogState.title = options.title || ''
             confirmDialogState.message = options.message || ''
-            confirmDialogState.impactItems = Array.isArray(options.impactItems) ? options.impactItems : []
             confirmDialogState.confirmLabel = options.confirmLabel || ''
             confirmDialogState.cancelLabel = options.cancelLabel || ''
             confirmDialogState.autofocus = options.autofocus || ''
@@ -233,12 +229,8 @@ export const useAdminConsoleActions = ({
         }
         const confirmed = await requestConfirm({
             tone: 'danger',
-            title: t('labelDeleteMail'),
+            confirmLabel: t('verbDelete'),
             message: t('confirmDeleteMails', { count: targets.length, scope: scopeLabel }),
-            impactItems: [
-                { label: t('impactSelectedCount'), value: targets.length },
-                { label: t('impactScope'), value: scopeLabel },
-            ],
         })
         if (!confirmed) return
         if (actionBusy.value) {
@@ -390,7 +382,7 @@ export const useAdminConsoleActions = ({
         }
         if (confirmConfig) {
             const options = typeof confirmConfig === 'string'
-                ? { title: label, message: confirmConfig, tone: 'warning' }
+                ? { message: confirmConfig, tone: 'warning' }
                 : (typeof confirmConfig === 'function' ? await confirmConfig() : confirmConfig)
             if (options) {
                 const confirmed = await requestConfirm(options)
@@ -496,14 +488,8 @@ export const useAdminConsoleActions = ({
             t('labelDeleteAddress'),
             {
                 tone: 'danger',
-                title: t('labelDeleteAddress'),
+                confirmLabel: t('verbDelete'),
                 message: t('confirmDeleteAddress', { address: row.address, mailCount: row.mails, sentCount: row.sent }),
-                impactItems: [
-                    { label: t('impactTargetAddress'), value: row.address },
-                    { label: t('impactMailCount'), value: row.mails },
-                    { label: t('impactSentCount'), value: row.sent },
-                    { label: t('impactPackageCount'), value: row.packages },
-                ],
             },
             async () => {
                 const result = await adminApi.deleteAddress(row.sourceId, {
@@ -543,17 +529,12 @@ export const useAdminConsoleActions = ({
         }
         const confirmed = await requestConfirm({
             tone: 'danger',
-            title: t('labelDisableDomain'),
+            confirmLabel: t('verbDisable'),
             message: t('confirmDisableDomain', {
                 domain: row.domain,
                 addressCount: impact?.address_count ?? 0,
                 mailCount: impact?.mail_count ?? 0,
             }),
-            impactItems: [
-                { label: t('impactTargetDomain'), value: row.domain },
-                { label: t('impactAddressCount'), value: impact?.address_count ?? 0 },
-                { label: t('impactMailCount'), value: impact?.mail_count ?? 0 },
-            ],
         })
         if (!confirmed) return
         if (actionBusy.value) {
@@ -607,11 +588,8 @@ export const useAdminConsoleActions = ({
             t('labelRotateCredential'),
             {
                 tone: 'warning',
-                title: t('labelRotateCredential'),
+                confirmLabel: t('verbRotate'),
                 message: t('confirmRotateCredential', { address: row.address }),
-                impactItems: [
-                    { label: t('impactTargetAddress'), value: row.address },
-                ],
             },
             async () => {
                 const result = await adminApi.rotateAddressCredential(row.sourceId, row.credentialVersion)
@@ -640,11 +618,8 @@ export const useAdminConsoleActions = ({
             t('labelRevokeSharePackages'),
             {
                 tone: 'warning',
-                title: t('labelRevokeSharePackages'),
+                confirmLabel: t('verbRevoke'),
                 message: t('confirmRevokeSharePackages', { address: row.address }),
-                impactItems: [
-                    { label: t('impactTargetAddress'), value: row.address },
-                ],
             },
             async () => {
                 const result = await adminApi.revokeShareTokens(row.sourceId)
@@ -666,12 +641,8 @@ export const useAdminConsoleActions = ({
             t('labelClearInbox'),
             {
                 tone: 'danger',
-                title: t('labelClearInbox'),
-                message: t('confirmClearInbox', { address: row.address }),
-                impactItems: [
-                    { label: t('impactTargetAddress'), value: row.address },
-                    { label: t('impactMailCount'), value: row.mails },
-                ],
+                confirmLabel: t('verbClear'),
+                message: t('confirmClearInbox', { address: row.address, count: row.mails }),
             },
             async () => {
                 const result = await adminApi.clearAddressInbox(row.sourceId, row.mails)
@@ -805,11 +776,8 @@ export const useAdminConsoleActions = ({
             try {
                 replaceCatchAll = await requestConfirm({
                     tone: 'warning',
-                    title: t('labelCloudflareSetup'),
+                    confirmLabel: t('verbReplace'),
                     message: t('confirmReplaceCatchAll', { domain: domainRow.domain }),
-                    impactItems: [
-                        { label: t('impactTargetDomain'), value: domainRow.domain },
-                    ],
                 })
             } finally {
                 actionBusy.value = previousBusy
@@ -841,11 +809,8 @@ export const useAdminConsoleActions = ({
             t('labelCloudflareSetup'),
             {
                 tone: 'warning',
-                title: t('labelCloudflareSetup'),
+                confirmLabel: t('verbSetup'),
                 message: t('confirmCloudflareSetup', { domain: domainRow.domain }),
-                impactItems: [
-                    { label: t('impactTargetDomain'), value: domainRow.domain },
-                ],
             },
             async () => {
                 const verification = await performCloudflareSetup(domainRow)
@@ -1034,11 +999,8 @@ export const useAdminConsoleActions = ({
                 t('labelStartDomainVerification'),
                 {
                     tone: 'warning',
-                    title: t('labelStartDomainVerification'),
+                    confirmLabel: t('verbRegenerate'),
                     message: t('confirmRegenerateVerification', { domain: currentDomain.value?.domain || t('currentDomainFallback') }),
-                    impactItems: [
-                        { label: t('impactTargetDomain'), value: currentDomain.value?.domain || '' },
-                    ],
                 },
                 async () => startDomainVerification(currentDomain.value)
             )
@@ -1172,11 +1134,8 @@ export const useAdminConsoleActions = ({
         }
         const confirmed = await requestConfirm({
             tone: 'danger',
-            title: t('labelDeleteUser'),
+            confirmLabel: t('verbDelete'),
             message: t('confirmDeleteUser', { user: user.user }),
-            impactItems: [
-                { label: t('impactTargetUser'), value: user.user },
-            ],
         })
         if (!confirmed) return
         if (actionBusy.value) {
@@ -1266,21 +1225,6 @@ export const useAdminConsoleActions = ({
     const unbindAddressFromUser = async (user = currentUser?.value, addressItem) => {
         if (!user?.sourceId || !addressItem) return
         if (!requireProductionWrite(t('labelUnbindAddress'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        const addressName = addressItem.name || addressItem.address || (addressItem.id ? `ID #${addressItem.id}` : '-')
-        const confirmed = await requestConfirm({
-            tone: 'warning',
-            title: t('labelUnbindAddress'),
-            message: t('confirmUnbindAddress', { address: addressName, user: user.user }),
-            impactItems: [
-                { label: t('impactTargetUser'), value: user.user },
-                { label: t('impactTargetAddress'), value: addressName },
-            ],
-        })
-        if (!confirmed) return
         if (actionBusy.value) {
             showWarning(t('busy'))
             return

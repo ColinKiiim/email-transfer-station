@@ -11,7 +11,8 @@ import { api } from '../../api'
 import { getRouterPathWithLang } from '../../utils'
 import SettingsCardShell from '../../components/SettingsCardShell.vue'
 import SettingsItemRow from '../../components/SettingsItemRow.vue'
-import DestructiveConfirmModal from '../../components/DestructiveConfirmModal.vue'
+import ConfirmTapButton from '../../components/ConfirmTapButton.vue'
+import { confirmAction } from '../../utils/confirm-dialog'
 
 const {
     jwt, settings, showAddressCredential, loading, openSettings
@@ -19,14 +20,15 @@ const {
 const router = useRouter()
 const message = useMessage()
 
-const showLogout = ref(false)
-const showDeleteAccount = ref(false)
-const showClearInbox = ref(false)
-const showClearSentItems = ref(false)
 const showChangePassword = ref(false)
 const newPassword = ref('')
 const confirmPassword = ref('')
 const { locale, t } = useScopedI18n('views.index.AccountSettings')
+const { t: tc } = useScopedI18n('utils.confirm')
+
+const confirmThen = async (message, confirmText, run) => {
+    if (await confirmAction({ message, confirmText })) await run()
+}
 
 const copyAddress = async () => {
     if (!settings.value?.address) return
@@ -75,8 +77,6 @@ const clearInbox = async () => {
         message.success(t("success"));
     } catch (error) {
         message.error(errorMessage(error));
-    } finally {
-        showClearInbox.value = false;
     }
 };
 
@@ -88,8 +88,6 @@ const clearSentItems = async () => {
         message.success(t("success"));
     } catch (error) {
         message.error(errorMessage(error));
-    } finally {
-        showClearSentItems.value = false;
     }
 };
 
@@ -163,7 +161,7 @@ const changePassword = async () => {
                     v-if="openSettings.enableUserDeleteEmail"
                     :title="t('clearInbox')"
                 >
-                    <n-button @click="showClearInbox = true" secondary size="small" type="warning">
+                    <n-button @click="confirmThen(t('clearInboxConfirm'), tc('clear'), clearInbox)" secondary size="small" type="warning">
                         {{ t('clearInbox') }}
                     </n-button>
                 </SettingsItemRow>
@@ -171,14 +169,13 @@ const changePassword = async () => {
                     v-if="openSettings.enableUserDeleteEmail"
                     :title="t('clearSentItems')"
                 >
-                    <n-button @click="showClearSentItems = true" secondary size="small" type="warning">
+                    <n-button @click="confirmThen(t('clearSentItemsConfirm'), tc('clear'), clearSentItems)" secondary size="small" type="warning">
                         {{ t('clearSentItems') }}
                     </n-button>
                 </SettingsItemRow>
                 <SettingsItemRow :title="t('logout')">
-                    <n-button @click="showLogout = true" secondary size="small">
-                        {{ t('logout') }}
-                    </n-button>
+                    <ConfirmTapButton secondary size="small"
+                        :label="t('logout')" :armed-label="tc('confirmLogout')" @confirm="logout" />
                 </SettingsItemRow>
             </SettingsCardShell>
 
@@ -192,56 +189,16 @@ const changePassword = async () => {
                     :title="t('deleteAccount')"
                     :danger="true"
                 >
-                    <n-button @click="showDeleteAccount = true" type="error" secondary size="small">
+                    <n-button @click="confirmThen(t('deleteAccountConfirm'), tc('delete'), deleteAccount)" type="error" secondary size="small">
                         {{ t('deleteAccount') }}
                     </n-button>
                 </SettingsItemRow>
             </SettingsCardShell>
         </div>
 
-        <DestructiveConfirmModal
-            v-model:show="showLogout"
-            :title="t('logout')"
-            :content="t('logoutConfirm')"
-            :confirm-text="t('logout')"
-            :cancel-text="t('cancel') || '取消'"
-            type="warning"
-            :loading="loading"
-            @confirm="logout"
-        />
 
-        <DestructiveConfirmModal
-            v-model:show="showDeleteAccount"
-            :title="t('deleteAccount')"
-            :content="t('deleteAccountConfirm')"
-            :confirm-text="t('deleteAccount')"
-            :cancel-text="t('cancel') || '取消'"
-            type="error"
-            :loading="loading"
-            @confirm="deleteAccount"
-        />
 
-        <DestructiveConfirmModal
-            v-model:show="showClearInbox"
-            :title="t('clearInbox')"
-            :content="t('clearInboxConfirm')"
-            :confirm-text="t('clearInbox')"
-            :cancel-text="t('cancel') || '取消'"
-            type="warning"
-            :loading="loading"
-            @confirm="clearInbox"
-        />
 
-        <DestructiveConfirmModal
-            v-model:show="showClearSentItems"
-            :title="t('clearSentItems')"
-            :content="t('clearSentItemsConfirm')"
-            :confirm-text="t('clearSentItems')"
-            :cancel-text="t('cancel') || '取消'"
-            type="warning"
-            :loading="loading"
-            @confirm="clearSentItems"
-        />
 
         <n-modal v-model:show="showChangePassword" preset="dialog" :title="t('changePassword')">
             <n-form :model="{ newPassword, confirmPassword }">

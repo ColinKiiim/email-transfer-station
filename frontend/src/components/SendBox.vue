@@ -8,6 +8,7 @@ import { useIsMobile } from '../utils/composables'
 import { utcToLocalDate } from '../utils';
 import { SendRound } from '@vicons/material'
 import ShadowHtmlComponent from './ShadowHtmlComponent.vue'
+import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
 
 const message = useMessage()
 const isMobile = useIsMobile()
@@ -223,12 +224,7 @@ onMounted(async () => {
             <n-tag v-if="selectedCount > 0" size="small" type="info" :bordered="false" round>
               {{ t('selectedCount', { count: selectedCount }) }}
             </n-tag>
-            <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail" :disabled="selectedCount === 0">
-              <template #trigger>
-                <n-button size="small" tertiary type="error" :disabled="selectedCount === 0">{{ t('delete') }}</n-button>
-              </template>
-              {{ t('deleteMailTip') }}
-            </n-popconfirm>
+            <n-button v-if="enableUserDeleteEmail" size="small" tertiary type="error" :disabled="selectedCount === 0" @click="deleteMailAfterConfirm(multiActionDeleteMail, selectedCount)">{{ t('delete') }}</n-button>
           </template>
           <template v-else>
             <n-button v-if="showMultiActionMode" size="small" @click="multiActionModeClick(true)" type="primary" tertiary>
@@ -305,12 +301,7 @@ onMounted(async () => {
                 <n-button size="small" tertiary type="info" @click="showCode = !showCode">
                   {{ t('showCode') }}
                 </n-button>
-                <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteMail">
-                  <template #trigger>
-                    <n-button tertiary type="error" size="small">{{ t('delete') }}</n-button>
-                  </template>
-                  {{ t('deleteMailTip') }}
-                </n-popconfirm>
+                <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ t('delete') }}</n-button>
                 <n-button size="small" quaternary @click="curMail = null">
                   ✕
                 </n-button>
@@ -382,12 +373,7 @@ onMounted(async () => {
               <n-button size="small" tertiary type="info" @click="showCode = !showCode">
                 {{ t('showCode') }}
               </n-button>
-              <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteMail">
-                <template #trigger>
-                  <n-button tertiary type="error" size="small">{{ t('delete') }}</n-button>
-                </template>
-                {{ t('deleteMailTip') }}
-              </n-popconfirm>
+              <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ t('delete') }}</n-button>
             </div>
             <div class="detail-body-card">
               <pre v-if="showCode" class="raw-code">{{ curMail.raw }}</pre>
