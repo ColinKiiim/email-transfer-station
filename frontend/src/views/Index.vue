@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../utils/api-error'
 import { computed, defineAsyncComponent, watch } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
@@ -124,7 +125,7 @@ const saveToS3 = async (mail_id, filename, blob) => {
     message.success(t('saveToS3Success'));
   } catch (error) {
     console.error(error);
-    message.error(error.message || "save to s3 error");
+    message.error(errorMessage(error));
   }
 }
 

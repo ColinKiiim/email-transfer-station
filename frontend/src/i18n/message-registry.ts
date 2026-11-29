@@ -4851,6 +4851,80 @@ export const MESSAGE_REGISTRY = {
       "en": "Product surfaces",
       "zh": "产品导航"
     }
+  },
+  "utils.apiError": {
+    "badRequest": {
+      "en": "The request could not be processed",
+      "zh": "请求无效，请检查后重试"
+    },
+    "unauthorized": {
+      "en": "Sign-in expired or credential is invalid",
+      "zh": "登录已失效或凭证无效"
+    },
+    "forbidden": {
+      "en": "You do not have permission to do this",
+      "zh": "没有权限执行此操作"
+    },
+    "notFound": {
+      "en": "Not found",
+      "zh": "内容不存在或已被删除"
+    },
+    "stateChanged": {
+      "en": "This was changed elsewhere. Refresh and try again",
+      "zh": "内容已变化，请刷新后重试"
+    },
+    "tooLarge": {
+      "en": "The content is too large",
+      "zh": "内容太大"
+    },
+    "tooManyRequests": {
+      "en": "Too many attempts. Try again later",
+      "zh": "操作太频繁，请稍后再试"
+    },
+    "serverError": {
+      "en": "The service is unavailable. Try again later",
+      "zh": "服务暂时不可用，请稍后再试"
+    },
+    "network": {
+      "en": "Network error. Check your connection and try again",
+      "zh": "网络异常，请检查连接后重试"
+    },
+    "requestFailed": {
+      "en": "Something went wrong. Try again later",
+      "zh": "操作失败，请稍后再试"
+    },
+    "lastAdminProtected": {
+      "en": "The last administrator cannot be removed",
+      "zh": "不能移除最后一个管理员"
+    },
+    "currentAdminProtected": {
+      "en": "You cannot do this to your own account",
+      "zh": "不能对当前登录的管理员账号执行此操作"
+    },
+    "invalidLink": {
+      "en": "This link is invalid",
+      "zh": "链接无效"
+    },
+    "invalidUser": {
+      "en": "User not found",
+      "zh": "用户不存在"
+    },
+    "invalidAuthenticator": {
+      "en": "Invalid authenticator",
+      "zh": "验证器无效"
+    },
+    "unavailable": {
+      "en": "Not available right now",
+      "zh": "暂时不可用"
+    },
+    "adminManaged": {
+      "en": "This authenticator is managed by an administrator",
+      "zh": "这个验证器由管理员管理"
+    },
+    "domainExists": {
+      "en": "This domain already exists",
+      "zh": "域名已存在"
+    }
   }
 } as const
 

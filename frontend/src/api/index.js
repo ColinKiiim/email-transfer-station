@@ -5,7 +5,7 @@ import axios from 'axios'
 import i18n from '../i18n'
 import { getFingerprint } from '../utils/fingerprint'
 import { safeBearerHeader, safeHeaderValue } from '../utils/headers'
-import { ApiRequestError, formatApiErrorData } from '../utils/api-error'
+import { ApiRequestError, errorMessage, networkErrorMessage } from '../utils/api-error'
 import { sanitizeRichText } from '../security/safe-html'
 import { createRequestState } from './request-state'
 
@@ -133,7 +133,11 @@ const apiFetch = async (path, options = {}) => {
         if (error.response) {
             throw new ApiRequestError(error.response.status, error.response.data);
         }
-        throw new Error(error?.message || formatApiErrorData(error));
+        if (error?.isAxiosError || error?.request) {
+            console.error(error);
+            throw new Error(networkErrorMessage(), { cause: error });
+        }
+        throw error;
     } finally {
         requestState.end();
     }
@@ -205,7 +209,7 @@ const getOpenSettings = async (message, notification) => {
             }
             return res;
         } catch (error) {
-            message?.error?.(error.message || "error");
+            message?.error?.(errorMessage(error));
             throw error;
         } finally {
             openSettings.value.fetched = true;
@@ -248,7 +252,7 @@ const getUserOpenSettings = async (message) => {
         const res = await api.fetch(`/user_api/open_settings`);
         Object.assign(userOpenSettings.value, res);
     } catch (error) {
-        message.error(error.message || "fetch settings failed");
+        message.error(errorMessage(error));
     } finally {
         userOpenSettings.value.fetched = true;
     }
@@ -273,7 +277,7 @@ const getUserSettings = async (message) => {
             }
         }
     } catch (error) {
-        message?.error(error.message || "error");
+        message?.error(errorMessage(error));
     } finally {
         userSettings.value.fetched = true;
     }

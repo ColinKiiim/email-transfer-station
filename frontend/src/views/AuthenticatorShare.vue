@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../utils/api-error'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useMessage } from 'naive-ui'
@@ -59,7 +60,7 @@ const save = async () => {
         })
         message.success(t('saved'))
     } catch (error) {
-        message.error(error.message || 'Error')
+        message.error(errorMessage(error))
     }
 }
 

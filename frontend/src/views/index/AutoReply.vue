@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../../utils/api-error'
 import { useScopedI18n } from '@/i18n/app'
 import { onMounted, ref } from 'vue'
 import { useMessage } from 'naive-ui'
@@ -27,7 +28,7 @@ const fetchData = async () => {
         autoReplyMessage.value = res.message || ""
         subject.value = res.subject || ""
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
 }
 
@@ -47,7 +48,7 @@ const saveData = async () => {
         })
         message.success(t("success"))
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
 }
 

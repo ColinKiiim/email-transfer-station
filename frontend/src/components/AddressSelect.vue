@@ -1,4 +1,5 @@
 ﻿<script setup>
+import { errorMessage } from '../utils/api-error'
 import { onMounted, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
@@ -110,7 +111,7 @@ const buildUserOptions = async () => {
             children.push(option);
         }
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
     return children;
 }
@@ -135,7 +136,7 @@ const buildTelegramOptions = async () => {
             children.push(option);
         }
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
     return children;
 }
@@ -189,7 +190,7 @@ const onAddressChange = async (value) => {
             jwt.value = res.jwt;
             location.reload();
         } catch (error) {
-            message.error(error.message || "error");
+            message.error(errorMessage(error));
         }
     }
 }
@@ -199,7 +200,7 @@ const copy = async () => {
         await toClipboard(settings.value.address)
         message.success(t('copied'));
     } catch (e) {
-        message.error(e.message || "error");
+        message.error(errorMessage(e));
     }
 }
 

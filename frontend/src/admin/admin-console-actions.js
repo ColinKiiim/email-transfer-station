@@ -1059,9 +1059,6 @@ export const useAdminConsoleActions = ({
         if (code.includes('admin_last_role_holder_protected')) {
             return t('lastAdminProtectedConflict')
         }
-        if (code.includes('admin_write_confirmation_required')) {
-            return t('actionFailed', { action: 'Confirmation' })
-        }
         return error?.message || defaultMsg
     }
 

@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted, computed, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router';
@@ -59,7 +60,7 @@ const changeMailAddress = async (address_id) => {
         location.reload();
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
 }
 
@@ -73,7 +74,7 @@ const unbindAddress = async (address_id) => {
         await fetchData();
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
 }
 
@@ -102,7 +103,7 @@ const transferAddress = async () => {
         targetUserEmail.value = "";
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
 }
 
@@ -114,7 +115,7 @@ const fetchData = async () => {
         data.value = results;
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     } finally {
         isLoaded.value = true
     }

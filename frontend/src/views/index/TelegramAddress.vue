@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { NPopconfirm, NButton } from 'naive-ui'
@@ -27,7 +28,7 @@ const fetchData = async () => {
             })
         });
     } catch (error) {
-        message.error((error as Error).message || "error");
+        message.error(errorMessage(error));
     }
 }
 
@@ -59,7 +60,7 @@ const bindAddress = async () => {
         });
         message.success(t('bindAddressSuccess'));
     } catch (error) {
-        message.error((error as Error).message || "error");
+        message.error(errorMessage(error));
     }
 }
 
@@ -105,7 +106,7 @@ const columns = [
                                 jwt.value = ""
                                 location.reload()
                             } catch (error) {
-                                message.error((error as Error).message || "error");
+                                message.error(errorMessage(error));
                             }
                         }
                     },

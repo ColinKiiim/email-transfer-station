@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../../utils/api-error'
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -118,7 +119,7 @@ const send = async () => {
         message.success(t("successSend"));
         indexTab.value = 'sendbox'
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     } finally {
         sending.value = false
     }
@@ -135,7 +136,7 @@ const requestAccess = async () => {
         message.success(t("success"))
         await api.getSettings();
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
 }
 

@@ -1,3 +1,4 @@
+import { errorMessage } from '../utils/api-error'
 import { api } from '../api'
 import { createAdminRequestId } from '../security/admin-request'
 
@@ -200,7 +201,7 @@ export const normalizeAdminSnapshot = (raw, errors = []) => ({
 export const loadAdminSnapshot = async (client = adminApi, seed = {}) => {
     const errors = []
     const recordError = (label, error) => {
-        errors.push(`${label}: ${error?.message || error || 'error'}`)
+        errors.push(`${label}: ${errorMessage(error)}`)
     }
     const safeRead = async (key, label, loader, shouldRecord = true) => {
         try {
@@ -313,7 +314,7 @@ export const loadAdminViewSnapshot = async (client = adminApi, view = 'overview'
         try {
             return [key, await client[method](args[method])]
         } catch (error) {
-            if (shouldRecord) errors.push(`${label}: ${error?.message || error || 'error'}`)
+            if (shouldRecord) errors.push(`${label}: ${errorMessage(error)}`)
             return [key, null]
         }
     }

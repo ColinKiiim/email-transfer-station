@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../../utils/api-error'
 import { ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
@@ -41,7 +42,7 @@ const logout = async () => {
     try {
         await api.logoutAdminSession()
     } catch (error) {
-        message.error(error.message || 'Logout failed')
+        message.error(errorMessage(error))
         return
     }
     // Shared teardown: clears every credential, not only this address's JWT.
@@ -62,7 +63,7 @@ const deleteAccount = async () => {
         await router.push(getRouterPathWithLang("/", locale.value))
         location.reload()
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
 };
 
@@ -73,7 +74,7 @@ const clearInbox = async () => {
         });
         message.success(t("success"));
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     } finally {
         showClearInbox.value = false;
     }
@@ -86,7 +87,7 @@ const clearSentItems = async () => {
         });
         message.success(t("success"));
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     } finally {
         showClearSentItems.value = false;
     }
@@ -115,7 +116,7 @@ const changePassword = async () => {
         confirmPassword.value = '';
         showChangePassword.value = false;
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
 };
 </script>

@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../utils/api-error'
 import { ref, onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useHead } from '@unhead/vue'
@@ -34,7 +35,7 @@ const authFunc = async () => {
         })
         location.reload()
     } catch (error) {
-        message.error(error.message || "error")
+        message.error(errorMessage(error))
         turnstileRef.value?.refresh?.()
     }
 }

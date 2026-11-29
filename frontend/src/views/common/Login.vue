@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../../utils/api-error'
 import { ref, onMounted, computed, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
@@ -124,7 +125,7 @@ const login = async () => {
             }
             await router.push(getRouterPathWithLang("/", locale.value));
         } catch (error) {
-            message.error(error.message || "error");
+            message.error(errorMessage(error));
             loginTurnstileRef.value?.refresh?.();
         }
         return;
@@ -150,7 +151,7 @@ const login = async () => {
         }
         await router.push(getRouterPathWithLang("/", locale.value));
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
         loginTurnstileRef.value?.refresh?.();
     }
 }
@@ -179,7 +180,7 @@ const generateName = async () => {
             emailName.value = emailName.value.slice(0, openSettings.value.maxAddressLen);
         }
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     } finally {
         generateNameLoading.value = false;
     }
@@ -205,7 +206,7 @@ const newEmail = async () => {
             message.error(`${t('bindUserAddressError')}: ${error.message}`);
         }
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     }
 };
 

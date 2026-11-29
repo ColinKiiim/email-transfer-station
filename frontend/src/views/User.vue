@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../utils/api-error'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -105,7 +106,7 @@ const fetchAddressOptions = async () => {
     addressesLoaded.value = true
   } catch (error) {
     console.error(error)
-    message.error(error.message || 'error')
+    message.error(errorMessage(error))
   }
 }
 
@@ -133,7 +134,7 @@ const logout = async () => {
   try {
     await api.logoutAdminSession()
   } catch (error) {
-    message.error(error.message || 'Logout failed')
+    message.error(errorMessage(error))
     return
   }
   // Clear every credential, not just this surface's. The address JWT lives in

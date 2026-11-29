@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorMessage } from '../utils/api-error'
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import type { DropdownOption } from 'naive-ui'
@@ -174,7 +175,7 @@ const fetchData = async () => {
         enableWebhook.value = true
     } catch (error) {
         enableWebhook.value = false
-        message.error((error as Error).message || "error");
+        message.error(errorMessage(error));
     } finally {
         isLoaded.value = true
     }
@@ -189,7 +190,7 @@ const saveSettings = async () => {
         await props.saveSettings(webhookSettings.value)
         message.success(t('successTip'))
     } catch (error) {
-        message.error((error as Error).message || "error");
+        message.error(errorMessage(error));
     }
 }
 
@@ -202,7 +203,7 @@ const testSettings = async () => {
         await props.testSettings(webhookSettings.value)
         message.success(t('successTip'))
     } catch (error) {
-        message.error((error as Error).message || "error");
+        message.error(errorMessage(error));
     }
 }
 

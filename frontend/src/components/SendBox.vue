@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../utils/api-error'
 import { watch, onMounted, ref, computed } from "vue";
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
@@ -91,7 +92,7 @@ const refresh = async () => {
       curMail.value = data.value[0];
     }
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(errorMessage(error));
     console.error(error);
   } finally {
     isLoaded.value = true;
@@ -139,7 +140,7 @@ const deleteMail = async () => {
     curMail.value = null;
     await refresh();
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(errorMessage(error));
   }
 };
 
@@ -192,7 +193,7 @@ const multiActionDeleteMail = async () => {
     message.success(t("success"));
     await refresh();
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(errorMessage(error));
   } finally {
     loading.value = false;
     showMultiActionDelete.value = true;

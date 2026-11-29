@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorMessage } from '../../utils/api-error'
 import { ref, h, computed, watch } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import { useScopedI18n } from '@/i18n/app'
@@ -56,7 +57,7 @@ const bindAddress = async () => {
         tabValue.value = 'address'
         message.success(t('bindAddressSuccess'));
     } catch (error) {
-        message.error((error as Error).message || "error");
+        message.error(errorMessage(error));
     }
 }
 

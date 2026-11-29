@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { NButton, NPopconfirm, NModal, NTag, NDataTable, NSpace, useMessage } from 'naive-ui';
@@ -23,7 +24,7 @@ const fetchData = async () => {
         data.value = results || [];
     } catch (error) {
         console.error(error)
-        message.error(error.message || "error");
+        message.error(errorMessage(error));
     } finally {
         loading.value = false
     }
@@ -60,7 +61,7 @@ const columns = [
                             }
                             catch (error) {
                                 console.error(error);
-                                message.error(error.message || "error");
+                                message.error(errorMessage(error));
                             }
                         }
                     },
@@ -79,7 +80,7 @@ const columns = [
                             }
                             catch (error) {
                                 console.error(error);
-                                message.error(error.message || "error");
+                                message.error(errorMessage(error));
                             }
                         },
                     },

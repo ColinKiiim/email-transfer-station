@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../utils/api-error'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
@@ -218,7 +219,7 @@ const refresh = async ({ keepPage = true } = {}) => {
     curMail.value = data.value.find((mail) => mail.id === selectedId) || null
   } catch (error) {
     console.error(error)
-    message.error(error.message || 'error')
+    message.error(errorMessage(error))
   } finally {
     isRefreshing.value = false
     isLoaded.value = true
@@ -326,7 +327,7 @@ const deleteSingleMail = async (row) => {
     }
     await refresh()
   } catch (error) {
-    message.error(error.message || 'error')
+    message.error(errorMessage(error))
   } finally {
     isRowActionBusy.value = false
   }
@@ -340,7 +341,7 @@ const deleteCurrentMail = async () => {
     curMail.value = null
     await refresh()
   } catch (error) {
-    message.error(error.message || 'error')
+    message.error(errorMessage(error))
   }
 }
 
@@ -420,7 +421,7 @@ const multiActionDeleteMail = async () => {
     message.success(t('success'))
     await refresh()
   } catch (error) {
-    message.error(error.message || 'error')
+    message.error(errorMessage(error))
   } finally {
     isRefreshing.value = false
     isBatchOperating.value = false
@@ -448,7 +449,7 @@ const multiActionDownload = async () => {
     }
     showMultiActionDownload.value = true
   } catch (error) {
-    message.error(error.message || 'error')
+    message.error(errorMessage(error))
   } finally {
     isRefreshing.value = false
     isBatchOperating.value = false

@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../../utils/api-error'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
@@ -45,7 +46,7 @@ onMounted(async () => {
   try {
     await load()
   } catch (error) {
-    message.error(error.message)
+    message.error(errorMessage(error))
   } finally {
     isLoaded.value = true
   }

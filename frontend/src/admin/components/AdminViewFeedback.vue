@@ -1,15 +1,19 @@
 <script setup>
+import { computed } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
 const { t } = useScopedI18n('admin.workspace')
 
-defineProps({
+const props = defineProps({
     syncing: { type: Boolean, default: false },
     errors: { type: Array, default: () => [] },
     showErrors: { type: Boolean, default: false },
 })
 
 defineEmits(['retry'])
+
+// Entries are recorded as "<source>: <message>"; the source is only for routing them to a view.
+const visibleErrors = computed(() => [...new Set(props.errors.map((item) => String(item).replace(/^[a-z ]+:\s*/, '')))].slice(0, 2))
 </script>
 
 <template>
@@ -19,7 +23,7 @@ defineEmits(['retry'])
     <div v-if="errors.length && showErrors" class="notice warn" role="alert"
         aria-live="assertive" aria-atomic="true">
         <strong>{{ t('loadFailed') }}</strong>
-        <span>{{ errors.slice(0, 2).join('；') }}</span>
+        <span>{{ visibleErrors.join('；') }}</span>
         <button class="btn" type="button" :disabled="syncing" @click="$emit('retry')">
             {{ syncing ? t('retrying') : t('retry') }}
         </button>

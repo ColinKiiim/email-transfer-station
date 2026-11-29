@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../../utils/api-error'
 import { useMessage } from 'naive-ui'
 import { computed, onMounted, ref } from "vue";
 import { useScopedI18n } from '@/i18n/app'
@@ -56,7 +57,7 @@ const emailLogin = async () => {
         userJwt.value = res.jwt;
         location.reload();
     } catch (error) {
-        message.error(error.message || "login failed");
+        message.error(errorMessage(error));
         loginTurnstileRef.value?.refresh?.();
     }
 };
@@ -99,7 +100,7 @@ const sendVerificationCode = async () => {
             }, 1000);
         }
     } catch (error) {
-        message.error(error.message || "send verification code failed");
+        message.error(errorMessage(error));
     }
     if (showModal.value) {
         resetTurnstileRef.value?.refresh?.();
@@ -133,7 +134,7 @@ const emailSignup = async () => {
         }
         showModal.value = false;
     } catch (error) {
-        message.error(error.message || "register failed");
+        message.error(errorMessage(error));
     }
 };
 
@@ -144,7 +145,7 @@ const oauth2Login = async (clientID) => {
         const res = await api.fetch(`/user_api/oauth2/login_url?${query}`);
         location.href = res.url;
     } catch (error) {
-        message.error(error.message || "login failed");
+        message.error(errorMessage(error));
     }
 };
 </script>

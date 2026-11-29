@@ -1,4 +1,5 @@
 <script setup>
+import { errorMessage } from '../utils/api-error'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -273,7 +274,7 @@ const pendingView = ref(null)
 const isNavigating = ref(false)
 
 const recordLoadError = (label, error) => {
-    const text = `${label}: ${error?.message || error || 'error'}`
+    const text = `${label}: ${errorMessage(error)}`
     if (!live.errors.includes(text)) live.errors.push(text)
 }
 
@@ -358,7 +359,7 @@ const setView = async (targetView) => {
     } catch (error) {
         if (generation === adminLoadGeneration) {
             recordLoadError(targetView, error)
-            showToast?.({ message: error?.message || '加载失败', type: 'error' })
+            showToast?.({ message: errorMessage(error), type: 'error' })
         }
     } finally {
         if (generation === adminLoadGeneration) {
