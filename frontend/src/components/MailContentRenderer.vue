@@ -11,7 +11,7 @@ import { useGlobalState } from '../store';
 import { sanitizeMailHtml } from '../security/safe-html';
 import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
 
-const { preferShowTextMail, useIframeShowMail, useUTCDate, isDark } = useGlobalState();
+const { preferShowTextMail, isDark } = useGlobalState();
 
 const { t } = useScopedI18n('components.MailContentRenderer')
 const message = useMessage()
@@ -113,38 +113,6 @@ onBeforeUnmount(() => {
 });
 
 const safeMessage = computed(() => sanitizeMailHtml(props.mail.message));
-const iframeRenderGuardStyle = computed(() => `<style>
-  html, body {
-    margin: 0;
-    max-width: 100%;
-    background-color: ${isDark.value ? '#1e2129' : '#ffffff'};
-    color: ${isDark.value ? '#e6edf3' : '#202124'};
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
-  }
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-  img {
-    max-width: 100% !important;
-    height: auto !important;
-    object-fit: contain !important;
-  }
-  table {
-    max-width: 100% !important;
-  }
-  pre, code {
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-  }
-  a {
-    color: ${isDark.value ? '#60a5fa' : '#2563eb'};
-    max-width: 100%;
-    overflow-wrap: break-word;
-    word-break: normal;
-  }
-</style>`);
-const iframeMessage = computed(() => `${safeMessage.value}${iframeRenderGuardStyle.value}`);
 const hasHtmlMessage = computed(() => !!props.mail.messageIsHtml && safeMessage.value.trim().length > 0);
 const textMessage = computed(() => String(
   props.mail.text || (!props.mail.messageIsHtml ? props.mail.message : '') || ''
@@ -206,7 +174,7 @@ const handleSaveToS3 = async (filename, blob) => {
         <div class="sender-details">
           <div class="sender-headline">
             <strong class="sender-name">{{ mail.source }}</strong>
-            <time class="sender-timestamp">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</time>
+            <time class="sender-timestamp">{{ utcToLocalDate(mail.created_at) }}</time>
           </div>
           <div v-if="showEMailTo" class="recipient-line">
             <span class="recipient-label">{{ t('recipient') }}:</span>
@@ -278,9 +246,6 @@ const handleSaveToS3 = async (filename, blob) => {
         {{ t('parseFailed') }}
       </n-alert>
       <pre v-if="showPlainText" class="mail-text">{{ textMessage }}</pre>
-      <iframe v-else-if="useIframeShowMail" :srcdoc="iframeMessage" class="mail-iframe" sandbox=""
-        referrerpolicy="no-referrer">
-      </iframe>
       <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="safeMessage" :isDark="isDark" class="mail-html" />
     </div>
 
@@ -306,7 +271,7 @@ const handleSaveToS3 = async (filename, blob) => {
             <div class="sender-details">
               <div class="sender-headline">
                 <strong class="sender-name">{{ mail.source }}</strong>
-                <time class="sender-timestamp">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</time>
+                <time class="sender-timestamp">{{ utcToLocalDate(mail.created_at) }}</time>
                   </div>
               <div v-if="showEMailTo" class="recipient-line">
                 <span class="recipient-label">{{ t('recipient') }}:</span>
@@ -366,9 +331,6 @@ const handleSaveToS3 = async (filename, blob) => {
             {{ t('parseFailed') }}
           </n-alert>
           <pre v-if="showPlainText" class="mail-text">{{ textMessage }}</pre>
-          <iframe v-else-if="useIframeShowMail" :srcdoc="iframeMessage" class="mail-iframe" sandbox=""
-            referrerpolicy="no-referrer">
-          </iframe>
           <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="safeMessage" :isDark="isDark" class="mail-html" />
         </div>
       </div>
@@ -582,18 +544,6 @@ const handleSaveToS3 = async (filename, blob) => {
   line-height: 1.6;
 }
 
-.mail-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  min-height: 400px;
-}
-
-.mail-iframe {
-  border-radius: 10px;
-  background-color: var(--ets-mail-canvas);
-}
-
 .mail-html {
   width: 100%;
   height: 100%;
@@ -616,10 +566,6 @@ const handleSaveToS3 = async (filename, blob) => {
 .fullscreen-mail-content {
   height: calc(100vh - 220px);
   overflow: auto;
-}
-
-.fullscreen-mail-content .mail-iframe {
-  min-height: calc(100vh - 220px);
 }
 
 @media (max-width: 640px) {

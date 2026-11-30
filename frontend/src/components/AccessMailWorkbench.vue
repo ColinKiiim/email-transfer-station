@@ -9,7 +9,6 @@ import { saveBlob } from '@/utils/download'
 import { useRouteSelection } from '@/utils/route-selection'
 
 import { useGlobalState } from '../store'
-import { utcToLocalDate } from '../utils'
 import { formatMailListTime, formatMailReaderTime } from '../admin/admin-formatters'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
 import { formatSenderDisplay, processItem, revokeMailObjectUrls, stripHtmlForPreview } from '../utils/email-parser'
@@ -90,7 +89,7 @@ const message = useMessage()
 const { t } = useScopedI18n('components.MailBox')
 const { t: tw, locale } = useScopedI18n('components.AccessMailWorkbench')
 const { t: tc } = useScopedI18n('utils.confirm')
-const { autoRefresh, configAutoRefreshInterval, useUTCDate, loading, sendMailModel, indexTab } = useGlobalState()
+const { autoRefresh, configAutoRefreshInterval, loading, sendMailModel, indexTab } = useGlobalState()
 
 const rawData = ref([])
 const curMail = ref(null)
@@ -311,12 +310,8 @@ const pagerLabel = computed(() => {
   return tw('rangeLabel', { start, end, total: count.value })
 })
 
-const listTime = (row) => (useUTCDate.value
-  ? utcToLocalDate(row.created_at, true)
-  : formatMailListTime(row.created_at, locale.value))
-const readerTime = (row) => (useUTCDate.value
-  ? utcToLocalDate(row.created_at, true)
-  : formatMailReaderTime(row.created_at, locale.value))
+const listTime = (row) => formatMailListTime(row.created_at, locale.value)
+const readerTime = (row) => formatMailReaderTime(row.created_at, locale.value)
 const senderInitial = (row) => (mailSenderDisplay(row) || '?').trim().charAt(0).toUpperCase()
 
 const copyRecipient = async (value) => {

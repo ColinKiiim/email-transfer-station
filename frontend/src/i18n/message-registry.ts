@@ -537,10 +537,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Account Settings",
       "zh": "账户"
     },
-    "appearance": {
-      "en": "Appearance",
-      "zh": "外观"
-    },
     "auto_reply": {
       "en": "Auto Reply",
       "zh": "自动回复"
@@ -1376,68 +1372,6 @@ export const MESSAGE_REGISTRY = {
     "announcement": {
       "en": "Site Announcement",
       "zh": "站点公告"
-    }
-  },
-  "views.common.Appearance": {
-    "readingExperience": {
-      "en": "Reading Experience",
-      "zh": "阅读体验"
-    },
-    "syncAndRefresh": {
-      "en": "Refresh & Proportions",
-      "zh": "刷新与比例"
-    },
-    "layoutPreferences": {
-      "en": "Layout & Positioning",
-      "zh": "界面布局"
-    },
-    "autoRefreshInterval": {
-      "en": "Auto Refresh Interval(Sec)",
-      "zh": "自动刷新间隔(秒)"
-    },
-    "bottom": {
-      "en": "bottom",
-      "zh": "底部"
-    },
-    "globalTabplacement": {
-      "en": "Global Tab Placement",
-      "zh": "全局选项卡位置"
-    },
-    "left": {
-      "en": "left",
-      "zh": "左侧"
-    },
-    "mailboxSplitSize": {
-      "en": "Mailbox Split Size",
-      "zh": "邮箱界面分栏大小"
-    },
-    "preferShowTextMail": {
-      "en": "Display text Mail by default",
-      "zh": "默认以文本显示邮件"
-    },
-    "right": {
-      "en": "right",
-      "zh": "右侧"
-    },
-    "top": {
-      "en": "top",
-      "zh": "顶部"
-    },
-    "useIframeShowMail": {
-      "en": "Show HTML mail in its original layout",
-      "zh": "按原始样式显示 HTML 邮件"
-    },
-    "useSideMargin": {
-      "en": "Turn on the side margins on the left and right sides of the page",
-      "zh": "开启页面左右两侧侧边距"
-    },
-    "useSimpleIndex": {
-      "en": "Use Simple Index",
-      "zh": "使用极简主页"
-    },
-    "useUTCDate": {
-      "en": "Use UTC Date",
-      "zh": "使用 UTC 时间"
     }
   },
   "views.common.Login": {
@@ -3395,6 +3329,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Close details",
       "zh": "关闭详情"
     },
+    "back": { "en": "Back", "zh": "返回" },
     "close": {
       "en": "Close",
       "zh": "关闭"
@@ -4277,6 +4212,11 @@ export const MESSAGE_REGISTRY = {
     "saved": { "en": "Added to your account", "zh": "已添加到你的账号" }
   },
   "components.AppUtilityMenu": {
+    "mailSection": { "en": "Mail", "zh": "邮件" },
+    "plainTextMail": { "en": "Show mail as plain text", "zh": "以纯文本显示邮件" },
+    "autoRefreshEvery": { "en": "Auto refresh every", "zh": "自动刷新间隔" },
+    "seconds": { "en": "{count}s", "zh": "{count} 秒" },
+    "settingsMenu": { "en": "Settings", "zh": "设置" },
     "settings": {
       "en": "Appearance and language",
       "zh": "外观与语言"

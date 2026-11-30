@@ -37,7 +37,7 @@ const props = defineProps({
   },
 })
 
-const { isDark, mailboxSplitSize, loading, useUTCDate } = useGlobalState()
+const { isDark, loading } = useGlobalState()
 const data = ref([])
 const isLoaded = ref(false)
 
@@ -148,10 +148,6 @@ const mailItemClass = (row) => {
   return curMail.value && row.id == curMail.value.id ? 'mail-row-active' : '';
 };
 
-const onSpiltSizeChange = (size) => {
-  mailboxSplitSize.value = size;
-}
-
 const deleteMail = async () => {
   try {
     await props.deleteMail(curMail.value.id);
@@ -260,8 +256,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <n-split direction="horizontal" :max="0.75" :min="0.25" :default-size="mailboxSplitSize"
-        :on-update:size="onSpiltSizeChange" class="sendbox-split">
+      <n-split direction="horizontal" :max="0.75" :min="0.25" :default-size="0.25" class="sendbox-split">
         <template #1>
           <div class="sendbox-list-scroll">
             <n-empty v-if="isLoaded && data.length === 0" class="empty-list" :description="t('emptySent')" />
@@ -288,7 +283,7 @@ onMounted(async () => {
                         <strong>TO:</strong> {{ row.to_mail }}
                       </span>
                       <span class="row-meta">
-                        <span class="row-date">{{ utcToLocalDate(row.created_at, useUTCDate) }}</span>
+                        <span class="row-date">{{ utcToLocalDate(row.created_at) }}</span>
                       </span>
                     </div>
                     <div class="row-body">
@@ -309,7 +304,7 @@ onMounted(async () => {
               <div class="detail-header-info">
                 <h2 class="detail-subject">{{ curMail.subject || t('noSubject') }}</h2>
                 <div class="detail-meta-row">
-                  <span class="meta-tag"><strong>{{ t('metaTime') }}:</strong> {{ utcToLocalDate(curMail.created_at, useUTCDate) }}</span>
+                  <span class="meta-tag"><strong>{{ t('metaTime') }}:</strong> {{ utcToLocalDate(curMail.created_at) }}</span>
                   <span class="meta-tag" v-if="curMail.address"><strong>{{ t('metaFrom') }}:</strong> {{ curMail.address }}</span>
                   <span class="meta-tag"><strong>{{ t('metaTo') }}:</strong> {{ curMail.to_mail }}</span>
                 </div>
@@ -384,7 +379,7 @@ onMounted(async () => {
       <MobileReaderPage v-if="curMail" :title="curMail.subject || ''" @back="closeMail">
         <div class="mobile-detail-content">
           <div class="detail-meta-row" style="margin-bottom: 12px;">
-            <span class="meta-tag"><strong>{{ t('metaTime') }}:</strong> {{ utcToLocalDate(curMail.created_at, useUTCDate) }}</span>
+            <span class="meta-tag"><strong>{{ t('metaTime') }}:</strong> {{ utcToLocalDate(curMail.created_at) }}</span>
             <span class="meta-tag"><strong>{{ t('metaTo') }}:</strong> {{ curMail.to_mail }}</span>
           </div>
           <div style="margin-bottom: 14px; display: flex; gap: 8px;">

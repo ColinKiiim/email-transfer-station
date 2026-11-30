@@ -13,11 +13,8 @@ export const getRouterPathWithLang = (path: string, lang: string) => {
     return getPathWithLocale(path, normalizedLang);
 }
 
-export const utcToLocalDate = (utcDate: string, useUTCDate: boolean) => {
+export const utcToLocalDate = (utcDate: string) => {
     const utcDateString = `${utcDate} UTC`;
-    if (useUTCDate) {
-        return utcDateString;
-    }
     try {
         const date = new Date(utcDateString);
         // if invalid date string

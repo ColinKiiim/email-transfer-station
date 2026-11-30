@@ -88,7 +88,7 @@ onMounted(resolveToken)
   <AppShell class="token-shell" :brand-context="t('brandContext')">
     <template #actions>
       <ProductSurfaceLinks :items="surfaceItems" :aria-label="t('surfaceLinksLabel')" />
-      <AppUtilityMenu />
+      <AppUtilityMenu mail-options />
     </template>
 
     <div v-if="resolving" class="shell-page">

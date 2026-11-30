@@ -16,7 +16,7 @@ import { naiveDarkOverrides, naiveLightOverrides } from './styles/naive-theme'
 import ConfirmDialogHost from './components/ConfirmDialogHost.vue'
 
 const {
-  isDark, useSideMargin, telegramApp, isTelegram,
+  isDark, telegramApp, isTelegram,
   settings,
   useSimpleIndex,
 } = useGlobalState()
@@ -35,7 +35,7 @@ const isFullScreenRoute = computed(() => route.meta?.fullScreen === true
   || (route.meta?.addressWorkspace === true && !!settings.value.address && !useSimpleIndex.value))
 const showAppChrome = computed(() => !isShareOnlyRoute.value && !isFullScreenRoute.value)
 const showAd = computed(() => showAppChrome.value && !isMobile.value && Boolean(adClient) && Boolean(adSlot));
-const showSideMargin = computed(() => showAppChrome.value && !isMobile.value && useSideMargin.value && showAd.value);
+const showSideMargin = computed(() => showAppChrome.value && !isMobile.value && showAd.value);
 const gridMaxCols = computed(() => showAd.value ? 8 : 12);
 
 watchEffect(() => {

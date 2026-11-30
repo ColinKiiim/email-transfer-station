@@ -33,12 +33,8 @@ export const CREDENTIAL_STORAGE_KEYS = Object.freeze({
 export const PRESERVED_STORAGE_KEYS = Object.freeze([
     'vueuse-color-scheme',
     'preferredLocale',
-    'useUTCDate',
-    'useSideMargin',
     'useSimpleIndex',
     'globalTabplacement',
-    'mailboxSplitSize',
-    'useIframeShowMail',
     'preferShowTextMail',
     'autoRefresh',
     'configAutoRefreshInterval',

@@ -6,6 +6,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { statusClass } from '../admin-formatters'
 import { useConfirmTap } from '@/utils/confirm-dialog'
 import ApplePasswordInput from '../../components/ApplePasswordInput.vue'
+import { dragSheetToClose } from '@/utils/sheet-drag'
 
 const props = defineProps({
     model: { type: Object, required: true },
@@ -182,11 +183,14 @@ onBeforeUnmount(() => {
         @keydown="handleOverlayKeydown($event, actions.closeDetail, detailDialog)">
         <aside class="detail-drawer" tabindex="-1" :aria-label="t('detailDrawerLabel')">
             <div class="modal-head">
-                <div>
+                <button class="icon-btn detail-back" type="button" :aria-label="t('back')" @click="actions.closeDetail">
+                    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+                </button>
+                <div class="detail-drawer-heading">
                     <h2 id="detail-drawer-title">{{ model.currentRail.title }}</h2>
                     <p id="detail-drawer-description">{{ model.currentRail.subtitle }}</p>
                 </div>
-                <button class="icon-btn" type="button" :aria-label="t('closeDetail')" @click="actions.closeDetail">
+                <button class="icon-btn detail-close" type="button" :aria-label="t('closeDetail')" @click="actions.closeDetail">
                     <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
             </div>
@@ -230,9 +234,11 @@ onBeforeUnmount(() => {
         aria-modal="true" aria-labelledby="domain-activation-title" aria-describedby="domain-activation-description"
         tabindex="-1" @click.self="actions.closeDomainActivation"
         @keydown="handleOverlayKeydown($event, actions.closeDomainActivation, domainDialog)">
-        <form class="modal domain-activation-modal" :aria-busy="model.domainActivationBusy ? 'true' : 'false'"
+        <form class="modal domain-activation-modal" data-sheet :aria-busy="model.domainActivationBusy ? 'true' : 'false'"
             @submit.prevent="actions.createAndActivateDomain">
-            <div class="modal-head">
+            <div class="sheet-grabber" aria-hidden="true"
+                @pointerdown="dragSheetToClose($event, actions.closeDomainActivation)"></div>
+            <div class="modal-head" @pointerdown="dragSheetToClose($event, actions.closeDomainActivation)">
                 <div>
                     <h2 id="domain-activation-title">{{ t('domainActivationTitle') }}</h2>
                     <p>{{ model.domainActivationForm.receiveMode === 'cloudflare_email' ? t('cloudflareSubtitle') : t('improvmxSubtitle') }}</p>
@@ -304,9 +310,11 @@ onBeforeUnmount(() => {
         aria-labelledby="action-modal-title" aria-describedby="action-modal-description" tabindex="-1"
         @click.self="actions.closeActionModal"
         @keydown="handleOverlayKeydown($event, actions.closeActionModal, actionDialog)">
-        <form class="modal" :aria-busy="model.actionBusy ? 'true' : 'false'"
+        <form class="modal" data-sheet :aria-busy="model.actionBusy ? 'true' : 'false'"
             @submit.prevent="actions.submitActionModal">
-            <div class="modal-head">
+            <div class="sheet-grabber" aria-hidden="true"
+                @pointerdown="dragSheetToClose($event, actions.closeActionModal)"></div>
+            <div class="modal-head" @pointerdown="dragSheetToClose($event, actions.closeActionModal)">
                 <h2 id="action-modal-title">{{ model.modalTitle }}</h2>
                 <button class="icon-btn" type="button" :aria-label="t('close')" @click="actions.closeActionModal">
                     <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>

@@ -3279,7 +3279,7 @@ html.dark .admin-next-host .gmail-loading-pill {
     box-shadow: var(--shadow-pop);
 }
 
-.admin-next-host .detail-drawer .modal-head p {
+.admin-next-host .modal-head p {
     margin: 4px 0 0;
     color: var(--muted);
     font-size: 12px;
@@ -4384,4 +4384,172 @@ html.dark .admin-next-host .gmail-loading-pill {
         min-width: 0;
     }
 
+}
+
+/* Header close buttons: a quiet round glyph, like other toolbar icons. */
+.admin-next-host .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .icon-btn:hover {
+        background: var(--ets-hover, rgba(127, 127, 127, 0.12));
+        color: var(--fg);
+    }
+}
+
+/* ==========================================================================
+   Phone overlays: details open as a full page with a back button; forms rise
+   as bottom sheets with a grabber that can be dragged down to close.
+   ========================================================================== */
+
+.admin-next-host .detail-back,
+.admin-next-host .sheet-grabber {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .admin-next-host .detail-drawer-backdrop {
+        align-items: stretch;
+        justify-items: stretch;
+        background: var(--surface);
+    }
+
+    .admin-next-host .detail-drawer {
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .admin-next-host .detail-drawer .modal-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        justify-content: flex-start;
+        gap: 4px;
+        padding: calc(6px + env(safe-area-inset-top)) 12px 8px 4px;
+        background: var(--surface);
+    }
+
+    .admin-next-host .detail-drawer-heading {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .admin-next-host .detail-drawer-heading h2,
+    .admin-next-host .detail-drawer-heading p {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .admin-next-host .detail-back {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .admin-next-host .detail-back svg {
+        width: 22px;
+        height: 22px;
+        stroke-width: 2.2;
+    }
+
+    .admin-next-host .detail-close {
+        display: none;
+    }
+
+    .admin-next-host .modal-backdrop:not(.confirm-backdrop) {
+        align-items: end;
+        padding: 0;
+    }
+
+    .admin-next-host .modal-backdrop:not(.confirm-backdrop) .modal,
+    .admin-next-host .modal-backdrop:not(.confirm-backdrop) .domain-activation-modal {
+        width: 100%;
+        max-height: calc(100dvh - env(safe-area-inset-top) - 24px);
+        border-radius: 14px 14px 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+        transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+        animation: admin-sheet-rise 260ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .admin-next-host .sheet-grabber {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        height: 20px;
+        margin-bottom: -20px;
+        touch-action: none;
+    }
+
+    .admin-next-host .sheet-grabber::before {
+        content: "";
+        display: block;
+        width: 36px;
+        height: 5px;
+        margin: 6px auto 0;
+        border-radius: 3px;
+        background: var(--border-strong, var(--muted));
+        opacity: 0.6;
+    }
+
+    .admin-next-host [data-sheet] > .modal-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding-top: 20px;
+        background: var(--surface);
+        touch-action: none;
+    }
+
+    .admin-next-host [data-sheet] .modal-head .icon-btn {
+        width: 44px;
+        height: 44px;
+        margin: -6px -10px -6px 0;
+    }
+
+    .admin-next-host [data-sheet] > .modal-actions {
+        position: sticky;
+        bottom: 0;
+        background: var(--surface);
+    }
+
+    .admin-next-host .modal-backdrop .field,
+    .admin-next-host .modal-backdrop .select,
+    .admin-next-host .modal-backdrop textarea {
+        font-size: 16px;
+    }
+}
+
+@keyframes admin-sheet-rise {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+    .admin-next-host .modal-backdrop:not(.confirm-backdrop) .modal {
+        animation: none;
+        transition: none;
+    }
 }

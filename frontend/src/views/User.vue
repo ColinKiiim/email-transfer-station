@@ -220,7 +220,7 @@ onMounted(async () => {
   >
     <template #actions>
       <ProductSurfaceLinks :items="surfaceItems" :aria-label="t('surfaceLinksLabel')" />
-      <AppUtilityMenu />
+      <AppUtilityMenu mail-options />
       <div class="shell-divider" role="separator"></div>
       <button class="shell-btn is-bordered" type="button" :aria-label="t('sync')" @click="sync">
         <svg viewBox="0 0 24 24" aria-hidden="true">

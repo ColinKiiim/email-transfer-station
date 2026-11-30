@@ -93,15 +93,11 @@ export const useGlobalState = createGlobalState(
         const adminAuth = useSessionStorage('adminAuth', '');
         const jwt = useStorage('jwt', '', undefined, { writeDefaults: false });
         const addressPassword = useSessionStorage('addressPassword', '');
-        const mailboxSplitSize = useStorage('mailboxSplitSize', 0.25);
-        const useIframeShowMail = useStorage('useIframeShowMail', false);
         const preferShowTextMail = useStorage('preferShowTextMail', false);
         const userJwt = useStorage('userJwt', '');
         const preferredLocale = useStorage('preferredLocale', '');
         const userTab = useSessionStorage('userTab', 'address_management');
         const indexTab = useSessionStorage('indexTab', 'mailbox');
-        const useSideMargin = useStorage('useSideMargin', true);
-        const useUTCDate = useStorage('useUTCDate', false);
         const autoRefresh = useStorage('autoRefresh', false);
         const configAutoRefreshInterval = useStorage("configAutoRefreshInterval", 60);
         const userOpenSettings = ref({
@@ -161,8 +157,6 @@ export const useGlobalState = createGlobalState(
             jwt,
             adminAuth,
             showAdminAuth,
-            mailboxSplitSize,
-            useIframeShowMail,
             preferShowTextMail,
             userJwt,
             preferredLocale,
@@ -170,8 +164,6 @@ export const useGlobalState = createGlobalState(
             indexTab,
             userOpenSettings,
             userSettings,
-            useSideMargin,
-            useUTCDate,
             autoRefresh,
             configAutoRefreshInterval,
             telegramApp,
