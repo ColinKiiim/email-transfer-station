@@ -1,6 +1,17 @@
 # Current project state
 
-Updated: 2026-11-30 (Asia/Singapore)
+Updated: 2026-12-01 (Asia/Singapore)
+
+## Gear-menu mail options and phone admin overlays — 2026-12-01
+
+The Appearance page is gone: "show mail as plain text" and the auto refresh
+interval live in the settings (gear) menu of the inbox entries; the iframe
+mode, UTC time, side margin and split size options were removed with their
+stored state. On phones (<=760px) the admin details open as a full page with
+a back button, and form modals rise as bottom sheets that can be dragged down
+to close. Commit 8d5ffcb on main. CI run 46476408595 passed; Deploy run
+46476794707 deployed Pages (Worker skipped: no `WORKER_WRANGLER_TOML`
+secret, no Worker change). E2E passed in the dispatched CI run 46476956883.
 
 ## UI review fixes on the shared shell — 2026-11-30
 
