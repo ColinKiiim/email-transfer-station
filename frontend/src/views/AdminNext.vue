@@ -50,7 +50,6 @@ import { useAdminSession } from '../admin/admin-session'
 import {
     clampNumber,
     formatNumber,
-    getDomain,
 } from '../admin/admin-formatters'
 import {
     SIDEBAR_COLLAPSED_KEY,
@@ -83,7 +82,6 @@ const ui = reactive({
     syncing: false,
     mailRenderMode: 'html',
     mailColumns: {
-        facets: 220,
         list: 540,
         detail: 820,
     },
@@ -101,16 +99,6 @@ const ui = reactive({
 
 const mailListRef = ref(null)
 const shellRef = ref(null)
-const collapsedMailDomains = ref(new Set())
-
-if (typeof localStorage !== 'undefined') {
-    try {
-        collapsedMailDomains.value = new Set(JSON.parse(localStorage.getItem('ets-admin-collapsed-mail-domains') || '[]'))
-    } catch {
-        collapsedMailDomains.value = new Set()
-    }
-}
-
 const resetMailListScroll = () => {
     nextTick(() => {
         mailListRef.value?.scrollMailToTop?.()
@@ -118,26 +106,20 @@ const resetMailListScroll = () => {
 }
 
 const mailGridStyle = computed(() => ({
-    '--mail-facets-width': `${ui.mailColumns.facets}px`,
     '--mail-list-width': `${ui.mailColumns.list}px`,
     '--mail-detail-width': `${ui.mailColumns.detail}px`,
 }))
 
-const startMailColumnResize = (edge, event) => {
+const startMailColumnResize = (event) => {
     if (window.matchMedia('(max-width: 900px)').matches) return
     event.preventDefault()
     const startX = event.clientX
     const start = { ...ui.mailColumns }
     const onMove = (moveEvent) => {
         const delta = moveEvent.clientX - startX
-        if (edge === 'facets-list') {
-            ui.mailColumns.facets = clampNumber(start.facets + delta, 180, 320)
-        } else {
-            const nextList = clampNumber(start.list + delta, 360, 760)
-            const appliedDelta = nextList - start.list
-            ui.mailColumns.list = nextList
-            ui.mailColumns.detail = clampNumber(start.detail - appliedDelta, 480, 1100)
-        }
+        const nextList = clampNumber(start.list + delta, 360, 760)
+        ui.mailColumns.list = nextList
+        ui.mailColumns.detail = clampNumber(start.detail - (nextList - start.list), 480, 1100)
     }
     const onUp = () => {
         window.removeEventListener('pointermove', onMove)
@@ -598,26 +580,6 @@ const navBadges = computed(() => ({
     delivery: null,
     ops: blockingLoadErrors.value.length > 0 ? { dot: true, label: t('backendPartiallyUnavailable') } : null,
 }))
-const activeStatusOptions = computed(() => {
-    // Values are the stable filter keys from FLOW_STATUS_OPTIONS (they end up in
-    // the URL query); only `label` is user-facing and translatable.
-    if (activeView.value === 'flow') return [
-        { value: 'all', label: t('statusAll') },
-        { value: 'unread', label: t('statusUnread') },
-        { value: 'read', label: t('statusRead') },
-        { value: 'attachment', label: t('statusAttachment') },
-        { value: 'saved', label: t('statusSaved') },
-        { value: 'unknown', label: t('statusUnknownAddress') },
-    ]
-    return []
-})
-const activeStatusValue = computed({
-    get: () => activeStatusOptions.value.some((option) => option.value === ui.status) ? ui.status : 'all',
-    set: (value) => {
-        ui.status = value || 'all'
-    },
-})
-
 const hasActiveFilters = computed(() =>
     !!ui.query
     || ui.domain !== 'all'
@@ -630,14 +592,6 @@ const domainOptions = computed(() => {
     return ['all', ...domains]
 })
 
-const addressOptions = computed(() => {
-    const addresses = new Set([
-        ...addressRows.value.map((row) => row.address).filter(Boolean),
-        ...mailRows.value.map((row) => row.to).filter((value) => value && value !== '-'),
-    ])
-    return ['all', ...addresses]
-})
-
 const toggleSidebar = () => {
     sidebarCollapsed.value = !sidebarCollapsed.value
     if (typeof localStorage !== 'undefined') {
@@ -647,33 +601,9 @@ const toggleSidebar = () => {
 
 const mailHierarchy = computed(() => buildAdminMailHierarchy({
     mails: mailRows.value,
-    unknownMails: unknownRows.value,
     domains: domainRows.value,
-    addresses: addressOptions.value,
     totalCount: live.mailTotalCount,
-    unreadCount: explicitUnreadMailCount.value,
 }))
-
-const selectedMailDomain = computed(() => (ui.address !== 'all' ? getDomain(ui.address) : ui.domain))
-
-const isMailDomainCollapsed = (domain) => {
-    if (!domain || domain === selectedMailDomain.value) return false
-    return collapsedMailDomains.value.has(domain)
-}
-
-const persistCollapsedMailDomains = () => {
-    if (typeof localStorage === 'undefined') return
-    localStorage.setItem('ets-admin-collapsed-mail-domains', JSON.stringify([...collapsedMailDomains.value]))
-}
-
-const toggleMailDomain = (domain) => {
-    if (!domain) return
-    const next = new Set(collapsedMailDomains.value)
-    if (next.has(domain)) next.delete(domain)
-    else next.add(domain)
-    collapsedMailDomains.value = next
-    persistCollapsedMailDomains()
-}
 
 const stateCards = computed(() => buildAdminStateCards({
     workerConfig: live.workerConfig,
@@ -874,15 +804,6 @@ const {
     workerStatusLabel,
 })
 
-const toolbarActions = computed(() => {
-    const view = activeView.value
-    if (view === 'flow') return [
-        { label: t('actionRefreshKeepSelection'), icon: 'refresh', action: 'refresh' },
-        { label: t('actionBulkDelete'), icon: 'check', action: 'delete', danger: true },
-    ]
-    return []
-})
-
 const modalTitle = computed(() => {
     const titles = {
         'new-address': t('modalNewAddressIdentity'),
@@ -970,17 +891,14 @@ const workspaceModel = computed(() => ({
     activeView: activeView.value,
     ui,
     stateCards: stateCards.value,
-    toolbarActions: toolbarActions.value,
     actionBusy: actionBusy.value,
-    activeStatusOptions: activeStatusOptions.value,
-    activeStatusValue: activeStatusValue.value,
     hasActiveFilters: hasActiveFilters.value,
     pageLoadErrors: pageLoadErrors.value,
     showAdminPage: showAdminPage.value,
     isLoaded: live.fetchedAdmin,
     opsBoundaryItems: opsBoundaryItems.value,
-    mailGridStyle: mailGridStyle.value,
     mailHierarchy: mailHierarchy.value,
+    mailGridStyle: mailGridStyle.value,
     filteredMailRows: filteredMailRows.value,
     visibleMailRows: visibleMailRows.value,
     mailPage: mailPage.value,
@@ -1059,16 +977,9 @@ const workspaceActions = {
     backToMailList,
     openActionModal,
     handleAction,
-    changeStatus: (value) => {
-        activeStatusValue.value = value
-        if (activeView.value === 'flow') setMailStatus(ui.status)
-        else replaceRouteQuery({ status: ui.status === 'all' ? undefined : ui.status })
-    },
     syncMailQueryToRoute,
     setMailStatus,
     setMailDomain,
-    isMailDomainCollapsed,
-    toggleMailDomain,
     setMailAddress,
     setMailPage,
     prevMailPage,

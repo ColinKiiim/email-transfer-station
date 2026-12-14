@@ -186,60 +186,6 @@ defineExpose({
 <template>
     <div class="mail-workbench" :class="`flow-mode-${model.ui.flowMode}`"
         :style="model.mailGridStyle" :aria-label="t('workbenchLabel')">
-        <aside class="mail-facets" :aria-label="t('facetsLabel')">
-            <div class="facet-card">
-                <div class="facet-title">
-                    <strong>{{ t('queues') }}</strong>
-                    <button type="button" class="facet-mini-action mobile-only"
-                        @click="actions.backToMailList ? actions.backToMailList() : (model.ui.flowMode = 'list', model.ui.selected.flow = '', model.ui.detailKind = '', actions.syncMailQueryToRoute({ mailId: undefined, mode: undefined }))">
-                        {{ t('backToList') }}
-                    </button>
-                </div>
-                <button v-for="queue in model.mailHierarchy.queues" :key="queue.id" class="facet-row"
-                    :class="{ 'is-active': model.ui.status === queue.status }" type="button"
-                    @click="actions.setMailStatus(queue.status)">
-                    <span>{{ queue.label }}</span>
-                    <b>{{ formatNumber(queue.count) }}</b>
-                </button>
-            </div>
-
-            <div class="facet-card">
-                <div class="facet-title">
-                    <strong>{{ t('mailboxes') }}</strong>
-                </div>
-                <div class="mail-tree">
-                    <button class="facet-row" :class="{ 'is-active': model.ui.domain === 'all' && model.ui.address === 'all' }"
-                        type="button" @click="actions.setMailDomain('all')">
-                        <span>{{ t('allDomains') }}</span>
-                        <b>{{ formatNumber(model.mailHierarchy.queues[0]?.count ?? model.mailRows.length) }}</b>
-                    </button>
-                    <div v-for="domain in model.mailHierarchy.domains" :key="domain.id || domain.domain" class="tree-group">
-                        <div class="domain-line" :class="{ 'is-active': model.ui.domain === domain.domain && model.ui.address === 'all' }">
-                            <button class="tree-toggle-btn" type="button"
-                                :class="{ 'is-collapsed': actions.isMailDomainCollapsed(domain.domain) }"
-                                :aria-expanded="!actions.isMailDomainCollapsed(domain.domain)"
-                                :aria-label="actions.isMailDomainCollapsed(domain.domain) ? t('expandDomain') : t('collapseDomain')"
-                                @click="actions.toggleMailDomain(domain.domain)"></button>
-                            <button class="facet-row domain-row" type="button" @click="actions.setMailDomain(domain.domain)">
-                                <span>{{ domain.domain }}</span>
-                                <b>{{ formatNumber(domain.mails || 0) }}</b>
-                            </button>
-                        </div>
-                        <div v-show="!actions.isMailDomainCollapsed(domain.domain)" class="tree-children">
-                            <button v-for="address in domain.addresses" :key="address.address"
-                                class="facet-row address-row" :class="{ 'is-active': model.ui.address === address.address }"
-                                type="button" @click="actions.setMailAddress(address.address)">
-                                <span>{{ address.address }}</span>
-                                <b>{{ formatNumber(address.count) }}</b>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </aside>
-        <button type="button" class="column-resizer facets-resizer" :aria-label="t('resizeFacetsColumn')"
-            @pointerdown="actions.startMailColumnResize('facets-list', $event)"></button>
-
         <section class="mail-list-panel panel" :aria-label="t('mailListLabel')">
             <div class="panel-head mail-panel-head">
                 <div class="mail-header-controls">
@@ -334,7 +280,7 @@ defineExpose({
                             v-if="model.mailHierarchy?.domains?.length"
                             :selected-domain="model.ui.domain"
                             :all-label="t('allDomains')"
-                            :all-count="formatNumber(model.mailHierarchy.queues[0]?.count ?? model.mailRows.length)"
+                            :all-count="formatNumber(model.mailHierarchy.allCount)"
                             :domains="model.mailHierarchy.domains.map((domain) => ({ domain: domain.domain, count: formatNumber(domain.mails || 0) }))"
                             @select="actions.setMailDomain" />
 
@@ -484,7 +430,7 @@ defineExpose({
             </div>
         </section>
         <button type="button" class="column-resizer detail-resizer" :aria-label="t('resizeDetailColumn')"
-            @pointerdown="actions.startMailColumnResize('list-detail', $event)"></button>
+            @pointerdown="actions.startMailColumnResize($event)"></button>
 
         <aside class="mail-detail-panel panel" :aria-label="t('mailDetailLabel')">
             <div class="panel-head reader-toolbar" role="toolbar" :aria-label="t('mailDetailLabel')">

@@ -180,15 +180,9 @@ export const matchesAdminRow = (row, filters, view) => {
 
 export const filterAdminRows = (rows, filters, view) => rows.filter((row) => matchesAdminRow(row, filters, view))
 
-export const buildAdminMailHierarchy = ({
-    mails,
-    domains,
-    addresses,
-    totalCount,
-    unreadCount,
-}) => {
+// Counts for the inbox's domain filter: all mail, and mail per domain.
+export const buildAdminMailHierarchy = ({ mails, domains, totalCount }) => {
     const allCount = Number.isFinite(Number(totalCount)) ? Number(totalCount) : mails.length
-    const attachmentCount = mails.filter((row) => Number(row.attachmentCount || 0) > 0).length
     const domainMailCount = (domain) => {
         const scoped = mails.filter((row) => row.domain === domain || getDomain(row.to) === domain)
         if (scoped.length > 0) return scoped.length
@@ -196,22 +190,8 @@ export const buildAdminMailHierarchy = ({
         return Number.isFinite(count) ? count : 0
     }
     return {
-        queues: [
-            { id: 'queue-all', label: t('queueAll'), count: allCount, status: 'all' },
-            { id: 'queue-unread', label: t('unread'), count: unreadCount, status: 'unread' },
-            { id: 'queue-saved', label: t('saved'), count: mails.filter((row) => row.isSaved).length, status: 'saved' },
-            { id: 'queue-attachment', label: t('hasAttachment'), count: attachmentCount, status: 'attachment' },
-        ],
-        domains: domains.map((domain) => ({
-            ...domain,
-            mails: domainMailCount(domain.domain),
-            addresses: addresses
-                .filter((address) => address !== 'all' && address.endsWith(`@${domain.domain}`))
-                .map((address) => ({
-                    address,
-                    count: mails.filter((row) => row.to === address || row.address === address).length,
-                })),
-        })),
+        allCount,
+        domains: domains.map((domain) => ({ ...domain, mails: domainMailCount(domain.domain) })),
     }
 }
 

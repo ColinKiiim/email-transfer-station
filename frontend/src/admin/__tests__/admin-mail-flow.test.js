@@ -144,22 +144,12 @@ describe('admin mail-flow model', () => {
         ])
         const hierarchy = buildAdminMailHierarchy({
             mails,
-            unknownMails: [{ id: 'unknown-1' }],
             domains: [{ id: 'domain-1', domain: 'example.test', mails: 99 }],
-            addresses: ['all', 'ops@example.test', 'team@example.test'],
             totalCount: 12,
-            unreadCount: 2,
         })
 
-        expect(hierarchy.queues.map((row) => row.count)).toEqual([12, 2, 2, 1])
-        expect(hierarchy.domains[0]).toMatchObject({
-            domain: 'example.test',
-            mails: 2,
-            addresses: [
-                { address: 'ops@example.test', count: 1 },
-                { address: 'team@example.test', count: 1 },
-            ],
-        })
+        expect(hierarchy.allCount).toBe(12)
+        expect(hierarchy.domains[0]).toMatchObject({ domain: 'example.test', mails: 2 })
     })
 
     it('separates parsed display data from renderer input', () => {

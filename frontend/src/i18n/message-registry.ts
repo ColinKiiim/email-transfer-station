@@ -1542,10 +1542,6 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "admin.workspace": {
-    "clearFilters": {
-      "en": "Clear filters",
-      "zh": "清除筛选"
-    },
     "syncing": {
       "en": "Syncing",
       "zh": "正在同步"
@@ -2068,10 +2064,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Mail flow",
       "zh": "收件流"
     },
-    "queueAll": {
-      "en": "All mail",
-      "zh": "全部邮件"
-    },
     "unread": {
       "en": "Unread",
       "zh": "未读"
@@ -2079,10 +2071,6 @@ export const MESSAGE_REGISTRY = {
     "read": {
       "en": "Read",
       "zh": "已读"
-    },
-    "hasAttachment": {
-      "en": "With attachments",
-      "zh": "有附件"
     },
     "selectMail": {
       "en": "Select a message",
@@ -2796,37 +2784,9 @@ export const MESSAGE_REGISTRY = {
       "en": "Inbox",
       "zh": "收件箱"
     },
-    "facetsLabel": {
-      "en": "Mail flow filters",
-      "zh": "收件流筛选"
-    },
-    "queues": {
-      "en": "Queues",
-      "zh": "队列"
-    },
-    "backToList": {
-      "en": "Back to list",
-      "zh": "返回列表"
-    },
-    "mailboxes": {
-      "en": "Mailboxes",
-      "zh": "邮箱"
-    },
     "allDomains": {
       "en": "All domains",
       "zh": "全部域名"
-    },
-    "expandDomain": {
-      "en": "Expand domain",
-      "zh": "展开域名"
-    },
-    "collapseDomain": {
-      "en": "Collapse domain",
-      "zh": "折叠域名"
-    },
-    "resizeFacetsColumn": {
-      "en": "Resize filter column",
-      "zh": "调整筛选列宽"
     },
     "mailListLabel": {
       "en": "Mail list",
@@ -3085,30 +3045,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Some admin APIs are temporarily unavailable",
       "zh": "部分后台接口暂不可用"
     },
-    "statusAll": {
-      "en": "All statuses",
-      "zh": "全部状态"
-    },
-    "statusUnread": {
-      "en": "Unread",
-      "zh": "未读"
-    },
-    "statusRead": {
-      "en": "Read",
-      "zh": "已读"
-    },
-    "statusAttachment": {
-      "en": "Has attachment",
-      "zh": "有附件"
-    },
-    "statusSaved": {
-      "en": "Saved",
-      "zh": "已保存"
-    },
-    "statusUnknownAddress": {
-      "en": "Unknown address",
-      "zh": "未知地址"
-    },
     "panelEntryStatus": {
       "en": "Entry status",
       "zh": "入口状态"
@@ -3156,14 +3092,6 @@ export const MESSAGE_REGISTRY = {
     "panelOperations": {
       "en": "Operations",
       "zh": "运行维护"
-    },
-    "actionRefreshKeepSelection": {
-      "en": "Refresh, keep selection",
-      "zh": "保留选择刷新"
-    },
-    "actionBulkDelete": {
-      "en": "Bulk delete",
-      "zh": "批量删除"
     },
     "actionShowCredential": {
       "en": "Show credential",

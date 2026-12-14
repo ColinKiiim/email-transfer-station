@@ -66,7 +66,7 @@ describe('pending frontend review regressions', () => {
     it('keeps the native selection checkbox in sync and clears selections on other pages', async () => {
         const model = reactive({
             ui: { flowMode: 'list', status: 'all', domain: 'all' },
-            mailHierarchy: { queues: [], domains: [] }, currentRail: { empty: true },
+            mailHierarchy: { allCount: 0, domains: [] }, currentRail: { empty: true },
             mailRows: [], filteredMailRows: [], visibleMailRows: [], selectedMailCount: 1,
             isAllVisibleSelected: false, isSomeVisibleSelected: false,
         })
