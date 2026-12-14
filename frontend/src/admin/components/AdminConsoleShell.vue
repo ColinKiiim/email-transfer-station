@@ -5,7 +5,6 @@ import { useScopedI18n } from '@/i18n/app'
 import AppShell from '../../components/AppShell.vue'
 import AppUtilityMenu from '../../components/AppUtilityMenu.vue'
 import ProductSurfaceLinks from '../../components/ProductSurfaceLinks.vue'
-import { getRouterPathWithLang } from '../../utils'
 
 import { formatBadgeCount, formatNumber } from '../admin-formatters'
 import {
@@ -18,13 +17,9 @@ const props = defineProps({
     actions: { type: Object, required: true },
 })
 
-const { t, locale } = useScopedI18n('admin.shell')
+const { t } = useScopedI18n('admin.shell')
 const { t: tNav } = useScopedI18n('admin.nav')
 
-const surfaceItems = computed(() => [
-    { id: 'home', label: t('home'), to: getRouterPathWithLang('/', locale.value) },
-    { id: 'user', label: t('userView'), to: getRouterPathWithLang('/user', locale.value) },
-])
 
 const searchShortcut = computed(() => {
     if (typeof navigator !== 'undefined') {
@@ -90,7 +85,7 @@ defineExpose({
         </template>
 
         <template #actions>
-            <ProductSurfaceLinks :items="surfaceItems" :aria-label="t('surfaceLinksLabel')" />
+            <ProductSurfaceLinks current="admin" />
             <AppUtilityMenu />
             <div class="shell-divider" role="separator"></div>
             <span class="sync-state sr-only" :class="{ 'is-loading': model.ui.syncing }" role="status" aria-live="polite">

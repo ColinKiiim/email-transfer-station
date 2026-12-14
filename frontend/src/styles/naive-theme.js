@@ -48,6 +48,9 @@ const DARK = {
     hover: '#2a2a2d',
 }
 
+// Darker than systemRed so white text on it reaches 4.5:1.
+const TOAST_ERROR = '#d70015'
+
 const build = (p) => ({
     common: {
         bodyColor: p.bg,
@@ -94,6 +97,15 @@ const build = (p) => ({
         heightSmall: 'var(--ets-control-sm)',
         heightMedium: 'var(--ets-control)',
         heightLarge: 'var(--ets-control-lg)',
+    },
+    // Toasts are pills; an error toast is solid red so it reads as a failure at a glance.
+    Message: {
+        borderRadius: '999px',
+        padding: '8px 16px',
+        colorError: TOAST_ERROR,
+        textColorError: '#ffffff',
+        iconColorError: '#ffffff',
+        closeIconColorError: '#ffffff',
     },
     Button: {
         textColorPrimary: '#ffffff',

@@ -1,6 +1,6 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
-import { useMessage } from 'naive-ui'
 import { computed, onMounted, ref } from "vue";
 import { useScopedI18n } from '@/i18n/app'
 
@@ -17,7 +17,7 @@ import ApplePasswordInput from '../../components/ApplePasswordInput.vue';
 const {
     userJwt, userOpenSettings, openSettings, loading
 } = useGlobalState()
-const message = useMessage();
+const message = useToast();
 
 const { t } = useScopedI18n('views.user.UserLogin')
 

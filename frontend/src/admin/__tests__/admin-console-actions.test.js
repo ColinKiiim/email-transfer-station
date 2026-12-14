@@ -415,7 +415,6 @@ describe('admin console action controller', () => {
 
         expect(apiMocks.getMail).toHaveBeenCalledWith(7)
         expect(createObjectURLMock).toHaveBeenCalledOnce()
-        expect(harness.showToast).toHaveBeenCalledWith('已导出 1 封邮件', 'success')
     })
 
     describe('unified confirmation controller (requestConfirm)', () => {

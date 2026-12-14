@@ -1,10 +1,10 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
-import { useMessage } from 'naive-ui'
 import AdminContact from '../common/AdminContact.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 
@@ -12,7 +12,7 @@ import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { sanitizeMailHtml } from '../../security/safe-html'
 
-const message = useMessage()
+const message = useToast()
 const isPreview = ref(false)
 const editorRef = shallowRef()
 const sending = ref(false)

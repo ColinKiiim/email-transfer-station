@@ -1,9 +1,10 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { ref, onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useHead } from '@unhead/vue'
-import { NButton, NInput, NModal, useMessage, useNotification } from 'naive-ui'
+import { NButton, NInput, NModal, useNotification } from 'naive-ui'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
@@ -13,7 +14,7 @@ import AppTopbar from '../components/AppTopbar.vue'
 
 const PRODUCT_TITLE = 'Email Transfer Station'
 
-const message = useMessage()
+const message = useToast()
 const notification = useNotification()
 
 const {

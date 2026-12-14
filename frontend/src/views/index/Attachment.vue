@@ -1,13 +1,14 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { NButton, NModal, NTag, NDataTable, NSpace, useMessage } from 'naive-ui';
+import { NButton, NModal, NTag, NDataTable, NSpace } from 'naive-ui';
 
 import { api } from '../../api'
 import { confirmAction } from '../../utils/confirm-dialog'
 
-const message = useMessage()
+const message = useToast()
 
 const { t } = useScopedI18n('views.index.Attachment')
 const data = ref([])

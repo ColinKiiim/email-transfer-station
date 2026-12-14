@@ -1,7 +1,8 @@
 <script setup>
+import { useCopyText } from '@/utils/clipboard'
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
 import { confirmAction } from '../../utils/confirm-dialog'
@@ -11,7 +12,7 @@ const { t } = useScopedI18n('views.user.UserAuthenticators')
 const confirmRemove = async (row) => {
   if (await confirmAction({ message: t('deleteConfirm'), confirmText: t('delete') })) await remove(row)
 }
-const message = useMessage()
+const message = useToast()
 const rows = ref([])
 const isLoaded = ref(false)
 const now = ref(Date.now())
@@ -34,18 +35,11 @@ const remove = async (row) => {
     })
     await load()
   } catch (error) {
-    message.error(error.message || t('failed'))
+    message.error(errorMessage(error))
   }
 }
 
-const copy = async (value) => {
-  try {
-    await navigator.clipboard.writeText(value)
-    message.success(t('copied'))
-  } catch (error) {
-    message.error(error.message || t('failed'))
-  }
-}
+const copy = useCopyText()
 
 onMounted(async () => {
   try {
@@ -63,7 +57,7 @@ onMounted(async () => {
         await load()
       } catch (error) {
         rows.value = []
-        message.error(error.message || t('failed'))
+        message.error(errorMessage(error))
       } finally {
         refreshing = false
       }

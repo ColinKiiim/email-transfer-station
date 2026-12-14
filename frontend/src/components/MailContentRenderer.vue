@@ -1,8 +1,8 @@
-﻿<script setup>
+<script setup>
+import { useCopyText } from '@/utils/clipboard'
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useScopedI18n } from '@/i18n/app'
-import { useMessage } from 'naive-ui'
-import { AttachFileRound, CloudDownloadRound, ReplyFilled, ForwardFilled, FullscreenRound } from '@vicons/material'
+import { AttachFileRound, CloseRound, CloudDownloadRound, ReplyFilled, ForwardFilled, FullscreenRound } from '@vicons/material'
 import ShadowHtmlComponent from "./ShadowHtmlComponent.vue";
 import AiExtractInfo from "./AiExtractInfo.vue";
 import { getDownloadEmlUrl } from '../utils/email-parser';
@@ -14,7 +14,6 @@ import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
 const { preferShowTextMail, isDark } = useGlobalState();
 
 const { t } = useScopedI18n('components.MailContentRenderer')
-const message = useMessage()
 
 const props = defineProps({
   mail: {
@@ -65,7 +64,6 @@ const props = defineProps({
   }
 })
 
-const actionsVisible = computed(() => (props.showActions === null ? props.showMetaBar : props.showActions))
 
 const getSenderInitial = (sender) => {
   if (!sender) return '@'
@@ -87,8 +85,11 @@ watch(
 const showTextMail = ref(preferShowTextMail.value);
 const showAttachments = ref(false);
 const curAttachments = ref([]);
-const attachmentLoding = ref(false);
+const attachmentLoading = ref(false);
 const showFullscreen = ref(false);
+// Full screen always shows the sender card and actions, whatever the host hides inline.
+const metaVisible = computed(() => props.showMetaBar || showFullscreen.value)
+const actionsVisible = computed(() => showFullscreen.value || (props.showActions === null ? props.showMetaBar : props.showActions))
 
 const handleFullscreenKeydown = (event) => {
   if (event.key === 'Escape' || event.key === 'Esc') {
@@ -126,19 +127,8 @@ const handleDelete = () => {
   props.onDelete();
 };
 
-const copyRecipientAddress = async () => {
-  const address = String(props.mail.address || '').trim()
-  if (!address || !navigator.clipboard?.writeText) {
-    message.error(t('copyFailed'))
-    return
-  }
-  try {
-    await navigator.clipboard.writeText(address)
-    message.success(t('copySuccess'))
-  } catch (error) {
-    message.error(error?.message || t('copyFailed'))
-  }
-}
+const copyText = useCopyText()
+const copyRecipientAddress = () => copyText(String(props.mail.address || '').trim())
 
 const handleViewAttachments = () => {
   curAttachments.value = props.mail.attachments;
@@ -154,20 +144,33 @@ const handleForward = () => {
 };
 
 const handleSaveToS3 = async (filename, blob) => {
-  attachmentLoding.value = true;
+  attachmentLoading.value = true;
   try {
     await props.onSaveToS3(filename, blob);
   } finally {
-    attachmentLoding.value = false;
+    attachmentLoading.value = false;
   }
 };
 </script>
 
 <template>
-  <div class="mail-content-renderer">
+  <!-- Full screen moves this same view onto the page body instead of rendering a second copy. -->
+  <Teleport to="body" :disabled="!showFullscreen">
+  <div class="mail-content-renderer" :class="{ 'is-fullscreen': showFullscreen }"
+    :role="showFullscreen ? 'dialog' : undefined" :aria-modal="showFullscreen ? 'true' : undefined"
+    :aria-label="showFullscreen ? mail.subject : undefined">
+    <div v-if="showFullscreen" class="fullscreen-bar">
+      <strong class="fullscreen-title">{{ mail.subject }}</strong>
+      <n-button quaternary circle size="small" :aria-label="t('exitFullscreen')" :title="t('exitFullscreen')"
+        @click="showFullscreen = false">
+        <template #icon>
+          <n-icon :component="CloseRound" />
+        </template>
+      </n-button>
+    </div>
     <!-- Gmail-Style Sender Card & Action Toolbar -->
-    <div v-if="showMetaBar || actionsVisible" class="mail-header-card" :class="{ 'is-actions-only': !showMetaBar }">
-      <div v-if="showMetaBar" class="mail-sender-profile">
+    <div v-if="metaVisible || actionsVisible" class="mail-header-card" :class="{ 'is-actions-only': !metaVisible }">
+      <div v-if="metaVisible" class="mail-sender-profile">
         <div class="sender-avatar">
           {{ getSenderInitial(mail.source) }}
         </div>
@@ -226,13 +229,13 @@ const handleSaveToS3 = async (filename, blob) => {
             @click="showTextMail = !showTextMail">
             {{ showTextMail ? t('showHtmlMail') : t('showTextMail') }}
           </n-button>
-          <n-button size="small" tertiary @click="showFullscreen = true">
+          <n-button v-if="!showFullscreen" size="small" tertiary @click="showFullscreen = true">
             <template #icon>
               <n-icon :component="FullscreenRound" />
             </template>
             {{ t('fullscreen') }}
           </n-button>
-          <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(handleDelete)">{{ t('delete') }}</n-button>
+          <n-button v-if="enableUserDeleteEmail && !showFullscreen" tertiary type="error" size="small" @click="deleteMailAfterConfirm(handleDelete)">{{ t('delete') }}</n-button>
         </div>
       </div>
     </div>
@@ -257,99 +260,21 @@ const handleSaveToS3 = async (filename, blob) => {
       </dl>
     </details>
   </div>
-
-  <!-- 全屏抽屉 -->
-  <n-drawer v-model:show="showFullscreen" width="100%" placement="top" :trap-focus="false" :block-scroll="false"
-    :close-on-esc="true" @esc="showFullscreen = false" style="height: 100vh;">
-    <n-drawer-content :title="mail.subject" closable @close="showFullscreen = false">
-      <div class="fullscreen-drawer-body">
-        <div class="mail-header-card fullscreen-header-card">
-          <div class="mail-sender-profile">
-            <div class="sender-avatar">
-              {{ getSenderInitial(mail.source) }}
-            </div>
-            <div class="sender-details">
-              <div class="sender-headline">
-                <strong class="sender-name">{{ mail.source }}</strong>
-                <time class="sender-timestamp">{{ utcToLocalDate(mail.created_at) }}</time>
-                  </div>
-              <div v-if="showEMailTo" class="recipient-line">
-                <span class="recipient-label">{{ t('recipient') }}:</span>
-                <span class="recipient-address">{{ mail.address }}</span>
-                <button type="button" class="mail-copy-button" :aria-label="t('copyRecipient')"
-                  :title="t('copyRecipient')" @click.stop="copyRecipientAddress">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="mail-action-toolbar">
-            <div class="action-group-main">
-              <n-button v-if="showReply" size="small" tertiary type="primary" @click="handleReply">
-                <template #icon>
-                  <n-icon :component="ReplyFilled" />
-                </template>
-                {{ t('reply') }}
-              </n-button>
-              <n-button v-if="showReply" size="small" tertiary type="primary" @click="handleForward">
-                <template #icon>
-                  <n-icon :component="ForwardFilled" />
-                </template>
-                {{ t('forward') }}
-              </n-button>
-              <n-button v-if="mail.attachments && mail.attachments.length > 0" size="small" tertiary type="info"
-                @click="handleViewAttachments">
-                <template #icon>
-                  <n-icon :component="AttachFileRound" />
-                </template>
-                {{ t('attachments') }} ({{ mail.attachments.length }})
-              </n-button>
-              <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="mail.id + '.eml'"
-                :href="downloadUrl">
-                <template #icon>
-                  <n-icon :component="CloudDownloadRound" />
-                </template>
-                {{ t('downloadMail') }}
-              </n-button>
-            </div>
-
-            <div class="action-group-secondary">
-              <n-button v-if="hasHtmlMessage && textMessage" size="small" tertiary
-                @click="showTextMail = !showTextMail">
-                {{ showTextMail ? t('showHtmlMail') : t('showTextMail') }}
-              </n-button>
-            </div>
-          </div>
-        </div>
-
-        <div class="fullscreen-mail-content" :class="{ 'dark-mode': isDark }">
-          <n-alert v-if="mail.parseFailed" type="warning" :bordered="false" class="mail-render-alert">
-            {{ t('parseFailed') }}
-          </n-alert>
-          <pre v-if="showPlainText" class="mail-text">{{ textMessage }}</pre>
-          <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="safeMessage" :isDark="isDark" class="mail-html" />
-        </div>
-      </div>
-    </n-drawer-content>
-  </n-drawer>
+  </Teleport>
 
   <!-- 附件模态框 -->
-  <n-modal v-model:show="showAttachments" preset="dialog" title="Dialog">
+  <n-modal v-model:show="showAttachments" preset="dialog">
     <template #header>
       <div>{{ t('attachments') }}</div>
     </template>
-    <n-spin v-model:show="attachmentLoding">
+    <n-spin v-model:show="attachmentLoading">
       <n-list hoverable clickable>
         <n-list-item v-for="row in curAttachments" v-bind:key="row.id">
           <n-thing class="center" :title="row.filename">
             <template #description>
               <n-space>
                 <n-tag type="info">
-                  Size: {{ row.size }}
+                  {{ row.size }}
                 </n-tag>
                 <n-button v-if="showSaveS3" @click="handleSaveToS3(row.filename, row.blob)" ghost type="info"
                   size="small">
@@ -553,19 +478,35 @@ const handleSaveToS3 = async (filename, blob) => {
   text-align: center;
 }
 
-.fullscreen-drawer-body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.fullscreen-header-card {
-  margin-bottom: 4px;
-}
-
-.fullscreen-mail-content {
-  height: calc(100vh - 220px);
+.mail-content-renderer.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
   overflow: auto;
+  padding: 0 24px 24px;
+  background: var(--ets-surface);
+  color: var(--ets-text);
+}
+
+.fullscreen-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  background: var(--ets-surface);
+  border-bottom: 1px solid var(--ets-border);
+}
+
+.fullscreen-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-headline);
 }
 
 @media (max-width: 640px) {

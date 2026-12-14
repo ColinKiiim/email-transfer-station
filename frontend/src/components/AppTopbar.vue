@@ -16,7 +16,6 @@ const props = defineProps({
 })
 
 const {
-  isTelegram,
   showAdminPage,
   openSettings,
   preferredLocale,
@@ -27,34 +26,6 @@ const route = useRoute()
 const router = useRouter()
 
 const PRODUCT_TITLE = 'Email Transfer Station'
-
-const showUserEntry = computed(() => !isTelegram.value)
-
-const surfaceItems = computed(() => {
-  const currentPath = route?.path || ''
-  const items = [
-    {
-      id: 'home',
-      label: t('home'),
-      to: getRouterPathWithLang('/', locale.value),
-    },
-  ]
-  if (showUserEntry.value) {
-    items.push({
-      id: 'user',
-      label: t('user'),
-      to: getRouterPathWithLang('/user', locale.value),
-    })
-  }
-  if (showAdminPage.value) {
-    items.push({
-      id: 'admin',
-      label: t('admin'),
-      to: getRouterPathWithLang('/admin', locale.value),
-    })
-  }
-  return items
-})
 
 const resolvedContextLabel = computed(() => {
   if (props.contextLabel !== undefined) return props.contextLabel
@@ -103,7 +74,7 @@ const onLogoClick = async () => {
       </button>
 
       <div class="header-top-actions">
-        <ProductSurfaceLinks :items="surfaceItems" :aria-label="t('surfaces')" />
+        <ProductSurfaceLinks />
         <AppUtilityMenu />
       </div>
     </header>

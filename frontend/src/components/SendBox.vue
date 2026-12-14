@@ -1,7 +1,7 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { watch, onMounted, ref, computed } from "vue";
-import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { useIsMobile } from '../utils/composables'
@@ -12,7 +12,7 @@ import MobileReaderPage from './MobileReaderPage.vue'
 import { useRouteSelection } from '../utils/route-selection'
 import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
 
-const message = useMessage()
+const message = useToast()
 const isMobile = useIsMobile()
 
 const props = defineProps({

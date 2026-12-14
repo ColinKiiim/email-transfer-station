@@ -8,10 +8,6 @@ body:has(.admin-next) {
     overflow: hidden;
 }
 
-body:has(.admin-next) .n-message-container {
-    display: none;
-}
-
 /*
  * The console keeps its short local variable names, but every one of them now
  * resolves to a shared token from src/styles/tokens.css. That means light and
@@ -22,10 +18,7 @@ body:has(.admin-next) .n-message-container {
  * tint *toward contrast*. Both flip in dark mode, which is why no rule below
  * may name a literal `white` or `black` inside color-mix().
  *
- * These are declared on the HOST, not on `.admin-next`. `.toast` is a sibling
- * of the console shell rather than a descendant, so scoping the variables to
- * `.admin-next` left every one of them undefined on the toast — it rendered as
- * white text with no background at all.
+ * These are declared on the HOST, so the login view and the console share them.
  */
 .admin-next-host {
     --shell: var(--ets-inverted);
@@ -3239,29 +3232,6 @@ html.dark .admin-next-host .gmail-loading-pill {
     padding: 6px 0;
 }
 
-.admin-next-host .toast {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 70;
-    transform: translateY(10px);
-    opacity: 0;
-    border-radius: var(--radius);
-    padding: 10px 12px;
-    background: var(--shell);
-    color: var(--shell-fg);
-    box-shadow: var(--shadow-pop);
-    transition-property: opacity, transform;
-    transition-duration: 160ms;
-    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
-    pointer-events: none;
-}
-
-.admin-next-host .toast.is-visible {
-    transform: translateY(0);
-    opacity: 1;
-}
-
 .admin-next-host .detail-drawer-backdrop {
     position: fixed;
     inset: 0;
@@ -4240,7 +4210,6 @@ html.dark .admin-next-host .gmail-loading-pill {
 
 @media (prefers-reduced-motion: reduce) {
     .admin-next-host button,
-    .admin-next-host .toast,
     .admin-next-host .mail-time,
     .admin-next-host .mail-row-actions,
     .admin-next-host .mail-page-btn,

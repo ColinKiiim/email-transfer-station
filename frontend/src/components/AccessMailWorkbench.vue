@@ -1,11 +1,12 @@
 <script setup>
+import { useCopyText } from '@/utils/clipboard'
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useMessage } from 'naive-ui'
 import { useMediaQuery } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
-import { saveBlob } from '@/utils/download'
+import { downloadMailsZip } from '@/utils/download'
 import { useRouteSelection } from '@/utils/route-selection'
 
 import { useGlobalState } from '../store'
@@ -85,7 +86,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:addressFilter'])
-const message = useMessage()
+const message = useToast()
 const { t } = useScopedI18n('components.MailBox')
 const { t: tw, locale } = useScopedI18n('components.AccessMailWorkbench')
 const { t: tc } = useScopedI18n('utils.confirm')
@@ -314,14 +315,7 @@ const listTime = (row) => formatMailListTime(row.created_at, locale.value)
 const readerTime = (row) => formatMailReaderTime(row.created_at, locale.value)
 const senderInitial = (row) => (mailSenderDisplay(row) || '?').trim().charAt(0).toUpperCase()
 
-const copyRecipient = async (value) => {
-  try {
-    await navigator.clipboard.writeText(value)
-    message.success(tw('copied'))
-  } catch (error) {
-    message.error(errorMessage(error))
-  }
-}
+const copyRecipient = useCopyText()
 
 const onWindowKeydown = (event) => {
   if (event.key !== 'Escape' || !curMail.value) return
@@ -474,12 +468,7 @@ const multiActionDownload = async () => {
     }
     isRefreshing.value = true
     isBatchOperating.value = true
-    const JSZipModule = await import('jszip')
-    const zip = new JSZipModule.default()
-    for (const mail of selectedMails) {
-      zip.file(`${mail.id}.eml`, mail.raw)
-    }
-    saveBlob(await zip.generateAsync({ type: 'blob' }), `mails-${new Date().toISOString().replace(/:/g, '-')}.zip`)
+    await downloadMailsZip(selectedMails, 'mails')
   } catch (error) {
     message.error(errorMessage(error))
   } finally {

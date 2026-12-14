@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     fetch: vi.fn(),
     getOpenSettings: vi.fn(),
     getUserSettings: vi.fn(),
+    toast: { error: vi.fn(), info: vi.fn(), success: vi.fn(), warning: vi.fn() },
 }))
 
 vi.mock('../../api', () => ({
@@ -23,7 +24,7 @@ vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
 
 vi.mock('naive-ui', async (importOriginal) => ({
     ...(await importOriginal()),
-    useMessage: () => ({ error: vi.fn(), info: vi.fn(), success: vi.fn() }),
+    useMessage: () => mocks.toast,
 }))
 
 vi.mock('../../utils', async (importOriginal) => ({
@@ -177,6 +178,7 @@ const mountAdmin = async ({
 }
 
 beforeEach(() => {
+    vi.clearAllMocks()
     document.body.innerHTML = ''
     localStorage.clear()
     sessionStorage.clear()
@@ -227,8 +229,7 @@ describe('AdminNext behavior baseline', () => {
         }))
         expect(state.adminAuth.value).toBe('fixture-admin-session')
         expect(wrapper.find('.admin-next.ets-shell').exists()).toBe(true)
-        expect(wrapper.get('.toast').text()).toContain('管理员会话已建立')
-        expect(wrapper.get('.toast').attributes('role')).toBe('status')
+        expect(mocks.toast.success).toHaveBeenCalledWith('管理员会话已建立')
         wrapper.unmount()
     })
 
@@ -245,8 +246,7 @@ describe('AdminNext behavior baseline', () => {
 
         expect(state.adminAuth.value).toBe('')
         expect(wrapper.find('#admin-auth-title').exists()).toBe(true)
-        expect(wrapper.get('.toast').text()).toContain(error.message)
-        expect(wrapper.get('.toast').attributes('role')).toBe('alert')
+        expect(mocks.toast.error).toHaveBeenCalledWith(error.message, expect.anything())
         wrapper.unmount()
     })
 
@@ -310,8 +310,7 @@ describe('AdminNext behavior baseline', () => {
         await wrapper.get('[data-testid="confirm-submit"]').trigger('click')
         await settle()
 
-        expect(wrapper.get('.toast').text()).toContain('删除接口失败')
-        expect(wrapper.get('.toast').attributes('role')).toBe('alert')
+        expect(mocks.toast.error).toHaveBeenCalledWith('删除接口失败', expect.anything())
         expect(wrapper.find('.mail-row').exists()).toBe(true)
         wrapper.unmount()
     })

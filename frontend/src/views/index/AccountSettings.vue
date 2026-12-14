@@ -1,9 +1,9 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import { ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
-import { useMessage } from 'naive-ui'
 
 import { useGlobalState } from '../../store'
 import { clearSessionStorageKeys } from '../../utils/session'
@@ -18,7 +18,7 @@ const {
     jwt, settings, showAddressCredential, loading, openSettings
 } = useGlobalState()
 const router = useRouter()
-const message = useMessage()
+const message = useToast()
 
 const showChangePassword = ref(false)
 const newPassword = ref('')

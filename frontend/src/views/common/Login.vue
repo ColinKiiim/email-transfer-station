@@ -1,4 +1,5 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import { ref, onMounted, computed, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -34,7 +35,7 @@ const props = defineProps({
     },
 })
 
-const message = useMessage()
+const message = useToast()
 const notification = useNotification()
 const router = useRouter()
 

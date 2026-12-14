@@ -1,4 +1,5 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -12,7 +13,6 @@ import AppShell from '../components/AppShell.vue'
 import AppUtilityMenu from '../components/AppUtilityMenu.vue'
 import AccessMailWorkbench from '../components/AccessMailWorkbench.vue'
 import ProductSurfaceLinks from '../components/ProductSurfaceLinks.vue'
-import { getRouterPathWithLang } from '../utils'
 import AddressMangement from './user/AddressManagement.vue'
 import UserSettingsPage from './user/UserSettings.vue'
 import UserAuthenticators from './user/UserAuthenticators.vue'
@@ -21,17 +21,16 @@ import UserLogin from './user/UserLogin.vue'
 import AuthCardShell from '../components/AuthCardShell.vue'
 import AppTopbar from '../components/AppTopbar.vue'
 
-const message = useMessage()
+const message = useToast()
 const {
   userTab,
   userJwt,
   userSettings,
   userOpenSettings,
   openSettings,
-  showAdminPage,
 } = useGlobalState()
 
-const { t, locale } = useScopedI18n('views.User')
+const { t } = useScopedI18n('views.User')
 const addressFilter = ref('')
 const addressFilterOptions = ref([])
 const addressesLoaded = ref(false)
@@ -84,12 +83,6 @@ const sync = async () => {
   await fetchAddressOptions()
   if (userTab.value === 'user_mail_box_tab') mailboxKey.value += 1
 }
-const surfaceItems = computed(() => [
-  { id: 'home', label: t('home'), to: getRouterPathWithLang('/', locale.value) },
-  ...(showAdminPage.value
-    ? [{ id: 'admin', label: t('adminConsole'), to: getRouterPathWithLang('/admin', locale.value) }]
-    : []),
-])
 const identityMeta = computed(() => {
   if (!isSignedIn.value) return t('identityMetaGuest')
   if (userSettings.value.is_admin) return t('identityMetaAdmin', { role: roleLabel.value })
@@ -183,7 +176,7 @@ onMounted(async () => {
   try {
     await api.getUserOpenSettings({ error: (text) => { userOpenSettingsWarning.value = text } })
   } catch (error) {
-    userOpenSettingsWarning.value = error.message || t('openSettingsUnavailable')
+    userOpenSettingsWarning.value = errorMessage(error)
     userOpenSettings.value.fetched = true
   }  if (userJwt.value && !userSettings.value.user_id) {
     await api.getUserSettings(message)
@@ -219,7 +212,7 @@ onMounted(async () => {
     @toggle-sidebar="sidebarCollapsed = !sidebarCollapsed"
   >
     <template #actions>
-      <ProductSurfaceLinks :items="surfaceItems" :aria-label="t('surfaceLinksLabel')" />
+      <ProductSurfaceLinks current="user" />
       <AppUtilityMenu mail-options />
       <div class="shell-divider" role="separator"></div>
       <button class="shell-btn is-bordered" type="button" :aria-label="t('sync')" @click="sync">

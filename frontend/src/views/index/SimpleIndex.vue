@@ -1,7 +1,7 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { ref, onMounted, computed, watch, onBeforeUnmount } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { useMessage } from 'naive-ui'
 import {
     ExitToAppFilled,
     ContentCopyFilled,
@@ -20,7 +20,7 @@ import MailContentRenderer from '../../components/MailContentRenderer.vue'
 import AddressSelect from '../../components/AddressSelect.vue'
 
 const { jwt, settings, useSimpleIndex, showAddressCredential, openSettings, loading } = useGlobalState()
-const message = useMessage()
+const message = useToast()
 
 // 邮件数据
 const currentPage = ref(1)

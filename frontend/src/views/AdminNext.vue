@@ -11,11 +11,10 @@ import { hashPassword } from '../utils'
 import { processItem } from '../utils/email-parser'
 import { adminApi, loadAdminViewSnapshot, VIEW_SNAPSHOT_KEYS } from '../admin/admin-api'
 import { useAdminConsoleActions } from '../admin/admin-console-actions'
-import { useAdminFeedback } from '../admin/admin-feedback'
+import { useToast } from '../utils/toast'
 import AdminConsoleShell from '../admin/components/AdminConsoleShell.vue'
 import AdminLoginView from '../admin/components/AdminLoginView.vue'
 import AdminOverlays from '../admin/components/AdminOverlays.vue'
-import AdminToast from '../admin/components/AdminToast.vue'
 import AdminWorkspace from '../admin/components/AdminWorkspace.vue'
 import { buildAdminMailHierarchy, buildAdminMailRail, useAdminMailFlow } from '../admin/admin-mail-flow'
 import {
@@ -177,11 +176,8 @@ const live = reactive({
 })
 let adminLoadGeneration = 0
 
-const {
-    disposeFeedback,
-    showToast,
-    toastState,
-} = useAdminFeedback()
+const toast = useToast()
+const showToast = (text, tone = 'info') => toast[tone](text)
 const sidebarCollapsed = ref(
     typeof localStorage === 'undefined'
         ? false
@@ -359,7 +355,7 @@ const setView = async (targetView) => {
     } catch (error) {
         if (generation === adminLoadGeneration) {
             recordLoadError(targetView, error)
-            showToast?.({ message: errorMessage(error), type: 'error' })
+            showToast(errorMessage(error), 'error')
         }
     } finally {
         if (generation === adminLoadGeneration) {
@@ -1168,7 +1164,6 @@ onMounted(async () => {
 onBeforeUnmount(() => {
     window.removeEventListener('keydown', handleGlobalKeydown)
     clearTimeout(mailSearchTimer)
-    disposeFeedback()
 })
 </script>
 
@@ -1184,7 +1179,6 @@ onBeforeUnmount(() => {
                 <AdminOverlays :model="overlayModel" :actions="overlayActions" />
             </template>
         </AdminConsoleShell>
-        <AdminToast :state="toastState" />
     </div>
 </template>
 

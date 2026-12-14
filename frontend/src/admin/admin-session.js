@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 
 import { adminT } from './admin-i18n'
+import { errorMessage } from '../utils/api-error'
 
 const t = adminT('admin.session')
 
@@ -47,7 +48,7 @@ export const useAdminSession = ({
             showAdminAuth.value = true
             clearAdminData()
         } catch (error) {
-            notify(error?.message || t('failed'), 'error')
+            notify(errorMessage(error), 'error')
         }
     }
 
@@ -64,7 +65,7 @@ export const useAdminSession = ({
             await refreshAdminData()
             notify(t('established'), 'success')
         } catch (error) {
-            notify(error?.message || t('failed'), 'error')
+            notify(errorMessage(error), 'error')
             turnstileRef.value?.refresh?.()
         } finally {
             tmpAdminAuth.value = ''
@@ -82,7 +83,7 @@ export const useAdminSession = ({
                     showAdminAuth.value = false
                 }
             } catch (error) {
-                if (error.status !== 401) notify(error?.message || t('failed'), 'error')
+                if (error.status !== 401) notify(errorMessage(error), 'error')
             }
             restoringAdminSession.value = false
             const tasks = [loginSettings]

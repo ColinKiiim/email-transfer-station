@@ -1,4 +1,5 @@
 <script setup>
+import { useCopyText } from '@/utils/clipboard'
 import { computed } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -27,7 +28,6 @@ const emit = defineEmits(['update:show'])
 
 const { openSettings, auth } = useGlobalState()
 const { t } = useScopedI18n('components.AddressCredentialModal')
-const message = useMessage()
 
 const modalShow = computed({
   get: () => props.show,
@@ -73,36 +73,7 @@ const smtpImapText = computed(() => [
   `${t('password')}: ${props.jwt}`,
 ].join('\n'))
 
-const copyText = async (text) => {
-  if (!text) return
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text)
-      message.success(t('copySuccess'))
-      return
-    }
-
-    const textarea = document.createElement('textarea')
-    try {
-      textarea.value = text
-      textarea.setAttribute('readonly', '')
-      textarea.style.position = 'fixed'
-      textarea.style.opacity = '0'
-      document.body.appendChild(textarea)
-      textarea.select()
-      if (document.execCommand('copy')) {
-        message.success(t('copySuccess'))
-        return
-      }
-      message.error(t('copyFailed'))
-    } finally {
-      textarea.parentNode?.removeChild(textarea)
-    }
-  } catch (error) {
-    console.error(error)
-    message.error(t('copyFailed'))
-  }
-}
+const copyText = useCopyText()
 
 </script>
 

@@ -1,9 +1,26 @@
 <script setup>
-defineProps({
-  items: { type: Array, default: () => [] },
-  ariaLabel: { type: String, default: 'Product surfaces' },
+import { computed } from 'vue'
+import { useScopedI18n } from '@/i18n/app'
+import { useGlobalState } from '../store'
+import { getRouterPathWithLang } from '../utils'
+
+// Links between the home page, the user center and the admin console.
+// current: the area this page belongs to, left out of the list.
+const props = defineProps({
+  current: { type: String, default: '' },
   compact: { type: Boolean, default: false },
 })
+
+const { t, locale } = useScopedI18n('components.ProductSurfaceLinks')
+const { isTelegram, showAdminPage } = useGlobalState()
+
+const items = computed(() => [
+  { id: 'home', path: '/' },
+  ...(isTelegram.value ? [] : [{ id: 'user', path: '/user' }]),
+  ...(showAdminPage.value ? [{ id: 'admin', path: '/admin' }] : []),
+]
+  .filter((item) => item.id !== props.current)
+  .map((item) => ({ id: item.id, label: t(item.id), to: getRouterPathWithLang(item.path, locale.value) })))
 
 const iconPaths = {
   home: ['M4 11.5 12 5l8 6.5', 'M6.5 10v9h11v-9'],
@@ -13,7 +30,7 @@ const iconPaths = {
 </script>
 
 <template>
-  <nav v-if="items.length" class="surface-links" :class="{ 'is-compact': compact }" :aria-label="ariaLabel">
+  <nav v-if="items.length" class="surface-links" :class="{ 'is-compact': compact }" :aria-label="t('label')">
     <router-link v-for="item in items" :key="item.id" class="surface-link" :to="item.to"
       :aria-label="item.label" :title="item.label">
       <svg viewBox="0 0 24 24" aria-hidden="true">

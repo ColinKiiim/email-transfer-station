@@ -197,6 +197,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Forward",
       "zh": "转发"
     },
+    "exitFullscreen": {
+      "en": "Exit full screen",
+      "zh": "退出全屏"
+    },
     "fullscreen": {
       "en": "Fullscreen",
       "zh": "全屏"
@@ -428,10 +432,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Read only",
       "zh": "只读"
     },
-    "surfaceLinksLabel": {
-      "en": "Product areas",
-      "zh": "产品区域"
-    },
     "brandContext": {
       "en": "Shared access",
       "zh": "共享访问"
@@ -481,10 +481,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Ask the person who shared it for a new link",
       "zh": "请向分享者索取新链接"
     },
-    "goToUserPortal": {
-      "en": "Open user portal",
-      "zh": "进入用户入口"
-    },
     "backToHome": {
       "en": "Back to home",
       "zh": "返回首页"
@@ -493,22 +489,6 @@ export const MESSAGE_REGISTRY = {
     "retry": { "en": "Try again", "zh": "重试" }
   },
   "views.Index": {
-    "admin": {
-      "en": "Admin",
-      "zh": "管理"
-    },
-    "user": {
-      "en": "User",
-      "zh": "用户"
-    },
-    "home": {
-      "en": "Home",
-      "zh": "主页"
-    },
-    "surfaceLinksLabel": {
-      "en": "Product areas",
-      "zh": "产品区域"
-    },
     "brandContext": {
       "en": "Mailbox",
       "zh": "地址邮箱"
@@ -685,18 +665,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Secure sign in",
       "zh": "安全登录"
     },
-    "surfaceLinksLabel": {
-      "en": "Product areas",
-      "zh": "产品区域"
-    },
-    "home": {
-      "en": "Home",
-      "zh": "主页"
-    },
-    "adminConsole": {
-      "en": "Admin console",
-      "zh": "管理控制台"
-    },
     "address_management": {
       "en": "My Addresses",
       "zh": "我的地址"
@@ -760,10 +728,6 @@ export const MESSAGE_REGISTRY = {
     "identityMetaAssigned": {
       "en": "{role} · Assigned addresses",
       "zh": "{role} · 已分配地址"
-    },
-    "openSettingsUnavailable": {
-      "en": "Public user settings are currently unavailable",
-      "zh": "用户公开设置暂不可用"
     },
     "refreshAddresses": {
       "en": "Refresh addresses",
@@ -1442,12 +1406,6 @@ export const MESSAGE_REGISTRY = {
       "zh": "如果你需要帮助，请联系管理员 ({msg})"
     }
   },
-  "admin.feedback": {
-    "fallback": {
-      "en": "Action processed",
-      "zh": "操作已处理"
-    }
-  },
   "admin.login": {
     "contextLabel": {
       "en": "Admin console",
@@ -1554,18 +1512,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Version {version}",
       "zh": "版本 {version}"
     },
-    "surfaceLinksLabel": {
-      "en": "Product areas",
-      "zh": "产品区域"
-    },
-    "home": {
-      "en": "Home",
-      "zh": "主页"
-    },
-    "userView": {
-      "en": "User workspace",
-      "zh": "用户工作台"
-    },
     "mainNav": {
       "en": "Main navigation",
       "zh": "主导航"
@@ -1633,10 +1579,6 @@ export const MESSAGE_REGISTRY = {
     "established": {
       "en": "Administrator session established",
       "zh": "管理员会话已建立"
-    },
-    "failed": {
-      "en": "Administrator sign-in failed",
-      "zh": "管理员登录失败"
     }
   },
   "admin.column": {
@@ -3112,8 +3054,7 @@ export const MESSAGE_REGISTRY = {
     "share": { "en": "Share link", "zh": "分享链接" },
     "delete": { "en": "Delete", "zh": "删除" },
     "deleteTitle": { "en": "Delete authenticator", "zh": "删除验证器" },
-    "deleteConfirm": { "en": "Delete {label} with its assignments and links?", "zh": "删除“{label}”及其分发和分享链接？" },
-    "failed": { "en": "Operation failed", "zh": "操作失败" }
+    "deleteConfirm": { "en": "Delete {label} with its assignments and links?", "zh": "删除“{label}”及其分发和分享链接？" }
   },
   "admin.console": {
     "signInRequired": {
@@ -3718,14 +3659,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Read status update interrupted after {count} message(s)",
       "zh": "更新已读状态在第 {count} 封邮件时中断"
     },
-    "exportedMails": {
-      "en": "Exported {count} message(s)",
-      "zh": "已导出 {count} 封邮件"
-    },
-    "exportFailed": {
-      "en": "Export failed",
-      "zh": "导出失败"
-    },
     "noMailsToExport": {
       "en": "No messages to export",
       "zh": "没有可导出的邮件"
@@ -3733,10 +3666,6 @@ export const MESSAGE_REGISTRY = {
     "noMailsSelected": {
       "en": "No messages selected",
       "zh": "未选择任何邮件"
-    },
-    "deleteInterrupted": {
-      "en": "Interrupted after deleting {count} messages",
-      "zh": "已删除 {count} 封后中断"
     },
     "selectMailFirst": {
       "en": "Select a message first",
@@ -3749,10 +3678,6 @@ export const MESSAGE_REGISTRY = {
     "busy": {
       "en": "Another action is in progress",
       "zh": "有操作正在进行，请稍候"
-    },
-    "actionFailed": {
-      "en": "{action} failed",
-      "zh": "{action}失败"
     },
     "addressNameAndDomainRequired": {
       "en": "Enter an address name and select a domain",
@@ -3774,10 +3699,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Address created",
       "zh": "地址已创建"
     },
-    "createAddressFailed": {
-      "en": "Failed to add address",
-      "zh": "新增地址失败"
-    },
     "selectProductionAddressFirst": {
       "en": "Select an address first",
       "zh": "请先选择一个地址"
@@ -3797,10 +3718,6 @@ export const MESSAGE_REGISTRY = {
     "sharePackageCreated": {
       "en": "Share link created",
       "zh": "分享链接已创建"
-    },
-    "createSharePackageFailed": {
-      "en": "Failed to create share link",
-      "zh": "创建分享链接失败"
     },
     "addressNotProductionDelete": {
       "en": "This address isn't managed here, so it can't be deleted",
@@ -3930,10 +3847,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Domain impact check finished: {addressCount} addresses, {mailCount} messages",
       "zh": "域名影响检查完成：{addressCount} 个地址，{mailCount} 封邮件"
     },
-    "domainRouteCheckFailed": {
-      "en": "Domain routing check failed",
-      "zh": "域名路由检查失败"
-    },
     "domainFromPublicSettingsImpact": {
       "en": "This domain comes from public settings, so the impact can't be calculated",
       "zh": "此域名来自公开设置，无法计算停用影响"
@@ -3945,10 +3858,6 @@ export const MESSAGE_REGISTRY = {
     "disableImpact": {
       "en": "Disable impact: {addressCount} addresses, {mailCount} messages",
       "zh": "停用影响：{addressCount} 个地址，{mailCount} 封邮件"
-    },
-    "disableImpactCheckFailed": {
-      "en": "Disable impact check failed",
-      "zh": "停用影响检查失败"
     },
     "domainNotManaged": {
       "en": "The current domain is not a managed record",
@@ -4022,10 +3931,6 @@ export const MESSAGE_REGISTRY = {
       "en": "ImprovMX collector created: {address}",
       "zh": "ImprovMX collector 已生成：{address}"
     },
-    "createDomainFailed": {
-      "en": "Failed to add domain",
-      "zh": "新增域名失败"
-    },
     "signInBeforeHealthCheck": {
       "en": "Sign in as an administrator to run a health check",
       "zh": "请先登录管理员账号再执行健康检查"
@@ -4033,10 +3938,6 @@ export const MESSAGE_REGISTRY = {
     "healthCheckDone": {
       "en": "Health check finished: Worker {worker}, D1 {database}",
       "zh": "健康检查完成：Worker {worker}，D1 {database}"
-    },
-    "healthCheckFailed": {
-      "en": "Health check failed",
-      "zh": "健康检查失败"
     },
     "syncDone": {
       "en": "Synced",
@@ -4082,49 +3983,25 @@ export const MESSAGE_REGISTRY = {
       "en": "Deleted user {user}",
       "zh": "已删除用户 {user}"
     },
-    "deleteUserFailed": {
-      "en": "Failed to delete user",
-      "zh": "删除用户失败"
-    },
     "userPasswordReset": {
       "en": "Password reset for {user}",
       "zh": "已重置用户 {user} 的密码"
-    },
-    "resetPasswordFailed": {
-      "en": "Failed to reset password",
-      "zh": "重置密码失败"
     },
     "userRoleUpdated": {
       "en": "Updated role for {user}",
       "zh": "已更新用户 {user} 的角色"
     },
-    "updateRoleFailed": {
-      "en": "Failed to update role",
-      "zh": "更新角色失败"
-    },
     "addressBound": {
       "en": "Bound address to {user}",
       "zh": "已绑定地址到用户 {user}"
-    },
-    "bindAddressFailed": {
-      "en": "Failed to bind address",
-      "zh": "绑定地址失败"
     },
     "addressUnbound": {
       "en": "Unbound address from {user}",
       "zh": "已解绑用户 {user} 的地址"
     },
-    "unbindAddressFailed": {
-      "en": "Failed to unbind address",
-      "zh": "解绑地址失败"
-    },
     "userCreated": {
       "en": "Created user {user}",
       "zh": "已创建用户 {user}"
-    },
-    "createUserFailed": {
-      "en": "Failed to create user",
-      "zh": "创建用户失败"
     },
     "passwordRequired": {
       "en": "Password is required",
@@ -4200,8 +4077,7 @@ export const MESSAGE_REGISTRY = {
     "deleteConfirm": { "en": "Delete this authenticator?", "zh": "删除这个验证器吗？" },
     "saved": { "en": "Saved", "zh": "已保存" },
     "copied": { "en": "Copied", "zh": "已复制" },
-    "linkCopied": { "en": "Share link copied", "zh": "分享链接已复制" },
-    "failed": { "en": "Operation failed", "zh": "操作失败" }
+    "linkCopied": { "en": "Share link copied", "zh": "分享链接已复制" }
   },
   "views.AuthenticatorShare": {
     "kicker": { "en": "Shared authenticator", "zh": "共享验证器" },
@@ -4234,15 +4110,13 @@ export const MESSAGE_REGISTRY = {
       "zh": "语言"
     }
   },
+  "components.ProductSurfaceLinks": {
+    "label": { "en": "Product areas", "zh": "产品区域" },
+    "home": { "en": "Home", "zh": "主页" },
+    "user": { "en": "User", "zh": "用户" },
+    "admin": { "en": "Admin", "zh": "管理" }
+  },
   "components.AppTopbar": {
-    "home": {
-      "en": "Home",
-      "zh": "主页"
-    },
-    "user": {
-      "en": "User",
-      "zh": "用户"
-    },
     "admin": {
       "en": "Admin",
       "zh": "管理"
@@ -4250,10 +4124,6 @@ export const MESSAGE_REGISTRY = {
     "share": {
       "en": "Share",
       "zh": "共享"
-    },
-    "surfaces": {
-      "en": "Product surfaces",
-      "zh": "产品导航"
     }
   },
   "components.ApplePasswordInput": {
@@ -4262,6 +4132,10 @@ export const MESSAGE_REGISTRY = {
   },
   "components.MobileReaderPage": {
     "back": { "en": "Back", "zh": "返回" }
+  },
+  "utils.clipboard": {
+    "copied": { "en": "Copied", "zh": "已复制" },
+    "copyFailed": { "en": "Could not copy", "zh": "无法复制" }
   },
   "utils.confirm": {
     "cancel": { "en": "Cancel", "zh": "取消" },

@@ -1,10 +1,12 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 
 import { hashPassword } from '../utils'
+import { errorMessage } from '../utils/api-error'
+import { useCopyText } from '../utils/clipboard'
 import { adminApi } from './admin-api'
 import { formatAddressCredential } from './admin-formatters'
 import { adminT } from './admin-i18n'
-import { saveBlob } from '../utils/download'
+import { downloadMailsZip } from '../utils/download'
 
 const t = adminT('admin.actions')
 
@@ -179,35 +181,7 @@ export const useAdminConsoleActions = ({
         openActionModal('share-package')
     }
 
-    const copyCurrent = async () => {
-        const candidates = {
-            identity: currentAddress.value?.address,
-            routing: currentDomain.value?.collector,
-            access: currentMail.value?.to,
-            overview: currentDomain.value?.domain,
-            flow: currentMail.value?.to,
-        }
-        const text = candidates[activeView.value] || window.location.href
-        try {
-            await navigator.clipboard.writeText(text)
-            showSuccess(t('copied'))
-        } catch (error) {
-            showError(error?.message || t('copyFailed'))
-        }
-    }
-
-    const copyText = async (text) => {
-        if (!text) {
-            showWarning(t('nothingToCopy'))
-            return
-        }
-        try {
-            await navigator.clipboard.writeText(text)
-            showSuccess(t('copied'))
-        } catch (error) {
-            showError(error?.message || t('copyFailed'))
-        }
-    }
+    const copyText = useCopyText()
 
     const deleteMailRows = async (rows, scopeLabel = t('scopeSelectedMails')) => {
         if (!showAdminPage.value) {
@@ -260,7 +234,7 @@ export const useAdminConsoleActions = ({
             }
             syncMailQueryToRoute({ mailId: ui.selected.flow || undefined })
         } catch (error) {
-            showError(error?.message || t('deleteInterrupted', { count: deleted }))
+            showError(errorMessage(error))
             await refreshAll()
         } finally {
             actionBusy.value = ''
@@ -324,7 +298,7 @@ export const useAdminConsoleActions = ({
             showSuccess(read ? t('markedMailsRead', { count: updated }) : t('markedMailsUnread', { count: updated }))
         } catch (error) {
             interrupted = true
-            showError(error?.message || t('markReadPartialFailed', { count: updated }))
+            showError(errorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -342,19 +316,14 @@ export const useAdminConsoleActions = ({
         }
         actionBusy.value = 'mail-export'
         try {
-            const JSZipModule = await import('jszip')
-            const JSZip = JSZipModule.default || JSZipModule
-            const zip = new JSZip()
+            const mails = []
             for (const target of targets) {
                 const detail = target.raw ? target : await adminApi.getMail(target.sourceId)
-                const rawContent = detail?.raw || detail?.message || ''
-                zip.file(`${target.sourceId}.eml`, rawContent)
+                mails.push({ id: target.sourceId, raw: detail.raw })
             }
-            const blob = await zip.generateAsync({ type: 'blob' })
-            saveBlob(blob, `admin-mails-${new Date().toISOString().replace(/[:.]/g, '-')}.zip`)
-            showSuccess(t('exportedMails', { count: targets.length }))
+            await downloadMailsZip(mails, 'admin-mails')
         } catch (error) {
-            showError(error?.message || t('exportFailed'))
+            showError(errorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -391,7 +360,7 @@ export const useAdminConsoleActions = ({
         try {
             await task()
         } catch (error) {
-            showError(error?.message || t('actionFailed', { action: label }))
+            showError(errorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -434,7 +403,7 @@ export const useAdminConsoleActions = ({
             )
             showSuccess(t('addressCreated'))
         } catch (error) {
-            showError(error?.message || t('createAddressFailed'))
+            showError(errorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -465,7 +434,7 @@ export const useAdminConsoleActions = ({
             )
             showSuccess(t('sharePackageCreated'))
         } catch (error) {
-            showError(error?.message || t('createSharePackageFailed'))
+            showError(errorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -516,7 +485,7 @@ export const useAdminConsoleActions = ({
         try {
             impact = await adminApi.getDomainImpact(row.sourceId)
         } catch (error) {
-            showError(error?.message || t('disableImpactCheckFailed'))
+            showError(errorMessage(error))
             return
         } finally {
             actionBusy.value = ''
@@ -544,7 +513,7 @@ export const useAdminConsoleActions = ({
             await refreshAll()
             showSuccess(t('domainDisabled', { domain: row.domain }))
         } catch (error) {
-            showError(error?.message || t('disableDomainFailed'))
+            showError(errorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -670,7 +639,7 @@ export const useAdminConsoleActions = ({
             }
             await refreshAll()
         } catch (error) {
-            showError(error?.message || t('domainRouteCheckFailed'))
+            showError(errorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -695,7 +664,7 @@ export const useAdminConsoleActions = ({
             const result = await adminApi.getDomainImpact(row.sourceId)
             showSuccess(t('disableImpact', { addressCount: result?.address_count ?? 0, mailCount: result?.mail_count ?? 0 }))
         } catch (error) {
-            showError(error?.message || t('disableImpactCheckFailed'))
+            showError(errorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -859,7 +828,7 @@ export const useAdminConsoleActions = ({
             }
             domainActivationOpen.value = false
         } catch (error) {
-            showError(error?.message || t('createDomainFailed'))
+            showError(errorMessage(error))
         } finally {
             domainActivationBusy.value = false
             actionBusy.value = ''
@@ -882,7 +851,7 @@ export const useAdminConsoleActions = ({
             const dbState = opsRows.value[1]?.status || dbVersionLabel.value
             showSuccess(t('healthCheckDone', { worker: apiState, database: dbState }))
         } catch (error) {
-            showError(error?.message || t('healthCheckFailed'))
+            showError(errorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -909,10 +878,6 @@ export const useAdminConsoleActions = ({
                 mode: undefined,
             }, ['item'])
             showSuccess(t('filtersCleared'))
-            return
-        }
-        if (type === 'copy') {
-            await copyCurrent()
             return
         }
         if (type === 'delete' && activeView.value === 'flow') {
@@ -1007,7 +972,7 @@ export const useAdminConsoleActions = ({
         showWarning(t('unsupportedAction'))
     }
 
-    const resolveErrorMessage = (error, defaultMsg) => {
+    const resolveErrorMessage = (error) => {
         const code = String(error?.data?.error || error?.message || '')
         if (code.includes('admin_current_actor_protected')) {
             return t('actorProtectedConflict')
@@ -1015,7 +980,7 @@ export const useAdminConsoleActions = ({
         if (code.includes('admin_last_role_holder_protected')) {
             return t('lastAdminProtectedConflict')
         }
-        return error?.message || defaultMsg
+        return errorMessage(error)
     }
 
     const createUserAction = async () => {
@@ -1050,7 +1015,7 @@ export const useAdminConsoleActions = ({
             else await refreshAll()
         } catch (error) {
             userCreateForm.password = ''
-            showError(resolveErrorMessage(error, t('createUserFailed')))
+            showError(resolveErrorMessage(error))
         } finally {
             userCreateForm.password = ''
             actionBusy.value = ''
@@ -1084,7 +1049,7 @@ export const useAdminConsoleActions = ({
             else await refreshAll()
         } catch (error) {
             userResetPasswordForm.password = ''
-            showError(resolveErrorMessage(error, t('resetPasswordFailed')))
+            showError(resolveErrorMessage(error))
         } finally {
             userResetPasswordForm.password = ''
             actionBusy.value = ''
@@ -1110,7 +1075,7 @@ export const useAdminConsoleActions = ({
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
         } catch (error) {
-            showError(resolveErrorMessage(error, t('updateRoleFailed')))
+            showError(resolveErrorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -1146,7 +1111,7 @@ export const useAdminConsoleActions = ({
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
         } catch (error) {
-            showError(resolveErrorMessage(error, t('deleteUserFailed')))
+            showError(resolveErrorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -1210,7 +1175,7 @@ export const useAdminConsoleActions = ({
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
         } catch (error) {
-            showError(resolveErrorMessage(error, t('bindAddressFailed')))
+            showError(resolveErrorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -1235,7 +1200,7 @@ export const useAdminConsoleActions = ({
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
         } catch (error) {
-            showError(resolveErrorMessage(error, t('unbindAddressFailed')))
+            showError(resolveErrorMessage(error))
         } finally {
             actionBusy.value = ''
         }

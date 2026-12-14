@@ -1,17 +1,18 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { ref, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute, useRouter } from 'vue-router';
-import { useMessage } from 'naive-ui';
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api';
 import { consumeOAuthAttempt } from '../../security/oauth-state';
 import { getRouterPathWithLang } from '../../utils';
+import { errorMessage } from '../../utils/api-error';
 
 const { userJwt } = useGlobalState()
 
-const message = useMessage();
+const message = useToast();
 const route = useRoute()
 const router = useRouter()
 const errorInfo = ref('')
@@ -54,7 +55,7 @@ onMounted(async () => {
         await router.replace(getRouterPathWithLang('/user', locale.value));
     } catch (error) {
         console.error(error);
-        fail(error.message || t('loginFailed'));
+        fail(errorMessage(error));
     }
 });
 </script>

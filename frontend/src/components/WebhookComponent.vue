@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -23,7 +24,7 @@ const props = defineProps({
 })
 
 // @ts-ignore
-const message = useMessage()
+const message = useToast()
 
 const { t } = useScopedI18n('components.WebhookComponent')
 

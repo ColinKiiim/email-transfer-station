@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
@@ -15,7 +16,7 @@ import Login from '../common/Login.vue';
 
 const { jwt, telegramApp } = useGlobalState()
 // @ts-ignore
-const message = useMessage()
+const message = useToast()
 
 const { t } = useScopedI18n('views.index.TelegramAddress')
 const { t: tc } = useScopedI18n('utils.confirm')

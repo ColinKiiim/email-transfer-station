@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import { ref, h, computed, watch } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
@@ -14,7 +15,7 @@ import Login from '../common/Login.vue';
 
 const { jwt } = useGlobalState()
 // @ts-ignore
-const message = useMessage()
+const message = useToast()
 
 const { t } = useScopedI18n('views.index.LocalAddress')
 const { t: tc } = useScopedI18n('utils.confirm')

@@ -1,4 +1,5 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { computed, defineAsyncComponent, watch } from 'vue'
 import { useStorage } from '@vueuse/core'
@@ -14,7 +15,6 @@ import AppShell from '../components/AppShell.vue';
 import AppUtilityMenu from '../components/AppUtilityMenu.vue';
 import ProductSurfaceLinks from '../components/ProductSurfaceLinks.vue';
 import AccessMailWorkbench from '../components/AccessMailWorkbench.vue';
-import { getRouterPathWithLang } from '../utils';
 import SendBox from '../components/SendBox.vue';
 import AutoReply from './index/AutoReply.vue';
 import AccountSettings from './index/AccountSettings.vue';
@@ -23,8 +23,8 @@ import Attachment from './index/Attachment.vue';
 import About from './common/About.vue';
 import SimpleIndex from './index/SimpleIndex.vue';
 
-const { loading, settings, openSettings, indexTab, useSimpleIndex, isTelegram, showAdminPage } = useGlobalState()
-const message = useMessage()
+const { loading, settings, openSettings, indexTab, useSimpleIndex } = useGlobalState()
+const message = useToast()
 const route = useRoute()
 
 
@@ -34,7 +34,7 @@ const SendMail = defineAsyncComponent(() => {
     .finally(() => loading.value = false);
 });
 
-const { t, locale } = useScopedI18n('views.Index')
+const { t } = useScopedI18n('views.Index')
 
 // Signed-in address mailbox: same shell and navigation pattern as /user and /admin.
 const navIcons = {
@@ -75,10 +75,6 @@ const availableTabs = computed(() => navGroups.value.flatMap((group) => group.it
 const activeTab = computed(() => (availableTabs.value.includes(indexTab.value) ? indexTab.value : 'mailbox'))
 const pageTitle = computed(() => navGroups.value.flatMap((group) => group.items).find((item) => item.id === activeTab.value)?.label || '')
 const sidebarCollapsed = useStorage('ets-index-sidebar-collapsed', false)
-const surfaceItems = computed(() => [
-  ...(!isTelegram.value ? [{ id: 'user', label: t('user'), to: getRouterPathWithLang('/user', locale.value) }] : []),
-  ...(showAdminPage.value ? [{ id: 'admin', label: t('admin'), to: getRouterPathWithLang('/admin', locale.value) }] : []),
-])
 
 const fetchMailData = async (limit, offset) => {
   return await api.fetch(`/api/mails?limit=${limit}&offset=${offset}`);
@@ -161,7 +157,7 @@ watch(
     </template>
 
     <template #actions>
-      <ProductSurfaceLinks :items="surfaceItems" :aria-label="t('surfaceLinksLabel')" />
+      <ProductSurfaceLinks current="home" />
       <button class="shell-btn is-icon" type="button" :aria-label="t('enterSimpleMode')" :title="t('enterSimpleMode')"
         @click="useSimpleIndex = true">
         <svg viewBox="0 0 24 24" aria-hidden="true">

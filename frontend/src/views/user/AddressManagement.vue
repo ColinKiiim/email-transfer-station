@@ -1,9 +1,10 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import { ref, h, onMounted, computed, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router';
-import { NButton, useMessage } from 'naive-ui'
+import { NButton } from 'naive-ui'
 import ConfirmTapButton from '../../components/ConfirmTapButton.vue'
 
 import { useGlobalState } from '../../store'
@@ -18,7 +19,7 @@ defineProps({
 })
 
 const { jwt, userSettings, loading } = useGlobalState()
-const message = useMessage()
+const message = useToast()
 const router = useRouter()
 
 const { locale, t } = useScopedI18n('views.user.AddressManagement')

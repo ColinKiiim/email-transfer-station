@@ -1,14 +1,15 @@
 <script setup>
+import { useCopyText } from '@/utils/clipboard'
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { api } from '../api'
 
 const route = useRoute()
 const { t } = useScopedI18n('views.AuthenticatorShare')
-const message = useMessage()
+const message = useToast()
 const item = ref(null)
 const expiresAt = ref('')
 const now = ref(Date.now())
@@ -43,14 +44,11 @@ const load = () => {
 const refresh = () => load().catch((error) => {
     if (disposed) return
     item.value = null
-    message.error(error.message || t('invalid'))
+    message.error(errorMessage(error))
 })
 
-const copy = async () => {
-    if (!item.value?.code) return
-    await navigator.clipboard.writeText(item.value.code)
-    message.success(t('copied'))
-}
+const copyText = useCopyText()
+const copy = () => copyText(item.value?.code)
 
 const save = async () => {
     try {

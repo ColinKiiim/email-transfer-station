@@ -1,14 +1,14 @@
 <script setup>
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import { useScopedI18n } from '@/i18n/app'
 import { onMounted, ref } from 'vue'
-import { useMessage } from 'naive-ui'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import SettingsCardShell from '../../components/SettingsCardShell.vue'
 
-const message = useMessage()
+const message = useToast()
 const sourcePrefix = ref("")
 const enableAutoReply = ref(false)
 const autoReplyMessage = ref("")

@@ -1,10 +1,10 @@
-﻿<script setup>
+<script setup>
+import { useCopyText } from '@/utils/clipboard'
+import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { onMounted, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
-import { useMessage } from 'naive-ui'
-import useClipboard from 'vue-clipboard3'
 import { Copy } from '@vicons/fa'
 
 import { useGlobalState } from '../store'
@@ -21,8 +21,7 @@ const props = defineProps({
     },
 })
 
-const message = useMessage()
-const { toClipboard } = useClipboard()
+const message = useToast()
 
 const {
     jwt, settings, userJwt, isTelegram, openSettings, telegramApp
@@ -195,14 +194,8 @@ const onAddressChange = async (value) => {
     }
 }
 
-const copy = async () => {
-    try {
-        await toClipboard(settings.value.address)
-        message.success(t('copied'));
-    } catch (e) {
-        message.error(errorMessage(e));
-    }
-}
+const copyText = useCopyText()
+const copy = () => copyText(settings.value.address)
 
 onMounted(async () => {
     await refreshAddressOptions();

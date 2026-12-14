@@ -1,12 +1,11 @@
 <script setup>
+import { useCopyText } from '@/utils/clipboard'
 import { computed } from 'vue';
 import { useScopedI18n } from '@/i18n/app';
 import { ContentCopyOutlined, LinkRound, CodeRound } from '@vicons/material';
-import { useMessage } from 'naive-ui';
 import { useGlobalState } from '../store';
 import { normalizeExternalHttpUrl } from '../security/safe-html';
 
-const message = useMessage();
 const { isDark } = useGlobalState();
 
 // Dark mode: use Gmail's softer blue (#A8C7FA) for better readability
@@ -98,14 +97,8 @@ const displayText = computed(() => {
   return aiExtract.value.result_text || aiExtract.value.result;
 });
 
-const copyToClipboard = async () => {
-  try {
-    await navigator.clipboard.writeText(aiExtract.value.result);
-    message.success(t('copySuccess'));
-  } catch (e) {
-    message.error(t('copyFailed'));
-  }
-};
+const copyText = useCopyText()
+const copyToClipboard = () => copyText(aiExtract.value.result)
 
 const openLink = () => {
   if (safeLink.value) {

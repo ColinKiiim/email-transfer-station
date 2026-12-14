@@ -1,4 +1,5 @@
-﻿<script setup>
+<script setup>
+import { useToast } from '@/utils/toast'
 import { computed, onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
@@ -7,7 +8,7 @@ import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import UserLogin from './UserLogin.vue'
 
-const message = useMessage()
+const message = useToast()
 const router = useRouter()
 
 const {

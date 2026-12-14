@@ -14,11 +14,6 @@ import { getRouterPathWithLang } from '../utils'
 const route = useRoute()
 const { t, locale } = useScopedI18n('views.TokenInbox')
 const homePath = computed(() => getRouterPathWithLang('/', locale.value))
-const userPath = computed(() => getRouterPathWithLang('/user', locale.value))
-const surfaceItems = computed(() => [
-  { id: 'home', label: t('backToHome'), to: homePath.value },
-  { id: 'user', label: t('goToUserPortal'), to: userPath.value },
-])
 
 const shareJwt = ref('')
 const address = ref('')
@@ -87,7 +82,7 @@ onMounted(resolveToken)
 <template>
   <AppShell class="token-shell" :brand-context="t('brandContext')">
     <template #actions>
-      <ProductSurfaceLinks :items="surfaceItems" :aria-label="t('surfaceLinksLabel')" />
+      <ProductSurfaceLinks />
       <AppUtilityMenu mail-options />
     </template>
 
