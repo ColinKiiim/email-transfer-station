@@ -68,12 +68,7 @@ export const normalizeAdminMailRows = (rows = []) => (Array.isArray(rows) ? rows
         subject,
         size: row.raw ? `${(String(row.raw).length / 1024).toFixed(1)} KB` : '-',
         result: address === '-' ? t('unknownAddress') : t('saved'),
-        // Semantic companions to `result`. Filtering, conditional rendering and
-        // badge colour must key off these, never off the display string, so
-        // translating the label cannot change behaviour.
-        resultKey: address === '-' ? 'unknown' : 'saved',
-        resultTone: address === '-' ? 'danger' : 'ok',
-        isSaved: address !== '-',
+        // Filters key off these stable tokens, never off the translated `result`.
         statusTokens: [
             address === '-' ? 'unknown' : 'saved',
             unread === true ? 'unread' : '',

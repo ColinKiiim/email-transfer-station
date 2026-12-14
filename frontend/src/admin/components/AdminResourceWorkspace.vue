@@ -152,9 +152,6 @@ const isPrimaryPanel = (panel) => (
                     <div>
                         <h2>{{ t('recentActivity') }}</h2>
                     </div>
-                    <button class="btn small" type="button" @click="actions.setView('flow')">
-                        {{ t('openFlow') }}
-                    </button>
                 </div>
                 <div class="table-wrap">
                     <table v-if="recentMails.length">
@@ -164,7 +161,6 @@ const isPrimaryPanel = (panel) => (
                                 <th>{{ t('tableSender') }}</th>
                                 <th>{{ t('tableRecipient') }}</th>
                                 <th>{{ t('tableSubject') }}</th>
-                                <th class="text-right">{{ t('tableStatus') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -174,12 +170,6 @@ const isPrimaryPanel = (panel) => (
                                 <td class="mono cell-truncate" :title="mail.sender">{{ mail.sender || '-' }}</td>
                                 <td class="cell-truncate" :title="mail.to"><strong>{{ mail.to || '-' }}</strong></td>
                                 <td class="cell-truncate">{{ mail.subject || t('noSubject') }}</td>
-                                <td class="text-right">
-                                    <span class="badge" :class="'badge-' + (statusClass(mail.resultTone || mail.result))">
-                                        <span class="badge-dot" aria-hidden="true" />
-                                        <span>{{ mail.result || t('statusReceived') }}</span>
-                                    </span>
-                                </td>
                             </tr>
                         </tbody>
                     </table>

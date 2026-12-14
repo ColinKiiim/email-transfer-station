@@ -2538,17 +2538,9 @@ export const MESSAGE_REGISTRY = {
       "en": "Subject",
       "zh": "主题"
     },
-    "tableStatus": {
-      "en": "Status",
-      "zh": "状态"
-    },
     "noSubject": {
       "en": "(No subject)",
       "zh": "(无主题)"
-    },
-    "statusReceived": {
-      "en": "Received",
-      "zh": "已接收"
     },
     "workerStatus": {
       "en": "Service status",
