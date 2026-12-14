@@ -2710,10 +2710,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Manage addresses",
       "zh": "绑定地址"
     },
-    "deleteUser": {
-      "en": "Delete user",
-      "zh": "删除用户"
-    },
     "delete": {
       "en": "Delete",
       "zh": "删除"
@@ -2729,10 +2725,6 @@ export const MESSAGE_REGISTRY = {
     "clearInbox": {
       "en": "Clear inbox",
       "zh": "清空"
-    },
-    "deleteAddress": {
-      "en": "Delete address",
-      "zh": "删除地址"
     },
     "recentActivity": {
       "en": "Recent mail",
@@ -3595,18 +3587,6 @@ export const MESSAGE_REGISTRY = {
     "verbReplace": { "en": "Replace", "zh": "替换" },
     "verbSetup": { "en": "Set up", "zh": "配置" },
     "verbRegenerate": { "en": "Regenerate", "zh": "重新生成" },
-    "copied": {
-      "en": "Copied to clipboard",
-      "zh": "已复制到剪贴板"
-    },
-    "copyFailed": {
-      "en": "Copy failed",
-      "zh": "复制失败"
-    },
-    "nothingToCopy": {
-      "en": "Nothing to copy",
-      "zh": "没有可复制内容"
-    },
     "scopeSelectedMails": {
       "en": "selected messages",
       "zh": "选中邮件"
