@@ -3599,10 +3599,6 @@ export const MESSAGE_REGISTRY = {
       "en": "current filter results",
       "zh": "当前筛选结果"
     },
-    "signInBeforeDelete": {
-      "en": "Sign in as an administrator first",
-      "zh": "请先登录管理员账号"
-    },
     "noProductionMailsToDelete": {
       "en": "No mail to delete",
       "zh": "没有可删除的邮件"
@@ -3643,10 +3639,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Select a message first",
       "zh": "请先选择一封邮件"
     },
-    "signInBeforeAction": {
-      "en": "Sign in as an administrator to run {action}",
-      "zh": "请先登录管理员账号再{action}"
-    },
     "busy": {
       "en": "Another action is in progress",
       "zh": "有操作正在进行，请稍候"
@@ -3654,10 +3646,6 @@ export const MESSAGE_REGISTRY = {
     "addressNameAndDomainRequired": {
       "en": "Enter an address name and select a domain",
       "zh": "请输入地址名并选择域名"
-    },
-    "labelCreateAddress": {
-      "en": "add address",
-      "zh": "新增地址"
     },
     "addressCreatedTitle": {
       "en": "Address created: {address}",
@@ -3675,10 +3663,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Select an address first",
       "zh": "请先选择一个地址"
     },
-    "labelCreateSharePackage": {
-      "en": "create share link",
-      "zh": "创建分享链接"
-    },
     "sharePackageCreatedTitle": {
       "en": "Share link created: {address}",
       "zh": "分享链接已创建：{address}"
@@ -3694,10 +3678,6 @@ export const MESSAGE_REGISTRY = {
     "addressNotProductionDelete": {
       "en": "This address isn't managed here, so it can't be deleted",
       "zh": "此地址不由本站管理，无法删除"
-    },
-    "labelDeleteAddress": {
-      "en": "delete address",
-      "zh": "删除地址"
     },
     "confirmDeleteAddress": {
       "en": "Delete {address} with its {mailCount} received and {sentCount} sent messages?",
@@ -3715,10 +3695,6 @@ export const MESSAGE_REGISTRY = {
       "en": "The current domain is not a managed record and cannot be disabled",
       "zh": "当前域名不是系统托管域名，无法停用"
     },
-    "labelDisableDomain": {
-      "en": "disable domain",
-      "zh": "停用域名"
-    },
     "confirmDisableDomain": {
       "en": "Disable {domain} ({addressCount} addresses, {mailCount} messages)?",
       "zh": "停用 {domain}（{addressCount} 个地址、{mailCount} 封邮件）？"
@@ -3735,10 +3711,6 @@ export const MESSAGE_REGISTRY = {
       "en": "This address isn't managed here, so its credential can't be shown",
       "zh": "此地址不由本站管理，无法查看凭证"
     },
-    "labelShowCredential": {
-      "en": "show address credential",
-      "zh": "显示地址凭证"
-    },
     "credentialTitle": {
       "en": "Address credential: {address}",
       "zh": "地址凭证：{address}"
@@ -3746,10 +3718,6 @@ export const MESSAGE_REGISTRY = {
     "addressNotProductionRotate": {
       "en": "This address isn't managed here, so its credential can't be rotated",
       "zh": "此地址不由本站管理，无法轮换凭证"
-    },
-    "labelRotateCredential": {
-      "en": "credential rotation",
-      "zh": "凭证轮换"
     },
     "confirmRotateCredential": {
       "en": "Rotate the credential for {address} and invalidate the old one?",
@@ -3767,10 +3735,6 @@ export const MESSAGE_REGISTRY = {
       "en": "This address isn't managed here, so its share links can't be revoked",
       "zh": "此地址不由本站管理，无法撤销分享链接"
     },
-    "labelRevokeSharePackages": {
-      "en": "revoke share links",
-      "zh": "撤销分享链接"
-    },
     "confirmRevokeSharePackages": {
       "en": "Revoke every share link for {address}?",
       "zh": "撤销 {address} 的全部分享链接？"
@@ -3786,10 +3750,6 @@ export const MESSAGE_REGISTRY = {
     "addressNotProductionClearInbox": {
       "en": "This address isn't managed here, so its inbox can't be cleared",
       "zh": "此地址不由本站管理，无法清空收件箱"
-    },
-    "labelClearInbox": {
-      "en": "clear address inbox",
-      "zh": "清空地址收件"
     },
     "confirmClearInbox": {
       "en": "Clear {count} messages from {address}?",
@@ -3807,10 +3767,6 @@ export const MESSAGE_REGISTRY = {
       "en": "This domain comes from public settings and can't be checked",
       "zh": "此域名来自公开设置，无法检查"
     },
-    "labelDomainRouteCheck": {
-      "en": "domain routing check",
-      "zh": "域名路由检查"
-    },
     "cloudflareRouteCheckDone": {
       "en": "Cloudflare routing check finished: {count} rules",
       "zh": "Cloudflare 路由检查完成：{count} 条规则"
@@ -3822,10 +3778,6 @@ export const MESSAGE_REGISTRY = {
     "domainFromPublicSettingsImpact": {
       "en": "This domain comes from public settings, so the impact can't be calculated",
       "zh": "此域名来自公开设置，无法计算停用影响"
-    },
-    "signInBeforeImpactCheck": {
-      "en": "Sign in as an administrator to check the impact",
-      "zh": "请先登录管理员账号再检查停用影响"
     },
     "disableImpact": {
       "en": "Disable impact: {addressCount} addresses, {mailCount} messages",
@@ -3846,10 +3798,6 @@ export const MESSAGE_REGISTRY = {
     "domainNotManagedVerifyCheck": {
       "en": "The current domain is not a managed record, so verification cannot be checked",
       "zh": "当前域名不是系统托管记录，无法检查验证"
-    },
-    "labelCheckVerification": {
-      "en": "domain verification check",
-      "zh": "检查域名验证"
     },
     "verificationMailNotReceived": {
       "en": "No verification message received yet: {address}",
@@ -3875,10 +3823,6 @@ export const MESSAGE_REGISTRY = {
       "en": "The current domain is not in Cloudflare Email Routing mode",
       "zh": "当前域名不是 Cloudflare Email Routing 模式"
     },
-    "labelCloudflareSetup": {
-      "en": "Cloudflare automatic setup",
-      "zh": "Cloudflare 自动配置"
-    },
     "confirmCloudflareSetup": {
       "en": "Set up mail receiving for {domain} in Cloudflare?",
       "zh": "在 Cloudflare 为 {domain} 配置收信？"
@@ -3886,10 +3830,6 @@ export const MESSAGE_REGISTRY = {
     "domainRequired": {
       "en": "Enter a domain",
       "zh": "请输入域名"
-    },
-    "labelCreateDomain": {
-      "en": "add receiving domain",
-      "zh": "新增接收域"
     },
     "domainCreatedNotFound": {
       "en": "The domain was created, but no record was found after refreshing",
@@ -3902,10 +3842,6 @@ export const MESSAGE_REGISTRY = {
     "improvmxCollectorReady": {
       "en": "ImprovMX collector created: {address}",
       "zh": "ImprovMX collector 已生成：{address}"
-    },
-    "signInBeforeHealthCheck": {
-      "en": "Sign in as an administrator to run a health check",
-      "zh": "请先登录管理员账号再执行健康检查"
     },
     "healthCheckDone": {
       "en": "Health check finished: Worker {worker}, D1 {database}",
@@ -3930,10 +3866,6 @@ export const MESSAGE_REGISTRY = {
     "cloudflareConfiguredStartVerification": {
       "en": "Cloudflare is configured; start domain verification",
       "zh": "Cloudflare 已配置，请开始域名验证"
-    },
-    "labelStartDomainVerification": {
-      "en": "start domain verification",
-      "zh": "开始域名验证"
     },
     "cloudflareConfiguredSendTest": {
       "en": "Cloudflare is configured; send a test message to {target}, then check verification",
@@ -3994,30 +3926,6 @@ export const MESSAGE_REGISTRY = {
     "lastAdminProtectedConflict": {
       "en": "Cannot demote or delete the last administrator",
       "zh": "无法降级或删除最后一名管理员"
-    },
-    "labelCreateUser": {
-      "en": "create user",
-      "zh": "创建用户"
-    },
-    "labelDeleteUser": {
-      "en": "delete user",
-      "zh": "删除用户"
-    },
-    "labelResetPassword": {
-      "en": "reset password",
-      "zh": "重置密码"
-    },
-    "labelUpdateRole": {
-      "en": "update role",
-      "zh": "变更角色"
-    },
-    "labelBindAddress": {
-      "en": "bind address",
-      "zh": "绑定地址"
-    },
-    "labelUnbindAddress": {
-      "en": "unbind address",
-      "zh": "解绑地址"
     },
     "darkMode": {
       "en": "Dark mode",

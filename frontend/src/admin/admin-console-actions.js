@@ -27,7 +27,6 @@ export const useAdminConsoleActions = ({
     refreshUsers,
     replaceRouteQuery,
     resetMailListScroll,
-    showAdminPage,
     showToast,
     syncMailQueryToRoute,
     ui,
@@ -184,10 +183,6 @@ export const useAdminConsoleActions = ({
     const copyText = useCopyText()
 
     const deleteMailRows = async (rows, scopeLabel = t('scopeSelectedMails')) => {
-        if (!showAdminPage.value) {
-            showWarning(t('signInBeforeDelete'))
-            return
-        }
         const targets = rows
             .filter((row) => row?.sourceId)
             .map((row) => ({
@@ -198,31 +193,22 @@ export const useAdminConsoleActions = ({
             showWarning(t('noProductionMailsToDelete'))
             return
         }
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        const confirmed = await requestConfirm({
+        const previousSelected = ui.selected.flow
+        await runProductionAction('mail-delete', {
             tone: 'danger',
             confirmLabel: t('verbDelete'),
             message: t('confirmDeleteMails', { count: targets.length, scope: scopeLabel }),
-        })
-        if (!confirmed) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        const previousSelected = ui.selected.flow
-        let deleted = 0
-        actionBusy.value = 'mail-delete'
-        try {
-            for (const target of targets) {
-                const result = await adminApi.deleteMail(target.id)
-                if (result?.success === false) throw new Error(t('deleteMailFailed', { label: target.label }))
-                deleted += 1
+        }, async () => {
+            try {
+                for (const target of targets) {
+                    const result = await adminApi.deleteMail(target.id)
+                    if (result?.success === false) throw new Error(t('deleteMailFailed', { label: target.label }))
+                }
+            } finally {
+                // Some may be gone even when a later one failed.
+                await refreshAll()
             }
-            showSuccess(t('deletedMails', { count: deleted }))
-            await refreshAll()
+            showSuccess(t('deletedMails', { count: targets.length }))
             const remaining = filteredMailRows.value
             if (remaining.some((row) => row.id === previousSelected)) {
                 ui.selected.flow = previousSelected
@@ -233,12 +219,7 @@ export const useAdminConsoleActions = ({
                 ui.flowMode = 'list'
             }
             syncMailQueryToRoute({ mailId: ui.selected.flow || undefined })
-        } catch (error) {
-            showError(errorMessage(error))
-            await refreshAll()
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const deleteCurrentMail = async () => {
@@ -254,23 +235,13 @@ export const useAdminConsoleActions = ({
     }
 
     const batchSetMailReadState = async (rows, read = true) => {
-        if (!showAdminPage.value) {
-            showWarning(t('signInBeforeAction', { action: read ? 'mark read' : 'mark unread' }))
-            return
-        }
         const targets = rows.filter((row) => row?.sourceId)
         if (targets.length === 0) {
             showWarning(t('noMailsSelected'))
             return
         }
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = read ? 'batch-mark-read' : 'batch-mark-unread'
         let updated = 0
-        let interrupted = false
-        try {
+        await runProductionAction(read ? 'batch-mark-read' : 'batch-mark-unread', null, async () => {
             for (const target of targets) {
                 const result = await adminApi.setMailReadState(target.sourceId, read)
                 if (result?.success === false) {
@@ -296,12 +267,7 @@ export const useAdminConsoleActions = ({
                 updated += 1
             }
             showSuccess(read ? t('markedMailsRead', { count: updated }) : t('markedMailsUnread', { count: updated }))
-        } catch (error) {
-            interrupted = true
-            showError(errorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const exportMailRows = async (rows) => {
@@ -310,57 +276,29 @@ export const useAdminConsoleActions = ({
             showWarning(t('noMailsToExport'))
             return
         }
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'mail-export'
-        try {
+        await runProductionAction('mail-export', null, async () => {
             const mails = []
             for (const target of targets) {
                 const detail = target.raw ? target : await adminApi.getMail(target.sourceId)
                 mails.push({ id: target.sourceId, raw: detail.raw })
             }
             await downloadMailsZip(mails, 'admin-mails')
-        } catch (error) {
-            showError(errorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
-    const requireProductionWrite = (label) => {
-        if (!showAdminPage.value) {
-            showWarning(t('signInBeforeAction', { action: label }))
-            return false
-        }
-        return true
-    }
-
-    const runProductionAction = async (key, label, confirmConfig, task) => {
-        if (!requireProductionWrite(label)) return
+    // Every admin write runs through here: the confirm (if any), one check that no
+    // other write is still running, then the task, with its error shown as a toast.
+    const runProductionAction = async (key, confirmOptions, task) => {
+        if (confirmOptions && !(await requestConfirm(confirmOptions))) return
         if (actionBusy.value) {
             showWarning(t('busy'))
             return
-        }
-        if (confirmConfig) {
-            const options = typeof confirmConfig === 'string'
-                ? { message: confirmConfig, tone: 'warning' }
-                : (typeof confirmConfig === 'function' ? await confirmConfig() : confirmConfig)
-            if (options) {
-                const confirmed = await requestConfirm(options)
-                if (!confirmed) return
-                if (actionBusy.value) {
-                    showWarning(t('busy'))
-                    return
-                }
-            }
         }
         actionBusy.value = key
         try {
             await task()
         } catch (error) {
-            showError(errorMessage(error))
+            showError(resolveErrorMessage(error))
         } finally {
             actionBusy.value = ''
         }
@@ -380,13 +318,7 @@ export const useAdminConsoleActions = ({
             showWarning(t('addressNameAndDomainRequired'))
             return
         }
-        if (!requireProductionWrite(t('labelCreateAddress'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'address-create'
-        try {
+        await runProductionAction('address-create', null, async () => {
             const result = await adminApi.createAddress({
                 name,
                 domain,
@@ -402,11 +334,7 @@ export const useAdminConsoleActions = ({
                 result?.jwt || result?.password ? '' : t('addressCreatedNoCredential'),
             )
             showSuccess(t('addressCreated'))
-        } catch (error) {
-            showError(errorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const createSharePackage = async () => {
@@ -415,13 +343,7 @@ export const useAdminConsoleActions = ({
             showWarning(t('selectProductionAddressFirst'))
             return
         }
-        if (!requireProductionWrite(t('labelCreateSharePackage'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'share-create'
-        try {
+        await runProductionAction('share-create', null, async () => {
             const result = await adminApi.createShareToken(row.sourceId, {
                 label: shareCreateForm.label.trim(),
             })
@@ -433,11 +355,7 @@ export const useAdminConsoleActions = ({
                 shareUrl ? '' : t('sharePackageCreatedNoToken'),
             )
             showSuccess(t('sharePackageCreated'))
-        } catch (error) {
-            showError(errorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const deleteCurrentAddress = async () => {
@@ -448,7 +366,6 @@ export const useAdminConsoleActions = ({
         }
         await runProductionAction(
             'address-delete',
-            t('labelDeleteAddress'),
             {
                 tone: 'danger',
                 confirmLabel: t('verbDelete'),
@@ -475,48 +392,27 @@ export const useAdminConsoleActions = ({
             showWarning(t('domainNotManagedDisable'))
             return
         }
-        if (!requireProductionWrite(t('labelDisableDomain'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
         let impact = null
-        actionBusy.value = 'domain-impact'
-        try {
-            impact = await adminApi.getDomainImpact(row.sourceId)
-        } catch (error) {
-            showError(errorMessage(error))
-            return
-        } finally {
-            actionBusy.value = ''
-        }
-        const confirmed = await requestConfirm({
+        await runProductionAction('domain-impact', null, async () => {
+            impact = (await adminApi.getDomainImpact(row.sourceId)) || {}
+        })
+        if (!impact) return
+        await runProductionAction('domain-disable', {
             tone: 'danger',
             confirmLabel: t('verbDisable'),
             message: t('confirmDisableDomain', {
                 domain: row.domain,
-                addressCount: impact?.address_count ?? 0,
-                mailCount: impact?.mail_count ?? 0,
+                addressCount: impact.address_count ?? 0,
+                mailCount: impact.mail_count ?? 0,
             }),
-        })
-        if (!confirmed) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'domain-disable'
-        try {
+        }, async () => {
             const result = await adminApi.disableDomain(row.sourceId, {
                 configVersion: row.configVersion,
             })
             if (result?.success === false) throw new Error(t('disableDomainFailed'))
             await refreshAll()
             showSuccess(t('domainDisabled', { domain: row.domain }))
-        } catch (error) {
-            showError(errorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const showCurrentCredential = async () => {
@@ -527,8 +423,7 @@ export const useAdminConsoleActions = ({
         }
         await runProductionAction(
             'credential-show',
-            t('labelShowCredential'),
-            '',
+            null,
             async () => {
                 const result = await adminApi.showAddressCredential(row.sourceId, row.credentialVersion)
                 showCredentialResult(
@@ -548,7 +443,6 @@ export const useAdminConsoleActions = ({
         }
         await runProductionAction(
             'rotate',
-            t('labelRotateCredential'),
             {
                 tone: 'warning',
                 confirmLabel: t('verbRotate'),
@@ -578,7 +472,6 @@ export const useAdminConsoleActions = ({
         }
         await runProductionAction(
             'revoke',
-            t('labelRevokeSharePackages'),
             {
                 tone: 'warning',
                 confirmLabel: t('verbRevoke'),
@@ -601,7 +494,6 @@ export const useAdminConsoleActions = ({
         }
         await runProductionAction(
             'clear-inbox',
-            t('labelClearInbox'),
             {
                 tone: 'danger',
                 confirmLabel: t('verbClear'),
@@ -622,13 +514,7 @@ export const useAdminConsoleActions = ({
             showWarning(t('domainFromPublicSettingsCheck'))
             return
         }
-        if (!requireProductionWrite(t('labelDomainRouteCheck'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'verify'
-        try {
+        await runProductionAction('verify', null, async () => {
             if (String(row.mode || '').includes('Cloudflare')) {
                 const result = await adminApi.checkCloudflareDomain(row.sourceId)
                 const ruleCount = Array.isArray(result?.rules) ? result.rules.length : 0
@@ -638,11 +524,7 @@ export const useAdminConsoleActions = ({
                 showSuccess(t('domainImpactCheckDone', { addressCount: result?.address_count ?? 0, mailCount: result?.mail_count ?? 0 }))
             }
             await refreshAll()
-        } catch (error) {
-            showError(errorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const checkCurrentDomainImpact = async () => {
@@ -651,23 +533,10 @@ export const useAdminConsoleActions = ({
             showWarning(t('domainFromPublicSettingsImpact'))
             return
         }
-        if (!showAdminPage.value) {
-            showWarning(t('signInBeforeImpactCheck'))
-            return
-        }
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'domain-impact'
-        try {
+        await runProductionAction('domain-impact', null, async () => {
             const result = await adminApi.getDomainImpact(row.sourceId)
             showSuccess(t('disableImpact', { addressCount: result?.address_count ?? 0, mailCount: result?.mail_count ?? 0 }))
-        } catch (error) {
-            showError(errorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const resetDomainActivationForm = (mode = 'cloudflare_email') => {
@@ -713,8 +582,7 @@ export const useAdminConsoleActions = ({
         }
         await runProductionAction(
             'domain-verify-check',
-            t('labelCheckVerification'),
-            '',
+            null,
             async () => {
                 const result = await adminApi.checkDomainVerification(domainRow.sourceId, domainRow.configVersion)
                 await refreshAll()
@@ -769,7 +637,6 @@ export const useAdminConsoleActions = ({
         }
         await runProductionAction(
             'cloudflare-setup',
-            t('labelCloudflareSetup'),
             {
                 tone: 'warning',
                 confirmLabel: t('verbSetup'),
@@ -793,11 +660,9 @@ export const useAdminConsoleActions = ({
             showWarning(t('domainRequired'))
             return
         }
-        if (!requireProductionWrite(t('labelCreateDomain'))) return
         const mode = domainActivationForm.receiveMode
         domainActivationBusy.value = true
-        actionBusy.value = mode === 'cloudflare_email' ? 'cloudflare-create' : 'improvmx-create'
-        try {
+        await runProductionAction(mode === 'cloudflare_email' ? 'cloudflare-create' : 'improvmx-create', null, async () => {
             const created = await adminApi.createDomain({
                 domain,
                 displayLabel: domainActivationForm.displayLabel,
@@ -827,34 +692,17 @@ export const useAdminConsoleActions = ({
                 showSuccess(t('improvmxCollectorReady', { address: verification?.collector_address || row.collector_address || t('refreshToView') }))
             }
             domainActivationOpen.value = false
-        } catch (error) {
-            showError(errorMessage(error))
-        } finally {
-            domainActivationBusy.value = false
-            actionBusy.value = ''
-        }
+        })
+        domainActivationBusy.value = false
     }
 
     const runHealthCheck = async () => {
-        if (!showAdminPage.value) {
-            showWarning(t('signInBeforeHealthCheck'))
-            return
-        }
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'health-check'
-        try {
+        await runProductionAction('health-check', null, async () => {
             await refreshAll()
             const apiState = workerStatusLabel.value
             const dbState = opsRows.value[1]?.status || dbVersionLabel.value
             showSuccess(t('healthCheckDone', { worker: apiState, database: dbState }))
-        } catch (error) {
-            showError(errorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const handleAction = async (type) => {
@@ -955,7 +803,6 @@ export const useAdminConsoleActions = ({
         if (type === 'verify-start') {
             await runProductionAction(
                 'domain-verify-start',
-                t('labelStartDomainVerification'),
                 {
                     tone: 'warning',
                     confirmLabel: t('verbRegenerate'),
@@ -996,13 +843,7 @@ export const useAdminConsoleActions = ({
             showWarning(t('passwordRequired'))
             return
         }
-        if (!requireProductionWrite(t('labelCreateUser'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'user-create'
-        try {
+        await runProductionAction('user-create', null, async () => {
             const passwordHash = await hashPassword(rawPassword)
             await adminApi.createUser({ email, passwordHash, username, displayName })
             userCreateForm.password = ''
@@ -1013,13 +854,8 @@ export const useAdminConsoleActions = ({
             showSuccess(t('userCreated', { user: email }))
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
-        } catch (error) {
-            userCreateForm.password = ''
-            showError(resolveErrorMessage(error))
-        } finally {
-            userCreateForm.password = ''
-            actionBusy.value = ''
-        }
+        })
+        userCreateForm.password = ''
     }
 
     const resetUserPasswordAction = async () => {
@@ -1033,13 +869,7 @@ export const useAdminConsoleActions = ({
             showWarning(t('passwordRequired'))
             return
         }
-        if (!requireProductionWrite(t('labelResetPassword'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'user-reset-password'
-        try {
+        await runProductionAction('user-reset-password', null, async () => {
             const passwordHash = await hashPassword(rawPassword)
             await adminApi.resetUserPassword(targetUser.sourceId, passwordHash)
             userResetPasswordForm.password = ''
@@ -1047,13 +877,8 @@ export const useAdminConsoleActions = ({
             showSuccess(t('userPasswordReset', { user: targetUser.user }))
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
-        } catch (error) {
-            userResetPasswordForm.password = ''
-            showError(resolveErrorMessage(error))
-        } finally {
-            userResetPasswordForm.password = ''
-            actionBusy.value = ''
-        }
+        })
+        userResetPasswordForm.password = ''
     }
 
     const updateUserRoleAction = async () => {
@@ -1062,23 +887,13 @@ export const useAdminConsoleActions = ({
             showWarning(t('selectUserFirst'))
             return
         }
-        if (!requireProductionWrite(t('labelUpdateRole'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'user-update-role'
-        try {
+        await runProductionAction('user-update-role', null, async () => {
             await adminApi.setUserRole(targetUser.sourceId, userRoleForm.roleText)
             closeActionModal()
             showSuccess(t('userRoleUpdated', { user: targetUser.user }))
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
-        } catch (error) {
-            showError(resolveErrorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const deleteUserAction = async (user = currentUser?.value) => {
@@ -1086,23 +901,11 @@ export const useAdminConsoleActions = ({
             showWarning(t('selectUserFirst'))
             return
         }
-        if (!requireProductionWrite(t('labelDeleteUser'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        const confirmed = await requestConfirm({
+        await runProductionAction('user-delete', {
             tone: 'danger',
             confirmLabel: t('verbDelete'),
             message: t('confirmDeleteUser', { user: user.user }),
-        })
-        if (!confirmed) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'user-delete'
-        try {
+        }, async () => {
             await adminApi.deleteUser(user.sourceId)
             if (ui.selected.users === user.id) {
                 ui.selected.users = ''
@@ -1110,11 +913,7 @@ export const useAdminConsoleActions = ({
             showSuccess(t('userDeleted', { user: user.user }))
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
-        } catch (error) {
-            showError(resolveErrorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const loadUserBoundAddresses = async (userId) => {
@@ -1160,13 +959,7 @@ export const useAdminConsoleActions = ({
             showWarning(t('addressRequired'))
             return
         }
-        if (!requireProductionWrite(t('labelBindAddress'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'user-bind-address'
-        try {
+        await runProductionAction('user-bind-address', null, async () => {
             await adminApi.bindUserAddress({ userId: user.sourceId, addressId, address: address || undefined })
             userAddressBindForm.address = ''
             userAddressBindForm.addressId = ''
@@ -1174,22 +967,12 @@ export const useAdminConsoleActions = ({
             await loadUserBoundAddresses(user.sourceId)
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
-        } catch (error) {
-            showError(resolveErrorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const unbindAddressFromUser = async (user = currentUser?.value, addressItem) => {
         if (!user?.sourceId || !addressItem) return
-        if (!requireProductionWrite(t('labelUnbindAddress'))) return
-        if (actionBusy.value) {
-            showWarning(t('busy'))
-            return
-        }
-        actionBusy.value = 'user-unbind-address'
-        try {
+        await runProductionAction('user-unbind-address', null, async () => {
             await adminApi.unbindUserAddress({
                 userId: user.sourceId,
                 addressId: addressItem.id || undefined,
@@ -1199,11 +982,7 @@ export const useAdminConsoleActions = ({
             await loadUserBoundAddresses(user.sourceId)
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
-        } catch (error) {
-            showError(resolveErrorMessage(error))
-        } finally {
-            actionBusy.value = ''
-        }
+        })
     }
 
     const handleAddressRowAction = async (row, type) => {

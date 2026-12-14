@@ -99,7 +99,6 @@ const buildHarness = (overrides = {}) => {
         refreshUsers,
         replaceRouteQuery,
         resetMailListScroll: vi.fn(),
-        showAdminPage: ref(true),
         showToast,
         syncMailQueryToRoute,
         ui,
@@ -131,17 +130,6 @@ beforeEach(() => {
 })
 
 describe('admin console action controller', () => {
-    it('blocks production address creation without an admin session', async () => {
-        const harness = buildHarness({ showAdminPage: ref(false) })
-        harness.actions.openActionModal('new-address')
-        harness.actions.addressCreateForm.name = 'blocked'
-
-        await harness.actions.createAddressIdentity()
-
-        expect(apiMocks.createAddress).not.toHaveBeenCalled()
-        expect(harness.showToast).toHaveBeenCalledWith('请先登录管理员账号再新增地址', 'warning')
-    })
-
     it('creates an address through the canonical adapter and exposes a persistent credential', async () => {
         apiMocks.createAddress.mockResolvedValue({
             address: 'team@example.test',

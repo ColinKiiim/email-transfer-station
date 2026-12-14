@@ -868,7 +868,6 @@ const {
     refreshUsers,
     replaceRouteQuery,
     resetMailListScroll,
-    showAdminPage,
     showToast,
     syncMailQueryToRoute,
     ui,
