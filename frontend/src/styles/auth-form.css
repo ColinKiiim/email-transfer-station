@@ -1,0 +1,118 @@
+/* Sign-in and bind forms (Login, UserLogin, AdminLoginView): shared field, input and button styles.
+   Global so the form looks the same in any card; nested under .auth-form so page-wide input and button rules do not win. */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.auth-form .auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+}
+
+.auth-form .auth-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ets-text);
+  line-height: 1.3;
+}
+
+.auth-form .auth-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--ets-border);
+  border-radius: var(--ets-radius-md);
+  background: var(--ets-surface-sunken);
+  color: var(--ets-text);
+  font: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color var(--ets-motion-fast) ease, box-shadow var(--ets-motion-fast) ease;
+}
+
+.auth-form textarea.auth-input {
+  height: auto;
+  min-height: 80px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.auth-form .auth-input:focus {
+  outline: none;
+  border-color: var(--ets-focus-ring);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ets-focus-ring) 25%, transparent);
+}
+
+.auth-form .auth-submit-btn {
+  width: 100%;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: var(--ets-radius-md);
+  background: var(--ets-brand);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--ets-shadow-sm);
+  transition: background var(--ets-motion-fast) ease, transform 60ms ease, opacity var(--ets-motion-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .auth-form .auth-submit-btn:hover:not(:disabled) {
+    background: var(--ets-brand-hover);
+  }
+}
+
+.auth-form .auth-submit-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.auth-form .auth-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-aux-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.auth-aux-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  padding: 4px 8px;
+  color: var(--ets-brand);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: var(--ets-radius-sm);
+  transition: color var(--ets-motion-fast) ease, background var(--ets-motion-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .auth-aux-link:hover {
+    background: var(--ets-hover);
+    color: var(--ets-brand-hover);
+  }
+}

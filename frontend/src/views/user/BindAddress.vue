@@ -1,5 +1,4 @@
 <script setup>
-import { onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
@@ -9,9 +8,6 @@ import SettingsCardShell from '../../components/SettingsCardShell.vue'
 const { userSettings } = useGlobalState()
 
 const { t } = useScopedI18n('views.user.BindAddress')
-
-onMounted(async () => {
-})
 </script>
 
 <template>
