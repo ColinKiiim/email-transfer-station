@@ -1,12 +1,12 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { menuPositionFor, useDismissable } from '@/utils/dismissable'
 
 import { cellText, formatNumber, statusClass } from '../admin-formatters'
 import AdminEmptyState from './AdminEmptyState.vue'
 import AdminDomainDropdown from './AdminDomainDropdown.vue'
 import AdminRefreshButton from './AdminRefreshButton.vue'
+import RowActionMenu from './RowActionMenu.vue'
 
 const props = defineProps({
     model: { type: Object, required: true },
@@ -16,58 +16,34 @@ const props = defineProps({
 const { t: tCol } = useScopedI18n('admin.column')
 const { t } = useScopedI18n('admin.resource')
 
-const activeMenuAddressId = ref(null)
-const activeMenuDomainId = ref(null)
-const activeMenuUserId = ref(null)
+// Items for the "More" menu at the end of each row.
+const rowLocked = (row) => !row.sourceId || !!props.model.actionBusy
 
-const toggleAddressMenu = (addressId) => {
-    activeMenuDomainId.value = null
-    activeMenuUserId.value = null
-    activeMenuAddressId.value = activeMenuAddressId.value === addressId ? null : addressId
-}
+const userMenuItems = (row) => [
+    { label: t('resetPassword'), disabled: rowLocked(row), run: () => props.actions.handleUserRowAction(row, 'reset-password') },
+    { label: t('editRole'), disabled: rowLocked(row), run: () => props.actions.handleUserRowAction(row, 'edit-role') },
+    { label: t('delete'), danger: true, disabled: rowLocked(row), run: () => props.actions.handleUserRowAction(row, 'delete') },
+]
 
-const closeAddressMenu = () => {
-    activeMenuAddressId.value = null
-}
+const addressMenuItems = (row) => [
+    { label: t('showCredential'), disabled: rowLocked(row), run: () => props.actions.handleAddressRowAction(row, 'show-credential') },
+    { label: t('rotateCredential'), disabled: rowLocked(row), run: () => props.actions.handleAddressRowAction(row, 'rotate') },
+    { label: t('share'), disabled: rowLocked(row), run: () => props.actions.openSharePackage(row) },
+    { label: t('clearInbox'), disabled: rowLocked(row) || !row.mails, run: () => props.actions.handleAddressRowAction(row, 'clear-inbox') },
+    { label: t('delete'), danger: true, disabled: rowLocked(row), run: () => props.actions.handleAddressRowAction(row, 'delete-address') },
+]
 
-const toggleDomainMenu = (domainId) => {
-    activeMenuAddressId.value = null
-    activeMenuUserId.value = null
-    activeMenuDomainId.value = activeMenuDomainId.value === domainId ? null : domainId
-}
-
-const closeDomainMenu = () => {
-    activeMenuDomainId.value = null
-}
-
-const toggleUserMenu = (userId) => {
-    activeMenuAddressId.value = null
-    activeMenuDomainId.value = null
-    activeMenuUserId.value = activeMenuUserId.value === userId ? null : userId
-}
-
-const closeUserMenu = () => {
-    activeMenuUserId.value = null
-}
-
-const closeAllMenus = () => {
-    activeMenuAddressId.value = null
-    activeMenuDomainId.value = null
-    activeMenuUserId.value = null
-}
-
-// The table scrolls horizontally, so an absolutely placed menu would be clipped;
-// the open menu is drawn fixed next to its trigger instead.
-const menuStyle = ref({})
-const placeMenu = (event) => {
-    menuStyle.value = menuPositionFor(event?.currentTarget)
-}
-
-useDismissable(() => activeMenuAddressId.value !== null || activeMenuDomainId.value !== null || activeMenuUserId.value !== null, {
-    contains: (target) => Boolean(target.closest?.('.action-dropdown.is-open')),
-    close: closeAllMenus,
-    closeOnScroll: true,
-})
+const domainMenuItems = (row) => [
+    ...(row.receiveMode === 'cloudflare_email'
+        ? [{ label: t('autoSetup'), disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'cloudflare-setup') }]
+        : []),
+    { label: t('startVerify'), disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'verify-start') },
+    { label: t('checkVerify'), disabled: rowLocked(row) || !row.verificationAddress, run: () => props.actions.handleDomainRowAction(row, 'verify-check') },
+    { label: t('checkRouting'), disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'verify') },
+    ...(row.isEnabled
+        ? [{ label: t('disable'), danger: true, disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'domain-disable') }]
+        : []),
+]
 
 const recentMails = computed(() => {
     return (props.model.mailRows || []).slice(0, 6)
@@ -438,42 +414,7 @@ const isPrimaryPanel = (panel) => (
                                         @click="actions.handleUserRowAction(row, 'user-addresses')" :title="t('manageAddresses')">
                                         {{ t('manageAddresses') }}
                                     </button>
-                                    <div class="action-dropdown" :class="{ 'is-open': activeMenuUserId === row.id }">
-                                        <button class="btn-action btn-action-more" type="button"
-                                            :aria-expanded="activeMenuUserId === row.id ? 'true' : 'false'"
-                                            aria-haspopup="menu"
-                                            :aria-label="t('moreActions')"
-                                            :title="t('moreActions')"
-                                            @click="placeMenu($event); toggleUserMenu(row.id)">
-                                            {{ t('more') }}
-                                            <span class="dropdown-arrow" aria-hidden="true">
-                                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                                    <polyline points="6 9 12 15 18 9" />
-                                                </svg>
-                                            </span>
-                                        </button>
-                                        <div v-show="activeMenuUserId === row.id" class="action-dropdown-menu" role="menu" :style="menuStyle"
-                                            :aria-label="t('moreActions')">
-                                            <button class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('resetPassword')"
-                                                @click="actions.handleUserRowAction(row, 'reset-password'); closeUserMenu()">
-                                                {{ t('resetPassword') }}
-                                            </button>
-                                            <button class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('editRole')"
-                                                @click="actions.handleUserRowAction(row, 'edit-role'); closeUserMenu()">
-                                                {{ t('editRole') }}
-                                            </button>
-                                            <button class="action-menu-item danger" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('deleteUser')"
-                                                @click="actions.handleUserRowAction(row, 'delete'); closeUserMenu()">
-                                                {{ t('delete') }}
-                                            </button>
-                                        </div>
-                                    </div>
+                                    <RowActionMenu :items="userMenuItems(row)" />
                                 </div>
 
                                 <div v-else-if="column.type === 'addressActions'" class="row-actions address-actions cell-actions" @click.stop>
@@ -481,59 +422,7 @@ const isPrimaryPanel = (panel) => (
                                         :title="t('viewMail')" :aria-label="t('viewMail')">
                                         {{ t('viewMail') }}
                                     </button>
-                                    <div class="action-dropdown" :class="{ 'is-open': activeMenuAddressId === row.id }">
-                                        <button class="btn-action btn-action-more" type="button"
-                                            :aria-expanded="activeMenuAddressId === row.id ? 'true' : 'false'"
-                                            aria-haspopup="menu"
-                                            :aria-label="t('moreActions')"
-                                            :title="t('moreActions')"
-                                            @click="placeMenu($event); toggleAddressMenu(row.id)">
-                                            {{ t('more') }}
-                                            <span class="dropdown-arrow" aria-hidden="true">
-                                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                                    <polyline points="6 9 12 15 18 9" />
-                                                </svg>
-                                            </span>
-                                        </button>
-                                        <div v-show="activeMenuAddressId === row.id" class="action-dropdown-menu" role="menu" :style="menuStyle"
-                                            :aria-label="t('moreActions')">
-                                            <button class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('showCredential')"
-                                                :aria-label="t('showCredential')"
-                                                @click="actions.handleAddressRowAction(row, 'show-credential'); closeAddressMenu()">
-                                                {{ t('showCredential') }}
-                                            </button>
-                                            <button class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('rotateCredential')"
-                                                :aria-label="t('rotateCredential')"
-                                                @click="actions.handleAddressRowAction(row, 'rotate'); closeAddressMenu()">
-                                                {{ t('rotateCredential') }}
-                                            </button>
-                                            <button class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('share')"
-                                                :aria-label="t('share')"
-                                                @click="actions.openSharePackage(row); closeAddressMenu()">
-                                                {{ t('share') }}
-                                            </button>
-                                            <button class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !row.mails || !!model.actionBusy"
-                                                :title="t('clearInbox')"
-                                                :aria-label="t('clearInbox')"
-                                                @click="actions.handleAddressRowAction(row, 'clear-inbox'); closeAddressMenu()">
-                                                {{ t('clearInbox') }}
-                                            </button>
-                                            <button class="action-menu-item danger" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('deleteAddress')"
-                                                :aria-label="t('deleteAddress')"
-                                                @click="actions.handleAddressRowAction(row, 'delete-address'); closeAddressMenu()">
-                                                {{ t('delete') }}
-                                            </button>
-                                        </div>
-                                    </div>
+                                    <RowActionMenu :items="addressMenuItems(row)" />
                                 </div>
 
                                 <div v-else-if="column.type === 'shareActions'" class="row-actions share-actions cell-actions" @click.stop>
@@ -543,59 +432,7 @@ const isPrimaryPanel = (panel) => (
                                 </div>
 
                                 <div v-else-if="column.type === 'domainActions'" class="row-actions domain-actions cell-actions" @click.stop>
-                                    <div class="action-dropdown" :class="{ 'is-open': activeMenuDomainId === row.id }">
-                                        <button class="btn-action btn-action-more" type="button"
-                                            :aria-expanded="activeMenuDomainId === row.id ? 'true' : 'false'"
-                                            aria-haspopup="menu"
-                                            :aria-label="t('moreActions')"
-                                            :title="t('moreActions')"
-                                            @click="placeMenu($event); toggleDomainMenu(row.id)">
-                                            {{ t('more') }}
-                                            <span class="dropdown-arrow" aria-hidden="true">
-                                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                                    <polyline points="6 9 12 15 18 9" />
-                                                </svg>
-                                            </span>
-                                        </button>
-                                        <div v-show="activeMenuDomainId === row.id" class="action-dropdown-menu" role="menu" :style="menuStyle"
-                                            :aria-label="t('moreActions')">
-                                            <button v-if="row.receiveMode === 'cloudflare_email'" class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('autoSetup')"
-                                                :aria-label="t('autoSetup')"
-                                                @click="actions.handleDomainRowAction(row, 'cloudflare-setup'); closeDomainMenu()">
-                                                {{ t('autoSetup') }}
-                                            </button>
-                                            <button class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('startVerify')"
-                                                :aria-label="t('startVerify')"
-                                                @click="actions.handleDomainRowAction(row, 'verify-start'); closeDomainMenu()">
-                                                {{ t('startVerify') }}
-                                            </button>
-                                            <button class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !row.verificationAddress || !!model.actionBusy"
-                                                :title="t('checkVerify')"
-                                                :aria-label="t('checkVerify')"
-                                                @click="actions.handleDomainRowAction(row, 'verify-check'); closeDomainMenu()">
-                                                {{ t('checkVerify') }}
-                                            </button>
-                                            <button class="action-menu-item" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('checkRouting')"
-                                                :aria-label="t('checkRouting')"
-                                                @click="actions.handleDomainRowAction(row, 'verify'); closeDomainMenu()">
-                                                {{ t('checkRouting') }}
-                                            </button>
-                                            <button v-if="row.isEnabled" class="action-menu-item danger" role="menuitem" type="button"
-                                                :disabled="!row.sourceId || !!model.actionBusy"
-                                                :title="t('disable')"
-                                                :aria-label="t('disable')"
-                                                @click="actions.handleDomainRowAction(row, 'domain-disable'); closeDomainMenu()">
-                                                {{ t('disable') }}
-                                            </button>
-                                        </div>
-                                    </div>
+                                    <RowActionMenu :items="domainMenuItems(row)" />
                                 </div>
 
                                 <strong v-else-if="column.type === 'strong'">{{ cellText(row, column.key) }}</strong>

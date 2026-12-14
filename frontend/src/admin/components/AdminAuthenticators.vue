@@ -1,10 +1,11 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { useDismissable } from '@/utils/dismissable'
+import { errorMessage } from '@/utils/api-error'
 import { adminApi } from '../admin-api'
 import AdminEmptyState from './AdminEmptyState.vue'
 import AdminRefreshButton from './AdminRefreshButton.vue'
+import RowActionMenu from './RowActionMenu.vue'
 
 const props = defineProps({
     requestConfirm: { type: Function, required: true },
@@ -22,7 +23,6 @@ const sharingId = ref(null)
 const busy = ref('')
 const error = ref('')
 const isCreating = ref(false)
-const activeMenuId = ref(null)
 
 let timer = null
 let refreshRequest = null
@@ -30,18 +30,10 @@ let retryCount = 0
 let disposed = false
 const shares = ref({})
 
-const toggleMenu = (rowId) => {
-    activeMenuId.value = activeMenuId.value === rowId ? null : rowId
-}
-
-const closeMenu = () => {
-    activeMenuId.value = null
-}
-
-useDismissable(() => activeMenuId.value !== null, {
-    contains: (target) => Boolean(target.closest?.('.action-dropdown.is-open')),
-    close: closeMenu,
-})
+const menuItems = (row) => [
+    { label: t('viewLinks'), disabled: !!busy.value, run: () => showShares(row) },
+    { label: t('delete'), danger: true, disabled: !!busy.value, run: () => remove(row) },
+]
 
 const load = async () => {
     await refreshCodes()
@@ -89,7 +81,7 @@ const refreshCodes = () => {
         })
         .catch((reason) => {
             if (disposed) return
-            error.value = reason?.message || t('failed')
+            error.value = errorMessage(reason)
             retryCount += 1
             throw reason
         })
@@ -121,7 +113,7 @@ const run = async (key, task) => {
         await task()
         await load()
     } catch (reason) {
-        error.value = reason?.message || t('failed')
+        error.value = errorMessage(reason)
     } finally {
         busy.value = ''
     }
@@ -145,7 +137,7 @@ const showShares = async (row) => {
         const result = await adminApi.listAuthenticatorShares(row.id)
         shares.value[row.id] = result.results || []
     } catch (reason) {
-        error.value = reason?.message || t('failed')
+        error.value = errorMessage(reason)
     }
 }
 
@@ -167,7 +159,7 @@ const share = (row) => run(`share-${row.id}`, async () => {
 
 onMounted(() => {
     load().catch((reason) => {
-        if (!disposed) error.value = reason?.message || t('failed')
+        if (!disposed) error.value = errorMessage(reason)
     })
     document.addEventListener('visibilitychange', handleVisibilityChange)
 })
@@ -267,31 +259,7 @@ onBeforeUnmount(() => {
                     <button v-else class="btn-action" type="button" :disabled="!!busy" @click="beginShare(row)">
                         {{ t('share') }}
                     </button>
-                    <div class="action-dropdown" :class="{ 'is-open': activeMenuId === row.id }">
-                        <button class="btn-action btn-action-more" type="button"
-                            :aria-expanded="activeMenuId === row.id ? 'true' : 'false'"
-                            aria-haspopup="menu"
-                            :aria-label="tRes('moreActions')"
-                            :title="tRes('moreActions')"
-                            @click="toggleMenu(row.id)">
-                            {{ tRes('more') }}
-                            <span class="dropdown-arrow" aria-hidden="true">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="6 9 12 15 18 9" />
-                                </svg>
-                            </span>
-                        </button>
-                        <div v-show="activeMenuId === row.id" class="action-dropdown-menu" role="menu" :aria-label="tRes('moreActions')">
-                            <button class="action-menu-item" role="menuitem" type="button" :disabled="!!busy"
-                                @click="showShares(row); closeMenu()">
-                                {{ t('viewLinks') }}
-                            </button>
-                            <button class="action-menu-item danger" role="menuitem" type="button" :disabled="!!busy"
-                                @click="remove(row); closeMenu()">
-                                {{ t('delete') }}
-                            </button>
-                        </div>
-                    </div>
+                    <RowActionMenu :items="menuItems(row)" />
                 </div>
                 <ul v-if="shares[row.id]" class="assignment-list">
                     <li v-for="link in shares[row.id]" :key="link.id">
