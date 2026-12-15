@@ -87,7 +87,6 @@ const isPrimaryPanel = (panel) => (
     panel.id === 'domains' ||
     panel.id === 'channels' ||
     panel.id === 'users' ||
-    panel.id === 'shares' ||
     panel.id === 'ops'
 )
 </script>
@@ -274,9 +273,6 @@ const isPrimaryPanel = (panel) => (
                     <span v-else-if="panel.id === 'users'" class="toolbar-range-indicator">
                         {{ t('countUsers', { count: panel.rows ? panel.rows.length : 0 }) }}
                     </span>
-                    <span v-else-if="panel.id === 'shares'" class="toolbar-range-indicator">
-                        {{ t('countShares', { count: panel.rows ? panel.rows.length : 0 }) }}
-                    </span>
                     <span v-else-if="panel.id === 'channels'" class="toolbar-range-indicator">
                         {{ t('countChannels', { count: panel.rows ? panel.rows.length : 0 }) }}
                     </span>
@@ -284,15 +280,7 @@ const isPrimaryPanel = (panel) => (
                         {{ t('countComponents', { count: panel.rows ? panel.rows.length : 0 }) }}
                     </span>
 
-                    <button v-if="panel.id === 'shares'" class="btn small primary" type="button"
-                        :disabled="!!model.actionBusy" @click="actions.openActionModal('share-package')">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="12" y1="5" x2="12" y2="19" />
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        <span>{{ t('generateAccessPackage') }}</span>
-                    </button>
-                    <button v-else-if="panel.id === 'ops'" class="btn small" type="button"
+                    <button v-if="panel.id === 'ops'" class="btn small" type="button"
                         :disabled="!!model.actionBusy" @click="actions.handleAction('health-check')">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M22 12h-4l-3 9L9 3l-3 9H2" />

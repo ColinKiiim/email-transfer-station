@@ -1992,10 +1992,6 @@ export const MESSAGE_REGISTRY = {
     "fieldRender": {
       "en": "Rendering",
       "zh": "渲染"
-    },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
     }
   },
   "admin.ops": {
@@ -2347,10 +2343,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Address identity",
       "zh": "地址身份"
     },
-    "addressCount": {
-      "en": "{count} addresses",
-      "zh": "{count} 个地址"
-    },
     "opsKicker": {
       "en": "Operations",
       "zh": "运行维护"
@@ -2467,10 +2459,6 @@ export const MESSAGE_REGISTRY = {
       "en": "{count} users",
       "zh": "共 {count} 位用户"
     },
-    "countShares": {
-      "en": "{count} share links",
-      "zh": "共 {count} 个分享链接"
-    },
     "countComponents": {
       "en": "{count} system components",
       "zh": "{count} 项系统组件"
@@ -2486,10 +2474,6 @@ export const MESSAGE_REGISTRY = {
     "copyAddress": {
       "en": "Copy address",
       "zh": "复制地址"
-    },
-    "more": {
-      "en": "More",
-      "zh": "更多"
     },
     "moreActions": {
       "en": "More actions",
@@ -2546,14 +2530,6 @@ export const MESSAGE_REGISTRY = {
     "newDomainRow": {
       "en": "New Domain…",
       "zh": "新域名…"
-    },
-    "generateAccessPackage": {
-      "en": "New share link",
-      "zh": "新建分享链接"
-    },
-    "modalGenerateAccessPackage": {
-      "en": "New share link",
-      "zh": "新建分享链接"
     },
     "healthCheck": {
       "en": "Health check",
@@ -2661,21 +2637,9 @@ export const MESSAGE_REGISTRY = {
       "en": "Mail list",
       "zh": "邮件列表"
     },
-    "inbox": {
-      "en": "Inbox",
-      "zh": "收件箱"
-    },
-    "mailCount": {
-      "en": "{count} messages",
-      "zh": "{count} 封"
-    },
     "mailRecordsLabel": {
       "en": "Mail records",
       "zh": "邮件记录"
-    },
-    "attachmentCount": {
-      "en": "{count} attachments",
-      "zh": "{count} 附件"
     },
     "clearFilters": {
       "en": "Clear filters",
@@ -2857,10 +2821,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Sign-in required",
       "zh": "需登录"
     },
-    "unknown": {
-      "en": "Unknown",
-      "zh": "未知"
-    },
     "pendingSync": {
       "en": "Pending sync",
       "zh": "待同步"
@@ -2944,22 +2904,6 @@ export const MESSAGE_REGISTRY = {
     "panelOperations": {
       "en": "Operations",
       "zh": "运行维护"
-    },
-    "actionShowCredential": {
-      "en": "Show credential",
-      "zh": "显示凭证"
-    },
-    "actionRotateCredential": {
-      "en": "Rotate credential",
-      "zh": "轮换凭证"
-    },
-    "actionClearInbox": {
-      "en": "Clear inbox",
-      "zh": "清空收件"
-    },
-    "actionDeleteAddress": {
-      "en": "Delete address",
-      "zh": "删除地址"
     },
     "modalNewAddressIdentity": {
       "en": "New address",
@@ -3604,18 +3548,6 @@ export const MESSAGE_REGISTRY = {
     "lastAdminProtectedConflict": {
       "en": "Cannot demote or delete the last administrator",
       "zh": "无法降级或删除最后一名管理员"
-    },
-    "darkMode": {
-      "en": "Dark mode",
-      "zh": "深色模式"
-    },
-    "lightMode": {
-      "en": "Light mode",
-      "zh": "浅色模式"
-    },
-    "language": {
-      "en": "Language",
-      "zh": "语言"
     }
   },
   "views.user.UserAuthenticators": {

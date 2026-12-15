@@ -161,14 +161,6 @@ export const TABLE_SPECS = {
         { labelKey: 'createdAt', key: 'created', type: 'time' },
         { labelKey: 'note', key: 'note' },
     ],
-    shares: [
-        { labelKey: 'label', type: 'entity', main: 'label', sub: 'pathLabel' },
-        { labelKey: 'address', key: 'address' },
-        { labelKey: 'scopes', key: 'scopeLabel' },
-        { labelKey: 'status', key: 'statusLabel', type: 'status' },
-        { labelKey: 'expires', key: 'expires', type: 'time' },
-        { labelKey: 'lastUsed', key: 'last', type: 'time' },
-    ],
     audit: [
         { labelKey: 'time', key: 'time', type: 'time' },
         { labelKey: 'actorRaw', key: 'actor' },
