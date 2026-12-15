@@ -17,7 +17,6 @@ export const useGlobalState = createGlobalState(
         }, { immediate: true })
         const loading = ref(false);
         const announcement = useLocalStorage('announcement', '');
-        const useSimpleIndex = useLocalStorage('useSimpleIndex', false);
         const openSettings = ref({
             fetched: false,
             title: '',
@@ -169,7 +168,6 @@ export const useGlobalState = createGlobalState(
             telegramApp,
             isTelegram,
             showAdminPage,
-            useSimpleIndex,
             addressPassword,
             browserFingerprint,
         }

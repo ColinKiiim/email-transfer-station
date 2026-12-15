@@ -504,10 +504,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Auto Reply",
       "zh": "自动回复"
     },
-    "enterSimpleMode": {
-      "en": "Simple Mode",
-      "zh": "极简模式"
-    },
     "mailbox": {
       "en": "Mail Box",
       "zh": "收件箱"
@@ -1131,77 +1127,6 @@ export const MESSAGE_REGISTRY = {
     "success": {
       "en": "Success",
       "zh": "成功"
-    }
-  },
-  "views.index.SimpleIndex": {
-    "accountSettings": {
-      "en": "Account Settings",
-      "zh": "账户设置"
-    },
-    "addressCopied": {
-      "en": "Address copied successfully",
-      "zh": "地址复制成功"
-    },
-    "addressCredential": {
-      "en": "Mail Address Credential",
-      "zh": "邮箱地址凭证"
-    },
-    "addressCredentialTip": {
-      "en": "Please copy the Mail Address Credential and you can use it to login",
-      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱"
-    },
-    "copyAddress": {
-      "en": "Copy",
-      "zh": "复制"
-    },
-    "deleteSuccess": {
-      "en": "Mail deleted successfully",
-      "zh": "邮件删除成功"
-    },
-    "exitSimpleIndex": {
-      "en": "Exit Simple",
-      "zh": "退出极简"
-    },
-    "mailCount": {
-      "en": "{current} / {total} emails",
-      "zh": "{current} / {total} 封邮件"
-    },
-    "nextPage": {
-      "en": "Next",
-      "zh": "下一页"
-    },
-    "noMails": {
-      "en": "No mails found",
-      "zh": "暂无邮件"
-    },
-    "prevPage": {
-      "en": "Previous",
-      "zh": "上一页"
-    },
-    "refreshAfter": {
-      "en": "Refresh After {msg} Seconds",
-      "zh": "{msg}秒后刷新"
-    },
-    "refreshMails": {
-      "en": "Refresh",
-      "zh": "刷新"
-    },
-    "refreshSuccess": {
-      "en": "Mails refreshed successfully",
-      "zh": "邮件刷新成功"
-    }
-,
-    "copyFailed": {
-      "en": "Copy failed",
-      "zh": "复制失败"
-    },
-    "fetchMailsFailed": {
-      "en": "Failed to fetch mails",
-      "zh": "获取邮件失败"
-    },
-    "deleteMailFailed": {
-      "en": "Failed to delete mail",
-      "zh": "删除邮件失败"
     }
   },
   "views.index.TelegramAddress": {

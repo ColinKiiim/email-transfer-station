@@ -18,7 +18,6 @@ import ConfirmDialogHost from './components/ConfirmDialogHost.vue'
 const {
   isDark, telegramApp, isTelegram,
   settings,
-  useSimpleIndex,
 } = useGlobalState()
 const adClient = import.meta.env.VITE_GOOGLE_AD_CLIENT;
 const adSlot = import.meta.env.VITE_GOOGLE_AD_SLOT;
@@ -32,7 +31,7 @@ const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(local
 const isMobile = useIsMobile()
 const isShareOnlyRoute = computed(() => route.meta?.shareOnly === true)
 const isFullScreenRoute = computed(() => route.meta?.fullScreen === true
-  || (route.meta?.addressWorkspace === true && !!settings.value.address && !useSimpleIndex.value))
+  || (route.meta?.addressWorkspace === true && !!settings.value.address))
 const showAppChrome = computed(() => !isShareOnlyRoute.value && !isFullScreenRoute.value)
 const showAd = computed(() => showAppChrome.value && !isMobile.value && Boolean(adClient) && Boolean(adSlot));
 const showSideMargin = computed(() => showAppChrome.value && !isMobile.value && showAd.value);

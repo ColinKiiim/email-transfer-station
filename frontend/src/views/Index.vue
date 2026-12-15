@@ -21,9 +21,8 @@ import AccountSettings from './index/AccountSettings.vue';
 import Webhook from './index/Webhook.vue';
 import Attachment from './index/Attachment.vue';
 import About from './common/About.vue';
-import SimpleIndex from './index/SimpleIndex.vue';
 
-const { loading, settings, openSettings, indexTab, useSimpleIndex } = useGlobalState()
+const { loading, settings, openSettings, indexTab } = useGlobalState()
 const message = useToast()
 const route = useRoute()
 
@@ -128,13 +127,7 @@ watch(
 </script>
 
 <template>
-  <div v-if="useSimpleIndex" class="index-layout">
-    <div class="index-simple-wrapper">
-      <SimpleIndex />
-    </div>
-  </div>
-
-  <div v-else-if="!settings.address" class="index-layout">
+  <div v-if="!settings.address" class="index-layout">
     <div class="index-workbench-wrapper">
       <AddressBar class="index-address-bar" />
     </div>
@@ -158,12 +151,6 @@ watch(
 
     <template #actions>
       <ProductSurfaceLinks current="home" />
-      <button class="shell-btn is-icon" type="button" :aria-label="t('enterSimpleMode')" :title="t('enterSimpleMode')"
-        @click="useSimpleIndex = true">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
-        </svg>
-      </button>
       <AppUtilityMenu mail-options />
     </template>
 
