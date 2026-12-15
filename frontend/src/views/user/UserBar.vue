@@ -54,9 +54,7 @@ onMounted(async () => {
         </div>
         <div v-else class="center">
             <div style="max-width: 460px; width: 100%;">
-                <n-alert v-if="userJwt" type="warning" :show-icon="false" :bordered="false" closable>
-                    <span>{{ t('fetchUserSettingsError') }}</span>
-                </n-alert>
+                <p v-if="userJwt" class="auth-error" role="alert">{{ t('fetchUserSettingsError') }}</p>
                 <UserLogin />
             </div>
         </div>

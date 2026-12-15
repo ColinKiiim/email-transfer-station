@@ -73,9 +73,7 @@ watch(
             :title="t('mailboxAccess')"
         >
             <template v-if="jwt" #alert>
-                <n-alert type="warning" :show-icon="false" :bordered="false" closable style="margin-bottom: 14px;">
-                    <span>{{ t('fetchAddressError') }}</span>
-                </n-alert>
+                <p class="auth-error" role="alert" style="margin-bottom: 14px;">{{ t('fetchAddressError') }}</p>
             </template>
             <Login />
             <template v-if="showUserEntry" #footer>

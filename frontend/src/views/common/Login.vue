@@ -101,10 +101,15 @@ const loginAndBindTag = computed(() => {
     return t('login')
 })
 
+// Sign-in and create errors are written in the form, above its button.
+const formError = ref('');
+watch(activeMode, () => { formError.value = ''; });
+
 const login = async () => {
+    formError.value = '';
     if (activeMode.value === 'password') {
         if (!loginAddress.value || !loginPassword.value) {
-            message.error(t('emailPasswordRequired'));
+            formError.value = t('emailPasswordRequired');
             return;
         }
         try {
@@ -126,13 +131,13 @@ const login = async () => {
             }
             await router.push(getRouterPathWithLang("/", locale.value));
         } catch (error) {
-            message.error(errorMessage(error));
+            formError.value = errorMessage(error);
             loginTurnstileRef.value?.refresh?.();
         }
         return;
     }
     if (!credential.value) {
-        message.error(t('credentialInput'));
+        formError.value = t('credentialInput');
         return;
     }
     try {
@@ -152,7 +157,7 @@ const login = async () => {
         }
         await router.push(getRouterPathWithLang("/", locale.value));
     } catch (error) {
-        message.error(errorMessage(error));
+        formError.value = errorMessage(error);
         loginTurnstileRef.value?.refresh?.();
     }
 }
@@ -188,6 +193,7 @@ const generateName = async () => {
 };
 
 const newEmail = async () => {
+    formError.value = '';
     try {
         const nameToSend = openSettings.value.disableCustomAddressName ? "" : emailName.value;
         const res = await props.newAddressPath(
@@ -207,7 +213,7 @@ const newEmail = async () => {
             message.error(t('bindUserAddressError', { reason: errorMessage(error) }));
         }
     } catch (error) {
-        message.error(errorMessage(error));
+        formError.value = errorMessage(error);
     }
 };
 
@@ -293,6 +299,7 @@ onMounted(async () => {
 
             <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="loginCfToken" />
 
+            <p v-if="formError" class="auth-error" role="alert">{{ formError }}</p>
             <button class="auth-submit-btn" type="submit" :disabled="loading">
                 {{ loginAndBindTag }}
             </button>
@@ -307,6 +314,7 @@ onMounted(async () => {
 
             <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="loginCfToken" />
 
+            <p v-if="formError" class="auth-error" role="alert">{{ formError }}</p>
             <button class="auth-submit-btn" type="submit" :disabled="loading">
                 {{ loginAndBindTag }}
             </button>
@@ -344,6 +352,7 @@ onMounted(async () => {
 
             <Turnstile v-model:value="cfToken" />
 
+            <p v-if="formError" class="auth-error" role="alert">{{ formError }}</p>
             <button class="auth-submit-btn" type="submit" :disabled="loading">
                 {{ t('getNewEmail') }}
             </button>

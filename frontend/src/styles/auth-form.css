@@ -85,6 +85,13 @@
   cursor: not-allowed;
 }
 
+.auth-error {
+  margin: 0;
+  color: var(--ets-danger);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .auth-aux-row {
   display: flex;
   align-items: center;

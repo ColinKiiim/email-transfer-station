@@ -1,7 +1,7 @@
 <script setup>
 import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
-import { computed, onMounted, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../../api';
@@ -35,14 +35,19 @@ const signupTurnstileRef = ref(null)
 const resetTurnstileRef = ref(null)
 const loginTurnstileRef = ref(null)
 
+// Sign-in and sign-up errors are written in the form, above its button.
+const formError = ref('')
+watch([tabValue, showModal], () => { formError.value = '' })
+
 const segmentedOptions = computed(() => [
     { value: 'signin', label: t('login') },
     { value: 'signup', label: t('register') },
 ]);
 
 const emailLogin = async () => {
+    formError.value = '';
     if (!user.value.email || !user.value.password) {
-        message.error(t('pleaseInput'));
+        formError.value = t('pleaseInput');
         return;
     }
     try {
@@ -57,7 +62,7 @@ const emailLogin = async () => {
         userJwt.value = res.jwt;
         location.reload();
     } catch (error) {
-        message.error(errorMessage(error));
+        formError.value = errorMessage(error);
         loginTurnstileRef.value?.refresh?.();
     }
 };
@@ -71,13 +76,14 @@ const getVerifyCodeTimeout = () => {
 };
 
 const sendVerificationCode = async () => {
+    formError.value = '';
     if (!user.value.email) {
-        message.error(t('pleaseInputEmail'));
+        formError.value = t('pleaseInputEmail');
         return;
     }
     const currentCfToken = showModal.value ? resetCfToken.value : signupCfToken.value;
     if (openSettings.value.cfTurnstileSiteKey && !currentCfToken && userOpenSettings.value.enableMailVerify) {
-        message.error(t('pleaseCompleteTurnstile'));
+        formError.value = t('pleaseCompleteTurnstile');
         return;
     }
     try {
@@ -100,7 +106,7 @@ const sendVerificationCode = async () => {
             }, 1000);
         }
     } catch (error) {
-        message.error(errorMessage(error));
+        formError.value = errorMessage(error);
     }
     if (showModal.value) {
         resetTurnstileRef.value?.refresh?.();
@@ -110,12 +116,13 @@ const sendVerificationCode = async () => {
 };
 
 const emailSignup = async () => {
+    formError.value = '';
     if (!user.value.email || !user.value.password) {
-        message.error(t('pleaseInput'));
+        formError.value = t('pleaseInput');
         return;
     }
     if (!user.value.code && userOpenSettings.value.enableMailVerify) {
-        message.error(t('pleaseInputCode'));
+        formError.value = t('pleaseInputCode');
         return;
     }
     try {
@@ -134,7 +141,7 @@ const emailSignup = async () => {
         }
         showModal.value = false;
     } catch (error) {
-        message.error(errorMessage(error));
+        formError.value = errorMessage(error);
     }
 };
 
@@ -145,7 +152,7 @@ const oauth2Login = async (clientID) => {
         const res = await api.fetch(`/user_api/oauth2/login_url?${query}`);
         location.href = res.url;
     } catch (error) {
-        message.error(errorMessage(error));
+        formError.value = errorMessage(error);
     }
 };
 </script>
@@ -173,6 +180,7 @@ const oauth2Login = async (clientID) => {
 
             <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="loginCfToken" />
 
+            <p v-if="formError" class="auth-error" role="alert">{{ formError }}</p>
             <button class="auth-submit-btn" type="submit" :disabled="loading">
                 {{ t('login') }}
             </button>
@@ -223,6 +231,7 @@ const oauth2Login = async (clientID) => {
 
             <Turnstile ref="signupTurnstileRef" v-if="!userOpenSettings.enableMailVerify" v-model:value="signupCfToken" />
 
+            <p v-if="formError" class="auth-error" role="alert">{{ formError }}</p>
             <button class="auth-submit-btn" type="submit" :disabled="loading">
                 {{ t('register') }}
             </button>
@@ -250,6 +259,7 @@ const oauth2Login = async (clientID) => {
                         </button>
                     </div>
                 </div>
+                <p v-if="formError" class="auth-error" role="alert">{{ formError }}</p>
                 <button class="auth-submit-btn" type="submit">
                     {{ t('resetPassword') }}
                 </button>
