@@ -14,7 +14,7 @@ const props = defineProps({
     mailOptions: { type: Boolean, default: false },
 })
 
-const { colorMode, preferredLocale, preferShowTextMail, configAutoRefreshInterval } = useGlobalState()
+const { appearance, preferredLocale, preferShowTextMail, configAutoRefreshInterval } = useGlobalState()
 const REFRESH_CHOICES = [30, 60, 120, 300]
 const APPEARANCES = ['auto', 'light', 'dark']
 const { t, locale } = useScopedI18n('components.AppUtilityMenu')
@@ -68,9 +68,9 @@ const switchLanguage = async (value) => {
             <div class="utility-label">{{ t('appearance') }}</div>
             <div class="utility-choices" role="group" :aria-label="t('appearance')">
                 <button v-for="mode in APPEARANCES" :key="mode" type="button" class="utility-choice"
-                    role="menuitemradio" :aria-checked="String(colorMode.store.value === mode)"
-                    :class="{ 'is-active': colorMode.store.value === mode }"
-                    @click="colorMode.store.value = mode">
+                    role="menuitemradio" :aria-checked="String(appearance === mode)"
+                    :class="{ 'is-active': appearance === mode }"
+                    @click="appearance = mode">
                     {{ t(`appearance_${mode}`) }}
                 </button>
             </div>

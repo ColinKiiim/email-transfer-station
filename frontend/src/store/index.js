@@ -145,7 +145,8 @@ export const useGlobalState = createGlobalState(
         const browserFingerprint = ref('');
         return {
             isDark,
-            colorMode,
+            // 'auto' | 'light' | 'dark', as chosen in the gear menu.
+            appearance: colorMode.store,
             loading,
             settings,
             sendMailModel,
