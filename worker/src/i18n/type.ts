@@ -86,6 +86,7 @@ export type LocaleMessages = {
     VerifyMailDomainInvalidMsg: string
     InvalidMaxAddressCountMsg: string
     FailedDeleteUserMsg: string
+    LastAdminCannotDeleteAccountMsg: string
     InvalidUserIdMsg: string
     InvalidRoleTextMsg: string
 

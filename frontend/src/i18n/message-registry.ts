@@ -543,6 +543,15 @@ export const MESSAGE_REGISTRY = {
       "en": "Logout",
       "zh": "退出登录"
     },
+    "deleteAccount": { "en": "Delete Account", "zh": "删除账号" },
+    "deleteAccountHint": {
+      "en": "Your addresses are released from the account and keep their mail.",
+      "zh": "绑定的地址会从账号解绑，邮件保留。"
+    },
+    "deleteAccountConfirm": {
+      "en": "Delete this account? This can't be undone.",
+      "zh": "删除这个账号？删除后无法恢复。"
+    },
     "security": {
       "en": "Account Security",
       "zh": "账户安全"

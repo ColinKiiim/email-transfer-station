@@ -1,5 +1,11 @@
 <script setup>
+import { ref } from 'vue'
+
 import { useScopedI18n } from '@/i18n/app'
+import { api } from '../../api'
+import { errorMessage } from '../../utils/api-error'
+import { confirmAction } from '../../utils/confirm-dialog'
+import { useToast } from '../../utils/toast'
 import { useGlobalState } from '../../store'
 import SettingsCardShell from '../../components/SettingsCardShell.vue'
 import SettingsItemRow from '../../components/SettingsItemRow.vue'
@@ -10,9 +16,24 @@ const { userJwt, userSettings } = useGlobalState()
 const { t } = useScopedI18n('views.user.UserSettings')
 const { t: tc } = useScopedI18n('utils.confirm')
 
+const message = useToast()
+
 const logout = async () => {
     userJwt.value = '';
     location.reload()
+}
+
+const deleting = ref(false)
+const deleteAccount = async () => {
+    if (!await confirmAction({ message: t('deleteAccountConfirm'), confirmText: t('deleteAccount') })) return
+    deleting.value = true
+    try {
+        await api.fetch('/user_api/delete_account', { method: 'POST' })
+        await logout()
+    } catch (error) {
+        message.error(errorMessage(error))
+        deleting.value = false
+    }
 }
 </script>
 
@@ -35,6 +56,11 @@ const logout = async () => {
                 <SettingsItemRow :title="t('logout')">
                     <ConfirmTapButton type="warning" secondary size="small"
                         :label="tc('signOut')" :armed-label="tc('confirmLogout')" @confirm="logout" />
+                </SettingsItemRow>
+                <SettingsItemRow :title="t('deleteAccount')" :description="t('deleteAccountHint')">
+                    <n-button type="error" secondary size="small" :loading="deleting" @click="deleteAccount">
+                        {{ t('deleteAccount') }}
+                    </n-button>
                 </SettingsItemRow>
             </SettingsCardShell>
         </div>

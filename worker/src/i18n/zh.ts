@@ -88,6 +88,7 @@ const messages: LocaleMessages = {
     VerifyMailDomainInvalidMsg: "验证邮件发送者域名必须在",
     InvalidMaxAddressCountMsg: "无效的 maxAddressCount",
     FailedDeleteUserMsg: "删除用户失败",
+    LastAdminCannotDeleteAccountMsg: "你是唯一的管理员，不能删除这个账号",
     InvalidUserIdMsg: "无效的 user_id",
     InvalidRoleTextMsg: "无效的 role_text",
 

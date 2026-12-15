@@ -74,3 +74,43 @@ export const validateUserJwtPayload = async (
         && row.user_email === payload.user_email
         && readGeneration(row.user_info) === payload.user_generation;
 };
+
+/**
+ * Deletes a user with their roles, passkeys and address bindings; the
+ * addresses themselves stay. The last holder of the admin role is kept.
+ */
+export const deleteUserRecords = async (
+    c: Context<HonoCustomType>, userId: number | string
+): Promise<"deleted" | "last_admin" | "failed"> => {
+    const adminRole = c.env.ADMIN_USER_ROLE;
+    const role = await c.env.DB.prepare(
+        `SELECT role_text FROM user_roles WHERE user_id = ?`
+    ).bind(userId).first<string | undefined | null>("role_text");
+    const isAdmin = !!(adminRole && role === adminRole);
+    if (isAdmin) {
+        const adminCount = await c.env.DB.prepare(
+            `SELECT COUNT(*) as count FROM user_roles WHERE role_text = ?`
+        ).bind(adminRole).first<number>("count") || 0;
+        if (adminCount <= 1) return "last_admin";
+    }
+    let results: D1Result[];
+    try {
+        // The guarded role delete closes the race with a concurrent admin delete.
+        const deleteRole = isAdmin
+            ? c.env.DB.prepare(
+                `DELETE FROM user_roles WHERE user_id = ? AND ((SELECT COUNT(*) FROM user_roles WHERE role_text = ?) > 1)`
+            ).bind(userId, adminRole)
+            : c.env.DB.prepare(`DELETE FROM user_roles WHERE user_id = ?`).bind(userId);
+        results = await c.env.DB.batch([
+            c.env.DB.prepare(`DELETE FROM user_passkeys WHERE user_id = ?`).bind(userId),
+            deleteRole,
+            c.env.DB.prepare(`DELETE FROM users_address WHERE user_id = ?`).bind(userId),
+            c.env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(userId),
+        ]);
+    } catch {
+        return "failed";
+    }
+    if (!results.every((result) => result.success)) return "failed";
+    if (isAdmin && results[1].meta?.changes === 0) return "last_admin";
+    return "deleted";
+};

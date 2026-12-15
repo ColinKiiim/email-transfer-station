@@ -8,7 +8,7 @@ import UserBindAddressModule from '../user_api/bind_address';
 import i18n from '../i18n';
 import { recordAuditEvent } from '../audit';
 import { getActiveDomainNames } from '../domains';
-import { rotateUserAuthGeneration } from '../user_identity';
+import { deleteUserRecords, rotateUserAuthGeneration } from '../user_identity';
 import { createUserPasswordRecord } from '../user_password';
 
 export default {
@@ -161,45 +161,9 @@ export default {
             return c.json({ error: "admin_current_actor_protected" }, 409);
         }
 
-        const targetRole = await c.env.DB.prepare(
-            `SELECT role_text FROM user_roles WHERE user_id = ?`
-        ).bind(user_id).first<string | undefined | null>("role_text");
-
-        const isAdmin = !!(c.env.ADMIN_USER_ROLE && targetRole === c.env.ADMIN_USER_ROLE);
-        if (isAdmin) {
-            const adminCount = await c.env.DB.prepare(
-                `SELECT COUNT(*) as count FROM user_roles WHERE role_text = ?`
-            ).bind(c.env.ADMIN_USER_ROLE).first<number>("count") || 0;
-            if (adminCount <= 1) {
-                return c.json({ error: "admin_last_role_holder_protected" }, 409);
-            }
-        }
-
-        let results: D1Result[];
-        try {
-            const deleteRoleStatement = isAdmin
-                ? c.env.DB.prepare(
-                    `DELETE FROM user_roles WHERE user_id = ? AND ((SELECT COUNT(*) FROM user_roles WHERE role_text = ?) > 1)`
-                ).bind(user_id, c.env.ADMIN_USER_ROLE)
-                : c.env.DB.prepare(`DELETE FROM user_roles WHERE user_id = ?`).bind(user_id);
-
-            results = await c.env.DB.batch([
-                c.env.DB.prepare(`DELETE FROM user_passkeys WHERE user_id = ?`).bind(user_id),
-                deleteRoleStatement,
-                c.env.DB.prepare(`DELETE FROM users_address WHERE user_id = ?`).bind(user_id),
-                c.env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(user_id),
-            ]);
-        } catch {
-            return c.text(msgs.FailedDeleteUserMsg, 500);
-        }
-
-        if (!results.every((result) => result.success)) {
-            return c.text(msgs.FailedDeleteUserMsg, 500);
-        }
-
-        if (isAdmin && results[1].meta?.changes === 0) {
-            return c.json({ error: "admin_last_role_holder_protected" }, 409);
-        }
+        const outcome = await deleteUserRecords(c, user_id);
+        if (outcome === "last_admin") return c.json({ error: "admin_last_role_holder_protected" }, 409);
+        if (outcome === "failed") return c.text(msgs.FailedDeleteUserMsg, 500);
 
         await recordAuditEvent(c, {
             action: "user.delete",

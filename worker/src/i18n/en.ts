@@ -88,6 +88,7 @@ const messages: LocaleMessages = {
     VerifyMailDomainInvalidMsg: "VerifyMailSender domain must be in",
     InvalidMaxAddressCountMsg: "Invalid maxAddressCount",
     FailedDeleteUserMsg: "Failed to delete user",
+    LastAdminCannotDeleteAccountMsg: "The only administrator can't delete this account",
     InvalidUserIdMsg: "Invalid user_id",
     InvalidRoleTextMsg: "Invalid role_text",
 

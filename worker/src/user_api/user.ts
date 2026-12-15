@@ -7,7 +7,7 @@ import { GeoData, UserInfo, UserSettings } from "../models";
 import { sendMail } from "../mails_api/send_mail_api";
 import { recordAccessEvent, recordAuditEvent } from "../audit";
 import { secureRandomInt } from "../security_random";
-import { issueUserJwt } from "../user_identity";
+import { deleteUserRecords, issueUserJwt } from "../user_identity";
 import { createUserPasswordRecord, verifyUserPasswordRecord } from "../user_password";
 import {
     consumeUserVerificationChallenge,
@@ -311,5 +311,24 @@ export default {
         return c.json({
             jwt: jwt
         })
+    },
+    // Self-service delete: bound addresses are released, not deleted.
+    deleteAccount: async (c: Context<HonoCustomType>) => {
+        const { user_id, user_email } = c.get("userPayload");
+        const msgs = i18n.getMessagesbyContext(c);
+        const outcome = await deleteUserRecords(c, user_id);
+        if (outcome === "last_admin") return c.text(msgs.LastAdminCannotDeleteAccountMsg, 409);
+        if (outcome === "failed") return c.text(msgs.FailedDeleteUserMsg, 500);
+        await recordAuditEvent(c, {
+            action: "user.self_delete",
+            actor_type: "user",
+            actor_id: user_id,
+            actor_label: user_email,
+            resource_type: "user",
+            resource_id: user_id,
+            resource_label: user_email,
+            status: "success",
+        });
+        return c.json({ success: true });
     },
 }
