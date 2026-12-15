@@ -6,6 +6,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { statusClass } from '../admin-formatters'
 import { useConfirmTap } from '@/utils/confirm-dialog'
 import ApplePasswordInput from '../../components/ApplePasswordInput.vue'
+import AppleSegmentedControl from '../../components/AppleSegmentedControl.vue'
 import { dragSheetToClose } from '@/utils/sheet-drag'
 
 const props = defineProps({
@@ -16,6 +17,11 @@ const props = defineProps({
 const { t } = useScopedI18n('admin.overlay')
 
 const unbindTap = useConfirmTap()
+
+const receiveModeOptions = [
+    { value: 'cloudflare_email', label: 'Cloudflare' },
+    { value: 'improvmx_forward', label: 'ImprovMX' },
+]
 
 const detailDialog = ref(null)
 const domainDialog = ref(null)
@@ -248,18 +254,8 @@ onBeforeUnmount(() => {
                 </button>
             </div>
             <div class="modal-body">
-                <div class="activation-tabs" role="tablist" :aria-label="t('activationTabsLabel')">
-                    <button type="button" class="btn"
-                        :class="{ primary: model.domainActivationForm.receiveMode === 'cloudflare_email' }"
-                        @click="model.domainActivationForm.receiveMode = 'cloudflare_email'">
-                        Cloudflare
-                    </button>
-                    <button type="button" class="btn"
-                        :class="{ primary: model.domainActivationForm.receiveMode === 'improvmx_forward' }"
-                        @click="model.domainActivationForm.receiveMode = 'improvmx_forward'">
-                        ImprovMX
-                    </button>
-                </div>
+                <AppleSegmentedControl v-model="model.domainActivationForm.receiveMode"
+                    :options="receiveModeOptions" :aria-label="t('activationTabsLabel')" />
                 <div class="form-grid">
                     <label class="form-field full">
                         <span>{{ t('domain') }}</span>
@@ -322,15 +318,22 @@ onBeforeUnmount(() => {
             </div>
             <div class="modal-body">
                 <template v-if="model.actionModal === 'credential-result'">
-                    <div id="action-modal-description" class="notice modal-notice">
-                        <strong>{{ t('credentialResultTitle') }}</strong>
-                        <span v-if="model.credentialResult.note">{{ model.credentialResult.note }}</span>
-                    </div>
-                    <label class="form-field full">
-                        <span>{{ t('credentialResultLabel') }}</span>
-                        <textarea data-testid="credential-result" data-autofocus :value="model.credentialResult.value"
-                            rows="6" readonly />
-                    </label>
+                    <p v-if="model.credentialResult.note" id="action-modal-description" class="modal-copy">
+                        {{ model.credentialResult.note }}
+                    </p>
+                    <dl v-if="model.credentialResult.rows.length" class="credential-rows" data-testid="credential-result">
+                        <div v-for="row in model.credentialResult.rows" :key="row.label" class="credential-row">
+                            <dt>{{ row.label }}</dt>
+                            <dd class="mono">{{ row.value }}</dd>
+                            <button class="icon-btn" type="button" :aria-label="t('copyItem', { item: row.label })"
+                                :title="t('copyItem', { item: row.label })" @click="actions.copyText(row.value)">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="9" y="9" width="11" height="11" rx="2" />
+                                    <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+                                </svg>
+                            </button>
+                        </div>
+                    </dl>
                 </template>
                 <template v-else-if="model.actionModal === 'new-address' || model.actionModal === 'quick-create'">
                     <div class="form-grid">
@@ -471,9 +474,7 @@ onBeforeUnmount(() => {
             </div>
             <div class="modal-actions">
                 <template v-if="model.actionModal === 'credential-result'">
-                    <button class="btn" type="button" @click="actions.closeActionModal">{{ t('close') }}</button>
-                    <button class="btn primary" type="button" :disabled="!model.credentialResult.value"
-                        @click="actions.copyText(model.credentialResult.value)">{{ t('copyResult') }}</button>
+                    <button class="btn" type="button" data-autofocus @click="actions.closeActionModal">{{ t('close') }}</button>
                 </template>
                 <template v-else-if="model.actionModal === 'user-addresses'">
                     <button class="btn primary" data-testid="user-addresses-close" type="button" @click="actions.closeActionModal">{{ t('close') }}</button>

@@ -2,7 +2,7 @@
 import { useCopyText } from '@/utils/clipboard'
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useScopedI18n } from '@/i18n/app'
-import { AttachFileRound, CloseRound, CloudDownloadRound, ReplyFilled, ForwardFilled, FullscreenRound } from '@vicons/material'
+import { AttachFileRound, CloseRound, CloudDownloadRound, DeleteOutlineRound, ReplyFilled, ForwardFilled, FullscreenRound } from '@vicons/material'
 import ShadowHtmlComponent from "./ShadowHtmlComponent.vue";
 import AiExtractInfo from "./AiExtractInfo.vue";
 import { getDownloadEmlUrl } from '../utils/email-parser';
@@ -216,11 +216,10 @@ const handleSaveToS3 = async (filename, blob) => {
             {{ t('attachments') }} ({{ mail.attachments.length }})
           </n-button>
           <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="mail.id + '.eml'"
-            :href="downloadUrl">
+            :href="downloadUrl" :aria-label="t('downloadMail')" :title="t('downloadMail')">
             <template #icon>
               <n-icon :component="CloudDownloadRound" />
             </template>
-            {{ t('downloadMail') }}
           </n-button>
         </div>
 
@@ -229,13 +228,18 @@ const handleSaveToS3 = async (filename, blob) => {
             @click="showTextMail = !showTextMail">
             {{ showTextMail ? t('showHtmlMail') : t('showTextMail') }}
           </n-button>
-          <n-button v-if="!showFullscreen" size="small" tertiary @click="showFullscreen = true">
+          <n-button v-if="!showFullscreen" size="small" tertiary :aria-label="t('fullscreen')" :title="t('fullscreen')"
+            @click="showFullscreen = true">
             <template #icon>
               <n-icon :component="FullscreenRound" />
             </template>
-            {{ t('fullscreen') }}
           </n-button>
-          <n-button v-if="enableUserDeleteEmail && !showFullscreen" tertiary type="error" size="small" @click="deleteMailAfterConfirm(handleDelete)">{{ t('delete') }}</n-button>
+          <n-button v-if="enableUserDeleteEmail && !showFullscreen" tertiary type="error" size="small"
+            :aria-label="t('delete')" :title="t('delete')" @click="deleteMailAfterConfirm(handleDelete)">
+            <template #icon>
+              <n-icon :component="DeleteOutlineRound" />
+            </template>
+          </n-button>
         </div>
       </div>
     </div>

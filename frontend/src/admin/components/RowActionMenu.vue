@@ -41,12 +41,11 @@ useDismissable(() => open.value, {
             :aria-label="t('moreActions')"
             :title="t('moreActions')"
             @click="toggle">
-            {{ t('more') }}
-            <span class="dropdown-arrow" aria-hidden="true">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9" />
-                </svg>
-            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="5" cy="12" r="1.8" />
+                <circle cx="12" cy="12" r="1.8" />
+                <circle cx="19" cy="12" r="1.8" />
+            </svg>
         </button>
         <div v-show="open" class="action-dropdown-menu" role="menu" :style="menuStyle" :aria-label="t('moreActions')">
             <button v-for="item in items" :key="item.label" class="action-menu-item" :class="{ danger: item.danger }"

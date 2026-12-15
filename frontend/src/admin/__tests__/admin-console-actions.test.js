@@ -156,7 +156,7 @@ describe('admin console action controller', () => {
         expect(harness.refreshAll).toHaveBeenCalledOnce()
         expect(harness.actions.actionModal.value).toBe('credential-result')
         expect(harness.actions.credentialResult.title).toBe('地址已创建：team@example.test')
-        expect(harness.actions.credentialResult.value).toContain('JWT: fixture-jwt')
+        expect(harness.actions.credentialResult.rows).toContainEqual({ label: '登录凭证', value: 'fixture-jwt' })
     })
 
     it('deletes the selected fixture row after confirmation and repairs selection and route state', async () => {

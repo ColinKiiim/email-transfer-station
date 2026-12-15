@@ -2897,9 +2897,29 @@ html.dark .admin-next-host .gmail-loading-pill {
     margin-bottom: 14px;
 }
 
-.admin-next-host .activation-tabs {
-    display: flex;
-    gap: 12px;
+.admin-next-host .credential-rows {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+}
+
+.admin-next-host .credential-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+}
+
+.admin-next-host .credential-row dt {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.admin-next-host .credential-row dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
 }
 
 .admin-next-host .form-field {

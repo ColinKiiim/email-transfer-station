@@ -4,7 +4,7 @@ import { hashPassword } from '../utils'
 import { errorMessage } from '../utils/api-error'
 import { useCopyText } from '../utils/clipboard'
 import { adminApi } from './admin-api'
-import { formatAddressCredential } from './admin-formatters'
+import { addressCredentialRows } from './admin-formatters'
 import { adminT } from './admin-i18n'
 import { downloadMailsZip } from '../utils/download'
 
@@ -74,7 +74,7 @@ export const useAdminConsoleActions = ({
     const userRolesList = ref([])
     const credentialResult = reactive({
         title: '',
-        value: '',
+        rows: [],
         note: '',
     })
     const confirmDialogState = reactive({
@@ -128,7 +128,7 @@ export const useAdminConsoleActions = ({
 
     const clearCredentialResult = () => {
         credentialResult.title = ''
-        credentialResult.value = ''
+        credentialResult.rows = []
         credentialResult.note = ''
     }
 
@@ -304,9 +304,9 @@ export const useAdminConsoleActions = ({
         }
     }
 
-    const showCredentialResult = (title, value, note) => {
+    const showCredentialResult = (title, rows, note) => {
         credentialResult.title = title
-        credentialResult.value = value
+        credentialResult.rows = rows
         credentialResult.note = note
         actionModal.value = 'credential-result'
     }
@@ -330,7 +330,7 @@ export const useAdminConsoleActions = ({
             const credential = formatAddressCredential(address, result?.jwt, result?.password, window.location.origin)
             showCredentialResult(
                 t('addressCreatedTitle', { address }),
-                credential,
+                addressCredentialRows(address, result?.jwt, result?.password, window.location.origin),
                 result?.jwt || result?.password ? '' : t('addressCreatedNoCredential'),
             )
             showSuccess(t('addressCreated'))
@@ -351,7 +351,7 @@ export const useAdminConsoleActions = ({
             const shareUrl = result?.token ? `${window.location.origin}/i/${encodeURIComponent(result.token)}` : ''
             showCredentialResult(
                 t('sharePackageCreatedTitle', { address: row.address }),
-                shareUrl,
+                shareUrl ? [{ label: t('shareLink'), value: shareUrl }] : [],
                 shareUrl ? '' : t('sharePackageCreatedNoToken'),
             )
             showSuccess(t('sharePackageCreated'))
@@ -428,7 +428,7 @@ export const useAdminConsoleActions = ({
                 const result = await adminApi.showAddressCredential(row.sourceId, row.credentialVersion)
                 showCredentialResult(
                     t('credentialTitle', { address: row.address }),
-                    formatAddressCredential(row.address, result?.jwt, '', window.location.origin),
+                    addressCredentialRows(row.address, result?.jwt, '', window.location.origin),
                     '',
                 )
             },
@@ -454,7 +454,7 @@ export const useAdminConsoleActions = ({
                 if (result?.jwt) {
                     showCredentialResult(
                         t('credentialRotatedTitle', { address: row.address }),
-                        formatAddressCredential(result?.address || row.address, result.jwt, '', window.location.origin),
+                        addressCredentialRows(result?.address || row.address, result.jwt, '', window.location.origin),
                         '',
                     )
                 } else {

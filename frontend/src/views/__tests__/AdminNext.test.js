@@ -342,7 +342,7 @@ describe('AdminNext behavior baseline', () => {
             enablePrefix: false,
             enableRandomSubdomain: true,
         })
-        const credentialResult = wrapper.get('[data-testid="credential-result"]').element.value
+        const credentialResult = wrapper.get('[data-testid="credential-result"]').text()
         expect(credentialResult).toContain('team@example.test')
         expect(credentialResult).toContain('fixture-address-jwt')
         expect(credentialResult).toContain('fixture-address-password')
@@ -397,7 +397,7 @@ describe('AdminNext behavior baseline', () => {
             body: JSON.stringify({ confirm: true, expected_credential_version: 2 }),
             headers: expect.objectContaining({ 'x-admin-request-id': expect.any(String) }),
         }))
-        expect(wrapper.get('[data-testid="credential-result"]').element.value).toContain('fixture-current-jwt')
+        expect(wrapper.get('[data-testid="credential-result"]').text()).toContain('fixture-current-jwt')
         wrapper.unmount()
     })
 
@@ -418,7 +418,7 @@ describe('AdminNext behavior baseline', () => {
             scopes: ['read'],
             expires_at: null,
         })
-        expect(wrapper.get('[data-testid="credential-result"]').element.value).toContain('/i/fixture-share-token')
+        expect(wrapper.get('[data-testid="credential-result"]').text()).toContain('/i/fixture-share-token')
         wrapper.unmount()
     })
 

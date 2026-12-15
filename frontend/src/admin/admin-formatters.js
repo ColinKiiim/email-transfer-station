@@ -207,12 +207,13 @@ export const mailRenderLabel = (row) => {
 
 export const adminMailCacheKey = (row) => row?.sourceId ? String(row.sourceId) : row?.id || ''
 
-export const formatAddressCredential = (address, jwt, password = '', origin = '') => [
-    t('credentialAddress', { address }),
-    jwt ? `JWT: ${jwt}` : '',
-    jwt ? t('credentialLoginLink', { link: `${origin}/?jwt=${encodeURIComponent(jwt)}` }) : '',
-    password ? t('credentialPassword', { password }) : '',
-].filter(Boolean).join('\n')
+// One row per value, so each can be copied on its own.
+export const addressCredentialRows = (address, jwt, password = '', origin = '') => [
+    { label: t('credentialAddress'), value: address },
+    { label: t('credentialToken'), value: jwt },
+    { label: t('credentialLoginLink'), value: jwt ? `${origin}/?jwt=${encodeURIComponent(jwt)}` : '' },
+    { label: t('credentialPassword'), value: password },
+].filter((row) => row.value)
 
 export const toD1DateTime = (value) => {
     const normalized = String(value || '').trim().replace('T', ' ')

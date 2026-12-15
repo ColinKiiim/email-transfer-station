@@ -84,7 +84,7 @@ test.describe('Admin console', () => {
       await addressDetails.getByRole('button', { name: '显示凭证', exact: true }).click();
       const credentialResult = page.getByTestId('credential-result');
       await expect(credentialResult).toBeVisible();
-      await expect(credentialResult).not.toHaveValue('');
+      await expect(credentialResult).toContainText('/?jwt=');
       await page.keyboard.press('Escape');
       await expect(credentialResult).toBeHidden();
     } finally {

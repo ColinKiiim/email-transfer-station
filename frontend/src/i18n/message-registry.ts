@@ -1869,16 +1869,20 @@ export const MESSAGE_REGISTRY = {
       "zh": "仅原始邮件"
     },
     "credentialAddress": {
-      "en": "Address: {address}",
-      "zh": "地址: {address}"
+      "en": "Address",
+      "zh": "地址"
+    },
+    "credentialToken": {
+      "en": "Login credential",
+      "zh": "登录凭证"
     },
     "credentialLoginLink": {
-      "en": "Login link: {link}",
-      "zh": "登录链接: {link}"
+      "en": "Login link",
+      "zh": "登录链接"
     },
     "credentialPassword": {
-      "en": "Address password: {password}",
-      "zh": "地址密码: {password}"
+      "en": "Address password",
+      "zh": "地址密码"
     }
   },
   "admin.identity": {
@@ -3167,6 +3171,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "admin.overlay": {
+    "copyItem": { "en": "Copy {item}", "zh": "复制{item}" },
     "loadingAddresses": { "en": "Loading…", "zh": "正在加载…" },
     "zoneIdLabel": { "en": "Cloudflare Zone ID", "zh": "Cloudflare 区域 ID" },
     "confirmUnbind": { "en": "Confirm unbind", "zh": "确认解绑" },
@@ -3257,19 +3262,7 @@ export const MESSAGE_REGISTRY = {
     },
     "createAndActivate": {
       "en": "Add and start",
-      "zh": "新增并启动"
-    },
-    "credentialResultTitle": {
-      "en": "Credential info",
-      "zh": "凭证信息"
-    },
-    "credentialResultLabel": {
-      "en": "Credential details",
-      "zh": "凭证详情"
-    },
-    "copyResult": {
-      "en": "Copy result",
-      "zh": "复制结果"
+      "zh": "新建并启动"
     },
     "addressName": {
       "en": "Address name",
@@ -3507,6 +3500,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "admin.actions": {
+    "shareLink": { "en": "Share link", "zh": "分享链接" },
     "verbDelete": { "en": "Delete", "zh": "删除" },
     "verbDisable": { "en": "Disable", "zh": "停用" },
     "verbRotate": { "en": "Rotate", "zh": "轮换" },

@@ -212,8 +212,11 @@ watch([userJwt, isTelegram, () => settings.value.address], async () => {
             :loading="addressLoading" :placeholder="t('address')" @update:value="onAddressChange"
             class="address-select" />
         <slot name="actions" />
-        <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary">
-            <n-icon :component="Copy" /> {{ t('copy') }}
+        <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary"
+            :aria-label="t('copy')" :title="t('copy')">
+            <template #icon>
+                <n-icon :component="Copy" />
+            </template>
         </n-button>
     </n-flex>
 </template>
