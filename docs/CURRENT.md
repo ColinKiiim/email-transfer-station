@@ -1,6 +1,44 @@
 # Current project state
 
-Updated: 2026-12-15 (Asia/Singapore)
+Updated: 2026-12-16 (Asia/Singapore)
+
+## Owner decisions on the 12-15 audit — 2026-12-16
+
+The owner chose the proposed option for D1–D10 and P1 ("都按倾向做"):
+
+- One confirmation dialog for the whole product (ff18d92): `confirmAction` in
+  `utils/confirm-dialog.js` with tone `danger` (red, focus on Cancel) or
+  `normal` (blue, focus on the action); the admin console's own dialog and its
+  five duplicate tests are gone.
+- One mail is deleted with two presses in place (5a31330): inbox rows and
+  readers in both inboxes, the sent box and the admin console. Batch delete and
+  clearing an inbox still use the dialog.
+- Simple mode (bda5b85), the AdSense slots (79d7073), the always-matching
+  "saved" and never-matching "unknown" admin status filters (88d61bd) and the
+  archived passkey sign-in with both `@simplewebauthn` packages (427c3d3) are
+  removed. The `user_passkeys` table stays; deleting a user still clears it.
+- Appearance is 跟随系统 / 浅色 / 深色 in the gear menu (ffec4e7, da62cfb).
+- Users can delete their own account (96742f8, `POST /user_api/delete_account`);
+  their bound addresses are unbound, not deleted. The only admin cannot.
+- Both inboxes share `MailPager.vue` and `MailRowActions.vue` (7cb6f7a). The
+  row markup and the toolbar are still separate: the two inboxes use different
+  CSS systems and the admin row's checkbox behaves differently.
+- Missing-column fallbacks in the Worker carry a `ponytail:` line saying when
+  they can go (85e0c0f); they stay until production is confirmed migrated.
+- Smaller items: avatar initials on `--ets-fill` (cc12c5e), dead styles and 17
+  unused strings removed (ccd4cb3), `docs/UI_SPECIFICATION.md` updated (01ef9a6).
+- The browser fingerprint is kept: the Worker's fingerprint blacklist
+  (`ip_blacklist.ts`) uses it, though only the raw settings API can set it.
+- Branches `backup/ui-fixes-pre-rebase` (local) and
+  `claude/keen-einstein-52j2v6` (remote) were deleted with the owner's approval;
+  their fixes were already on main.
+
+Deploys: run 49613918333 (through da62cfb) and run 49615574699 (427c3d3), Pages
+only. The Worker is still not deployed (no `WORKER_WRANGLER_TOML` secret), so
+account deletion, the passkey route removal and the earlier sign-in text are on
+main but not live. Checked in the browser against a local Worker at 375 and
+1280 px, light and dark. Not checked: E2E (pull-request only), Telegram pages,
+real devices.
 
 ## Code-hygiene and ui-defaults audit fixes — 2026-12-15
 
@@ -258,8 +296,8 @@ the local `upstream` remote; only the product `origin` remains configured.
 
 CI follow-up commits are `c87b7d9` (EOF whitespace), `15d15d9` (canonical SQL
 included in the E2E Worker image), and `10d96f6` (cross-container proxy bindings
-and E2E contracts aligned with the current UI/API). Passkey remains archived in
-the active UI; its browser test checks that contract, while backend tests remain.
+and E2E contracts aligned with the current UI/API). (Passkey was removed on
+2026-12-16.)
 Admin selection, confirmation, locale switching, and HTML sanitization checks
 remain meaningful; no test was skipped to obtain a passing run.
 
