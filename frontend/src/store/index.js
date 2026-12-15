@@ -1,13 +1,14 @@
 import { computed, ref, watch } from "vue";
 import {
-    createGlobalState, useStorage, useDark, useToggle,
+    createGlobalState, useStorage, useColorMode,
     useLocalStorage, useSessionStorage
 } from '@vueuse/core'
 
 export const useGlobalState = createGlobalState(
     () => {
-        const isDark = useDark()
-        const toggleDark = useToggle(isDark)
+        // 'auto' follows the system; the key is the one useDark used, so stored choices carry over.
+        const colorMode = useColorMode({ storageKey: 'vueuse-color-scheme', modes: { light: '', dark: 'dark' } })
+        const isDark = computed(() => colorMode.state.value === 'dark')
         // Keep the browser bar in step with the in-app theme, not only the system one.
         watch(isDark, (dark) => {
             if (typeof document === 'undefined') return
@@ -144,7 +145,7 @@ export const useGlobalState = createGlobalState(
         const browserFingerprint = ref('');
         return {
             isDark,
-            toggleDark,
+            colorMode,
             loading,
             settings,
             sendMailModel,

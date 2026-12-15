@@ -3653,14 +3653,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Appearance and language",
       "zh": "外观与语言"
     },
-    "darkMode": {
-      "en": "Dark mode",
-      "zh": "深色模式"
-    },
-    "lightMode": {
-      "en": "Light mode",
-      "zh": "浅色模式"
-    },
+    "appearance": { "en": "Appearance", "zh": "外观" },
+    "appearance_auto": { "en": "System", "zh": "跟随系统" },
+    "appearance_light": { "en": "Light", "zh": "浅色" },
+    "appearance_dark": { "en": "Dark", "zh": "深色" },
     "language": {
       "en": "Language",
       "zh": "语言"

@@ -14,8 +14,9 @@ const props = defineProps({
     mailOptions: { type: Boolean, default: false },
 })
 
-const { isDark, toggleDark, preferredLocale, preferShowTextMail, configAutoRefreshInterval } = useGlobalState()
+const { colorMode, preferredLocale, preferShowTextMail, configAutoRefreshInterval } = useGlobalState()
 const REFRESH_CHOICES = [30, 60, 120, 300]
+const APPEARANCES = ['auto', 'light', 'dark']
 const { t, locale } = useScopedI18n('components.AppUtilityMenu')
 const route = useRoute()
 const router = useRouter()
@@ -36,11 +37,6 @@ useDismissable(() => open.value, {
     contains: (target) => Boolean(root.value?.contains(target)),
     close,
 })
-
-const switchTheme = () => {
-    toggleDark()
-    close()
-}
 
 const switchLanguage = async (value) => {
     close()
@@ -69,14 +65,15 @@ const switchLanguage = async (value) => {
         </button>
 
         <div v-if="open" class="utility-panel" :class="{ 'has-mail-options': mailOptions }" role="menu">
-            <button type="button" class="utility-item" role="menuitem" @click="switchTheme">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path v-if="isDark" d="M12 3v2M12 19v2M5 12H3M21 12h-2M6 6 4.5 4.5M19.5 19.5 18 18M18 6l1.5-1.5M4.5 19.5 6 18" />
-                    <circle v-if="isDark" cx="12" cy="12" r="4" />
-                    <path v-else d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z" />
-                </svg>
-                <span>{{ isDark ? t('lightMode') : t('darkMode') }}</span>
-            </button>
+            <div class="utility-label">{{ t('appearance') }}</div>
+            <div class="utility-choices" role="group" :aria-label="t('appearance')">
+                <button v-for="mode in APPEARANCES" :key="mode" type="button" class="utility-choice"
+                    role="menuitemradio" :aria-checked="String(colorMode.store.value === mode)"
+                    :class="{ 'is-active': colorMode.store.value === mode }"
+                    @click="colorMode.store.value = mode">
+                    {{ t(`appearance_${mode}`) }}
+                </button>
+            </div>
 
             <template v-if="props.mailOptions">
                 <div class="utility-separator" role="separator"></div>
@@ -209,7 +206,8 @@ const switchLanguage = async (value) => {
 
 .utility-choices {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     gap: 4px;
     padding: 2px 4px 4px;
 }
