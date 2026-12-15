@@ -34,9 +34,18 @@ The owner chose the proposed option for D1–D10 and P1 ("都按倾向做"):
   their fixes were already on main.
 
 Deploys: run 49613918333 (through da62cfb) and run 49615574699 (427c3d3), Pages
-only. The Worker is still not deployed (no `WORKER_WRANGLER_TOML` secret), so
-account deletion, the passkey route removal and the earlier sign-in text are on
-main but not live. Checked in the browser against a local Worker at 375 and
+only; GitHub Actions still skips the Worker (no `WORKER_WRANGLER_TOML` secret).
+The Worker at 427c3d3 was deployed from this machine as before (`corepack pnpm
+run deploy` in `worker/` with the local, git-ignored `wrangler.toml`): version
+`bf70c7c7-22b6-48fb-9606-3d2164555316` on `mail-api.20030405.xyz`, replacing
+`91407b2b…` of 2026-10-29. No D1 migration was needed: `db/` is unchanged since
+then and the new SQL is the admin user deletion moved as is. Live checks:
+`/health_check` 200/`OK`; a failed sign-in answers 400 「邮箱或密码不对」;
+`/user_api/passkey/authenticate_request` now answers 401 (it was exempt from
+user auth before). Every `/user_api/*` path checks the user token before
+routing, so without a signed-in user the passkey 404 and the existence of
+`/user_api/delete_account` could not be told apart on production (both 401);
+the local Worker served account deletion (200). Checked in the browser against a local Worker at 375 and
 1280 px, light and dark. Not checked: E2E (pull-request only), Telegram pages,
 real devices.
 
