@@ -625,11 +625,6 @@ html.dark .admin-next-host .gmail-loading-pill {
     background: color-mix(in srgb, var(--danger-soft) 42%, var(--mix-bg));
 }
 
-.admin-next-host .notice {
-    grid-column: 1 / -1;
-    margin-bottom: 14px;
-}
-
 .admin-next-host .ops-boundary-strip {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -714,7 +709,9 @@ html.dark .admin-next-host .gmail-loading-pill {
 
 .admin-next-host .notice {
     display: grid;
+    grid-column: 1 / -1;
     gap: 3px;
+    margin-bottom: 14px;
     padding: 12px 14px;
     background: var(--warn-soft);
 }
@@ -2870,7 +2867,6 @@ html.dark .admin-next-host .gmail-loading-pill {
 }
 
 .admin-next-host .modal-actions {
-    flex-wrap: wrap;
     box-shadow: 0 -1px 0 var(--border);
 }
 
