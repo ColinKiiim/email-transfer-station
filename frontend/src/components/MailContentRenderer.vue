@@ -327,8 +327,8 @@ const handleSaveToS3 = async (filename, blob) => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--ets-brand);
-  color: var(--ets-brand-contrast);
+  background: var(--ets-fill);
+  color: var(--ets-text-on-accent);
   font-weight: 600;
   font-size: var(--text-title3);
   display: flex;

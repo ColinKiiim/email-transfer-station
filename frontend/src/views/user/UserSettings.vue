@@ -98,8 +98,8 @@ const deleteAccount = async () => {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: var(--ets-brand, #2563eb);
-    color: #ffffff;
+    background: var(--ets-fill);
+    color: var(--ets-text-on-accent);
     display: flex;
     align-items: center;
     justify-content: center;

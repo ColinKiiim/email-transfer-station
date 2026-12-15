@@ -1233,8 +1233,8 @@ onBeforeUnmount(() => {
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  background: var(--ets-brand);
-  color: var(--ets-brand-contrast);
+  background: var(--ets-fill);
+  color: var(--ets-text-on-accent);
   font-size: var(--text-title3);
   font-weight: 600;
 }
