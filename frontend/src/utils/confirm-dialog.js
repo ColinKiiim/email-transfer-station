@@ -4,6 +4,7 @@ import i18n from '../i18n'
 import { useDismissable } from './dismissable'
 
 const t = (key, params) => i18n.global.t(`utils.confirm.${key}`, params || {})
+const tCommon = (key) => i18n.global.t(`common.${key}`)
 
 /*
  * Irreversible actions ask one question in an in-app dialog
@@ -26,14 +27,14 @@ export const settleConfirm = (confirmed) => {
 export const confirmAction = ({ message, confirmText } = {}) => new Promise((resolve) => {
     if (confirmState.resolve) settleConfirm(false)
     confirmState.message = message || ''
-    confirmState.confirmText = confirmText || t('delete')
+    confirmState.confirmText = confirmText || tCommon('delete')
     confirmState.resolve = resolve
     confirmState.open = true
 })
 
 export const confirmDeleteMail = (count = 1) => confirmAction({
     message: count > 1 ? t('deleteMails', { count }) : t('deleteMail'),
-    confirmText: t('delete'),
+    confirmText: tCommon('delete'),
 })
 
 /*

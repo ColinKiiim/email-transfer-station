@@ -4,6 +4,7 @@ import { confirmState, settleConfirm } from '@/utils/confirm-dialog'
 import { useDismissable } from '@/utils/dismissable'
 
 const { t } = useScopedI18n('utils.confirm')
+const { t: tCommon } = useScopedI18n('common')
 
 // The dialog is the top layer: Escape cancels it and stops there, so a page's
 // own Escape handler (closing a reader) does not fire as well.
@@ -18,7 +19,7 @@ useDismissable(() => confirmState.open, {
     <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="app-confirm-question">
       <p id="app-confirm-question" class="confirm-dialog-question">{{ confirmState.message }}</p>
       <div class="confirm-dialog-actions">
-        <n-button @click="settleConfirm(false)">{{ t('cancel') }}</n-button>
+        <n-button @click="settleConfirm(false)">{{ tCommon('cancel') }}</n-button>
         <n-button type="error" @click="settleConfirm(true)">{{ confirmState.confirmText }}</n-button>
       </div>
     </div>

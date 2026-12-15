@@ -54,6 +54,7 @@ const showMultiActionDelete = ref(false)
 const multiActionDeleteProgress = ref({ percentage: 0, tip: '0/0' })
 
 const { t } = useScopedI18n('components.SendBox')
+const { t: tCommon } = useScopedI18n('common')
 
 watch([page, pageSize], async ([page, pageSize], [oldPage, oldPageSize]) => {
   if (page !== oldPage || pageSize !== oldPageSize) {
@@ -239,14 +240,14 @@ onMounted(async () => {
             <n-tag v-if="selectedCount > 0" size="small" type="info" :bordered="false" round>
               {{ t('selectedCount', { count: selectedCount }) }}
             </n-tag>
-            <n-button v-if="enableUserDeleteEmail" size="small" tertiary type="error" :disabled="selectedCount === 0" @click="deleteMailAfterConfirm(multiActionDeleteMail, selectedCount)">{{ t('delete') }}</n-button>
+            <n-button v-if="enableUserDeleteEmail" size="small" tertiary type="error" :disabled="selectedCount === 0" @click="deleteMailAfterConfirm(multiActionDeleteMail, selectedCount)">{{ tCommon('delete') }}</n-button>
           </template>
           <template v-else>
             <n-button v-if="showMultiActionMode" size="small" @click="multiActionModeClick(true)" type="primary" tertiary>
               {{ t('multiAction') }}
             </n-button>
             <n-button size="small" @click="refresh" type="primary" tertiary>
-              {{ t('refresh') }}
+              {{ tCommon('refresh') }}
             </n-button>
           </template>
         </div>
@@ -313,8 +314,8 @@ onMounted(async () => {
                 <n-button size="small" tertiary type="info" @click="showCode = !showCode">
                   {{ t('showCode') }}
                 </n-button>
-                <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ t('delete') }}</n-button>
-                <n-button size="small" quaternary circle :aria-label="t('close')" :title="t('close')" @click="closeMail">
+                <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ tCommon('delete') }}</n-button>
+                <n-button size="small" quaternary circle :aria-label="tCommon('close')" :title="tCommon('close')" @click="closeMail">
                   <template #icon>
                     <n-icon :component="CloseRound" />
                   </template>
@@ -347,7 +348,7 @@ onMounted(async () => {
       <div class="mobile-toolbar">
         <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
         <n-button @click="refresh" size="small" type="primary" tertiary>
-          {{ t('refresh') }}
+          {{ tCommon('refresh') }}
         </n-button>
       </div>
       <div class="sendbox-list-scroll">
@@ -386,7 +387,7 @@ onMounted(async () => {
             <n-button size="small" tertiary type="info" @click="showCode = !showCode">
               {{ t('showCode') }}
             </n-button>
-            <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ t('delete') }}</n-button>
+            <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ tCommon('delete') }}</n-button>
           </div>
           <div class="detail-body-card">
             <pre v-if="showCode" class="raw-code">{{ curMail.raw }}</pre>

@@ -14,6 +14,7 @@ import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
 const { preferShowTextMail, isDark } = useGlobalState();
 
 const { t } = useScopedI18n('components.MailContentRenderer')
+const { t: tCommon } = useScopedI18n('common')
 
 const props = defineProps({
   mail: {
@@ -235,7 +236,7 @@ const handleSaveToS3 = async (filename, blob) => {
             </template>
           </n-button>
           <n-button v-if="enableUserDeleteEmail && !showFullscreen" tertiary type="error" size="small"
-            :aria-label="t('delete')" :title="t('delete')" @click="deleteMailAfterConfirm(handleDelete)">
+            :aria-label="tCommon('delete')" :title="tCommon('delete')" @click="deleteMailAfterConfirm(handleDelete)">
             <template #icon>
               <n-icon :component="DeleteOutlineRound" />
             </template>

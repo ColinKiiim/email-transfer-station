@@ -11,6 +11,7 @@ import { confirmAction } from '../../utils/confirm-dialog'
 const message = useToast()
 
 const { t } = useScopedI18n('views.index.Attachment')
+const { t: tCommon } = useScopedI18n('common')
 const data = ref([])
 const loading = ref(false)
 const showDownload = ref(false)
@@ -75,7 +76,7 @@ const columns = [
                         quaternary: true,
                         type: "error",
                         onClick: async () => {
-                            if (!await confirmAction({ message: t('deleteConfirm'), confirmText: t('delete') })) return
+                            if (!await confirmAction({ message: t('deleteConfirm'), confirmText: tCommon('delete') })) return
                             try {
                                 await api.fetch(`/api/attachment/delete`, {
                                     method: 'POST',
@@ -90,7 +91,7 @@ const columns = [
                             }
                         },
                     },
-                    { default: () => t('delete') }
+                    { default: () => tCommon('delete') }
                 )
             ])
         }
@@ -111,7 +112,7 @@ onMounted(async () => {
                         <h3 class="attachment-title">{{ t('title') }}</h3>
                     </div>
                     <n-button secondary size="small" :loading="loading" @click="fetchData">
-                        {{ t('refresh') }}
+                        {{ tCommon('refresh') }}
                     </n-button>
                 </div>
                 <div class="attachment-table-wrapper">

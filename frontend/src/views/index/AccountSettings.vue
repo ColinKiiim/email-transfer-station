@@ -25,6 +25,7 @@ const newPassword = ref('')
 const confirmPassword = ref('')
 const { locale, t } = useScopedI18n('views.index.AccountSettings')
 const { t: tc } = useScopedI18n('utils.confirm')
+const { t: tCommon } = useScopedI18n('common')
 
 const confirmThen = async (message, confirmText, run) => {
     if (await confirmAction({ message, confirmText })) await run()
@@ -162,8 +163,8 @@ const changePassword = async () => {
                     :title="t('deleteAccount')"
                     :danger="true"
                 >
-                    <n-button @click="confirmThen(t('deleteAccountConfirm'), tc('delete'), deleteAccount)" type="error" secondary size="small">
-                        {{ tc('delete') }}
+                    <n-button @click="confirmThen(t('deleteAccountConfirm'), tCommon('delete'), deleteAccount)" type="error" secondary size="small">
+                        {{ tCommon('delete') }}
                     </n-button>
                 </SettingsItemRow>
             </SettingsCardShell>

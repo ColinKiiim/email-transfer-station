@@ -18,6 +18,7 @@ const name = ref("")
 const { settings } = useGlobalState()
 
 const { t } = useScopedI18n('views.index.AutoReply')
+const { t: tCommon } = useScopedI18n('common')
 
 const fetchData = async () => {
     try {
@@ -79,7 +80,7 @@ onMounted(async () => {
                         <n-input :disabled="!enableAutoReply" type="textarea" :autosize="{ minRows: 4 }" v-model:value="autoReplyMessage" />
                     </n-form-item>
                     <n-flex justify="end" class="action-row">
-                        <n-button type="primary" @click="saveData">{{ t('save') }}</n-button>
+                        <n-button type="primary" @click="saveData">{{ tCommon('save') }}</n-button>
                     </n-flex>
                 </div>
             </SettingsCardShell>

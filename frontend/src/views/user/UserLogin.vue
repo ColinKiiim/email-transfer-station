@@ -20,6 +20,7 @@ const {
 const message = useToast();
 
 const { t } = useScopedI18n('views.user.UserLogin')
+const { t: tCommon } = useScopedI18n('common')
 
 const tabValue = ref("signin");
 const showModal = ref(false);
@@ -265,7 +266,7 @@ const oauth2Login = async (clientID) => {
                 </button>
             </form>
             <template #footer>
-                <n-button @click="showModal = false">{{ t('close') }}</n-button>
+                <n-button @click="showModal = false">{{ tCommon('close') }}</n-button>
             </template>
         </n-modal>
     </div>

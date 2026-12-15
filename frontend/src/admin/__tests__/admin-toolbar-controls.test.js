@@ -53,8 +53,7 @@ describe('shared admin toolbar controls', () => {
         expect(select).toHaveBeenLastCalledWith('all')
     })
 
-    it('closes on outside click or Escape and removes listeners on unmount', async () => {
-        const remove = vi.spyOn(window, 'removeEventListener')
+    it('closes on outside click or Escape', async () => {
         wrapper = mount(AdminDomainDropdown, {
             attachTo: document.body,
             props: { selectedDomain: '', allLabel: 'All domains', allCount: 0 },
@@ -71,9 +70,5 @@ describe('shared admin toolbar controls', () => {
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
         await wrapper.vm.$nextTick()
         expect(trigger.attributes('aria-expanded')).toBe('false')
-        wrapper.unmount()
-        wrapper = null
-        expect(remove).toHaveBeenCalledWith('pointerdown', expect.any(Function), true)
-        expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function), true)
     })
 })

@@ -1,4 +1,12 @@
 export const MESSAGE_REGISTRY = {
+  "common": {
+    "cancel": { "en": "Cancel", "zh": "取消" },
+    "close": { "en": "Close", "zh": "关闭" },
+    "copy": { "en": "Copy", "zh": "复制" },
+    "delete": { "en": "Delete", "zh": "删除" },
+    "refresh": { "en": "Refresh", "zh": "刷新" },
+    "save": { "en": "Save", "zh": "保存" }
+  },
   "components.WebhookComponent": {
     "enable": {
       "en": "Enable",
@@ -15,10 +23,6 @@ export const MESSAGE_REGISTRY = {
     "presets": {
       "en": "Presets",
       "zh": "示例模板"
-    },
-    "save": {
-      "en": "Save",
-      "zh": "保存"
     },
     "successTip": {
       "en": "Success",
@@ -50,10 +54,6 @@ export const MESSAGE_REGISTRY = {
     "cancelMultiAction": {
       "en": "Cancel Multi Action",
       "zh": "取消多选"
-    },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
     },
     "downloadMail": {
       "en": "Download Mail",
@@ -185,10 +185,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Recipient address copied",
       "zh": "收件地址已复制"
     },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
-    },
     "downloadMail": {
       "en": "Download Mail",
       "zh": "下载邮件"
@@ -237,7 +233,6 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.SendBox": {
-    "close": { "en": "Close", "zh": "关闭" },
     "noSubject": { "en": "(No subject)", "zh": "(无主题)" },
     "metaTime": { "en": "Time", "zh": "时间" },
     "metaFrom": { "en": "From", "zh": "发件人" },
@@ -247,10 +242,6 @@ export const MESSAGE_REGISTRY = {
     "cancelMultiAction": {
       "en": "Cancel Multi Action",
       "zh": "取消多选"
-    },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
     },
     "emptySent": {
       "en": "No sent emails",
@@ -263,10 +254,6 @@ export const MESSAGE_REGISTRY = {
     "pleaseSelectMail": {
       "en": "Please select a mail to view",
       "zh": "请选择一封邮件查看"
-    },
-    "refresh": {
-      "en": "Refresh",
-      "zh": "刷新"
     },
     "selectAll": {
       "en": "Select All of This Page",
@@ -297,10 +284,6 @@ export const MESSAGE_REGISTRY = {
     "copied": {
       "en": "Copied",
       "zh": "已复制"
-    },
-    "copy": {
-      "en": "Copy",
-      "zh": "复制"
     },
     "localAddresses": {
       "en": "Local Addresses",
@@ -749,10 +732,6 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.user.UserLogin": {
-    "close": {
-      "en": "Close",
-      "zh": "关闭"
-    },
     "email": {
       "en": "Email",
       "zh": "邮箱"
@@ -1012,10 +991,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Action",
       "zh": "操作"
     },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
-    },
     "deleteConfirm": {
       "en": "Delete this attachment?",
       "zh": "删除这个附件？"
@@ -1031,10 +1006,6 @@ export const MESSAGE_REGISTRY = {
     "download": {
       "en": "Download",
       "zh": "下载"
-    },
-    "refresh": {
-      "en": "Refresh",
-      "zh": "刷新"
     },
     "title": {
       "en": "S3 Attachments",
@@ -1053,10 +1024,6 @@ export const MESSAGE_REGISTRY = {
     "name": {
       "en": "Name",
       "zh": "名称"
-    },
-    "save": {
-      "en": "Save",
-      "zh": "保存"
     },
     "settings": {
       "en": "Settings",
@@ -2553,10 +2520,6 @@ export const MESSAGE_REGISTRY = {
       "en": "All domains",
       "zh": "全部域名"
     },
-    "refresh": {
-      "en": "Refresh",
-      "zh": "刷新"
-    },
     "countAddresses": {
       "en": "{count} addresses",
       "zh": "共 {count} 个地址"
@@ -2588,10 +2551,6 @@ export const MESSAGE_REGISTRY = {
     "viewMail": {
       "en": "View mail",
       "zh": "查看收件"
-    },
-    "copy": {
-      "en": "Copy",
-      "zh": "复制"
     },
     "copyAddress": {
       "en": "Copy address",
@@ -2680,10 +2639,6 @@ export const MESSAGE_REGISTRY = {
     "manageAddresses": {
       "en": "Manage addresses",
       "zh": "绑定地址"
-    },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
     },
     "showCredential": {
       "en": "Credentials",
@@ -2795,10 +2750,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Clear filters",
       "zh": "清除筛选"
     },
-    "refresh": {
-      "en": "Refresh",
-      "zh": "刷新"
-    },
     "resizeDetailColumn": {
       "en": "Resize list and detail columns",
       "zh": "调整列表和详情列宽"
@@ -2810,10 +2761,6 @@ export const MESSAGE_REGISTRY = {
     "copyRecipient": {
       "en": "Copy recipient address",
       "zh": "复制收件地址"
-    },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
     },
     "sender": {
       "en": "From",
@@ -2968,7 +2915,6 @@ export const MESSAGE_REGISTRY = {
     "secret": { "en": "Secret or otpauth URI", "zh": "密钥或 otpauth 链接" },
     "secretPlaceholder": { "en": "Paste the authenticator secret", "zh": "粘贴验证器密钥" },
     "create": { "en": "New", "zh": "新建" },
-    "cancel": { "en": "Cancel", "zh": "取消" },
     "noIssuer": { "en": "No issuer", "zh": "无发行方" },
     "copyCode": { "en": "Copy current code", "zh": "复制当前验证码" },
     "shared": { "en": "Links: {count}", "zh": "链接：{count}" },
@@ -2977,7 +2923,6 @@ export const MESSAGE_REGISTRY = {
     "noExpiry": { "en": "No expiry", "zh": "不过期" },
     "revoke": { "en": "Revoke", "zh": "撤销" },
     "share": { "en": "Share link", "zh": "分享链接" },
-    "delete": { "en": "Delete", "zh": "删除" },
     "deleteTitle": { "en": "Delete authenticator", "zh": "删除验证器" },
     "deleteConfirm": { "en": "Delete {label} with its assignments and links?", "zh": "删除“{label}”及其分发和分享链接？" }
   },
@@ -3165,10 +3110,6 @@ export const MESSAGE_REGISTRY = {
       "zh": "关闭详情"
     },
     "back": { "en": "Back", "zh": "返回" },
-    "close": {
-      "en": "Close",
-      "zh": "关闭"
-    },
     "domainActivationTitle": {
       "en": "Add and activate receiving domain",
       "zh": "新建并激活接收域"
@@ -3228,10 +3169,6 @@ export const MESSAGE_REGISTRY = {
     "improvmxScopeNote": {
       "en": "On submit the collector and verification addresses are generated. In the ImprovMX domain Aliases, forward the * wildcard alias to the collector, then send a verification email and come back here to check.",
       "zh": "提交后会生成 collector 和验证地址。请在 ImprovMX 域名 Aliases 中把 * 通配 alias 转发到 collector，再发送验证邮件并回到这里检查。"
-    },
-    "cancel": {
-      "en": "Cancel",
-      "zh": "取消"
     },
     "running": {
       "en": "Running",
@@ -3780,7 +3717,6 @@ export const MESSAGE_REGISTRY = {
     "noIssuer": { "en": "Authenticator", "zh": "验证器" },
     "copyCode": { "en": "Copy verification code", "zh": "复制验证码" },
     "share": { "en": "Share link", "zh": "分享链接" },
-    "delete": { "en": "Delete", "zh": "删除" },
     "deleteConfirm": { "en": "Delete this authenticator?", "zh": "删除这个验证器吗？" },
     "saved": { "en": "Saved", "zh": "已保存" },
     "copied": { "en": "Copied", "zh": "已复制" },
@@ -3845,8 +3781,6 @@ export const MESSAGE_REGISTRY = {
     "copyFailed": { "en": "Could not copy", "zh": "无法复制" }
   },
   "utils.confirm": {
-    "cancel": { "en": "Cancel", "zh": "取消" },
-    "delete": { "en": "Delete", "zh": "删除" },
     "clear": { "en": "Clear", "zh": "清空" },
     "deleteMail": { "en": "Delete this message?", "zh": "删除这封邮件？" },
     "deleteMails": { "en": "Delete {count} selected messages?", "zh": "删除选中的 {count} 封邮件？" },

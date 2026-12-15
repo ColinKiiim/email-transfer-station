@@ -13,6 +13,7 @@ const props = defineProps({
 
 const { t } = useScopedI18n('admin.authenticators')
 const { t: tRes } = useScopedI18n('admin.resource')
+const { t: tCommon } = useScopedI18n('common')
 
 const rows = ref([])
 const isLoaded = ref(false)
@@ -31,7 +32,7 @@ const shares = ref({})
 
 const menuItems = (row) => [
     { label: t('viewLinks'), disabled: !!busy.value, run: () => showShares(row) },
-    { label: t('delete'), danger: true, disabled: !!busy.value, run: () => remove(row) },
+    { label: tCommon('delete'), danger: true, disabled: !!busy.value, run: () => remove(row) },
 ]
 
 const load = async () => {
@@ -177,7 +178,7 @@ onBeforeUnmount(() => {
             <div class="toolbar-left">
                 <AdminRefreshButton
                     :disabled="!!busy"
-                    :label="tRes('refresh')"
+                    :label="tCommon('refresh')"
                     @click="load" />
             </div>
         </div>
@@ -202,7 +203,7 @@ onBeforeUnmount(() => {
                         </button>
                         <button class="btn-action" type="button" :disabled="!!busy"
                             @click="beginShare(row)">
-                            {{ t('cancel') }}
+                            {{ tCommon('cancel') }}
                         </button>
                     </template>
                     <button v-else class="btn-action" type="button" :disabled="!!busy" @click="beginShare(row)">
@@ -234,7 +235,7 @@ onBeforeUnmount(() => {
                 </label>
                 <div class="create-actions">
                     <button class="btn small" type="button" @click="isCreating = false">
-                        {{ t('cancel') }}
+                        {{ tCommon('cancel') }}
                     </button>
                     <button class="btn small primary" type="submit" :disabled="!!busy || !input.trim()">
                         {{ t('create') }}

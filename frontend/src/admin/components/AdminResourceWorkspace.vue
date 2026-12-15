@@ -16,6 +16,7 @@ const props = defineProps({
 
 const { t: tCol } = useScopedI18n('admin.column')
 const { t } = useScopedI18n('admin.resource')
+const { t: tCommon } = useScopedI18n('common')
 
 // Items for the "More" menu at the end of each row.
 const rowLocked = (row) => !row.sourceId || !!props.model.actionBusy
@@ -23,7 +24,7 @@ const rowLocked = (row) => !row.sourceId || !!props.model.actionBusy
 const userMenuItems = (row) => [
     { label: t('resetPassword'), disabled: rowLocked(row), run: () => props.actions.handleUserRowAction(row, 'reset-password') },
     { label: t('editRole'), disabled: rowLocked(row), run: () => props.actions.handleUserRowAction(row, 'edit-role') },
-    { label: t('delete'), danger: true, disabled: rowLocked(row), run: () => props.actions.handleUserRowAction(row, 'delete') },
+    { label: tCommon('delete'), danger: true, disabled: rowLocked(row), run: () => props.actions.handleUserRowAction(row, 'delete') },
 ]
 
 const addressMenuItems = (row) => [
@@ -31,7 +32,7 @@ const addressMenuItems = (row) => [
     { label: t('rotateCredential'), disabled: rowLocked(row), run: () => props.actions.handleAddressRowAction(row, 'rotate') },
     { label: t('share'), disabled: rowLocked(row), run: () => props.actions.openSharePackage(row) },
     { label: t('clearInbox'), disabled: rowLocked(row) || !row.mails, run: () => props.actions.handleAddressRowAction(row, 'clear-inbox') },
-    { label: t('delete'), danger: true, disabled: rowLocked(row), run: () => props.actions.handleAddressRowAction(row, 'delete-address') },
+    { label: tCommon('delete'), danger: true, disabled: rowLocked(row), run: () => props.actions.handleAddressRowAction(row, 'delete-address') },
 ]
 
 const domainMenuItems = (row) => [
@@ -251,7 +252,7 @@ const isPrimaryPanel = (panel) => (
                 <div class="toolbar-left">
                     <AdminRefreshButton
                         :disabled="!!model.actionBusy"
-                        :label="t('refresh')"
+                        :label="tCommon('refresh')"
                         @click="actions.handleAction('refresh')" />
 
                     <AdminDomainDropdown
@@ -404,7 +405,7 @@ const isPrimaryPanel = (panel) => (
 
                                 <div v-else-if="column.type === 'shareActions'" class="row-actions share-actions cell-actions" @click.stop>
                                     <button class="btn-action" type="button" @click="actions.copyText(row.path)">
-                                        {{ t('copy') }}
+                                        {{ tCommon('copy') }}
                                     </button>
                                 </div>
 

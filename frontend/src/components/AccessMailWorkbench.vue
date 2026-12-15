@@ -88,6 +88,7 @@ const props = defineProps({
 const emit = defineEmits(['update:addressFilter'])
 const message = useToast()
 const { t } = useScopedI18n('components.MailBox')
+const { t: tCommon } = useScopedI18n('common')
 const { t: tw, locale } = useScopedI18n('components.AccessMailWorkbench')
 const { t: tc } = useScopedI18n('utils.confirm')
 const { autoRefresh, configAutoRefreshInterval, loading, sendMailModel, indexTab } = useGlobalState()
@@ -570,7 +571,7 @@ onBeforeUnmount(() => {
           <button type="button" class="mw-btn" :disabled="selectedCount === 0 || isBusy" @click="multiActionMarkRead(false)">{{ t('markAsUnread') }}</button>
           <button type="button" class="mw-btn" :disabled="selectedCount === 0 || isBusy" @click="multiActionDownload">{{ t('downloadMail') }}</button>
           <button v-if="enableUserDeleteEmail" type="button" class="mw-btn is-destructive" :disabled="selectedCount === 0 || isBusy"
-            @click="deleteMailAfterConfirm(multiActionDeleteMail, selectedCount)">{{ deleteProgress || t('delete') }}</button>
+            @click="deleteMailAfterConfirm(multiActionDeleteMail, selectedCount)">{{ deleteProgress || tCommon('delete') }}</button>
         </div>
       </template>
 
@@ -669,8 +670,8 @@ onBeforeUnmount(() => {
                   v-if="enableUserDeleteEmail"
                   type="button"
                   class="user-mail-action-btn is-danger"
-                  :title="t('delete')"
-                  :aria-label="t('delete')"
+                  :title="tCommon('delete')"
+                  :aria-label="tCommon('delete')"
                   :disabled="isBusy"
                   @click.stop="deleteMailAfterConfirm(() => deleteSingleMail(row))"
                   @keydown.space.stop
@@ -700,7 +701,7 @@ onBeforeUnmount(() => {
             :disabled="isBusy" @click="applyMailReadState(curMail, false)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
           </button>
-          <button v-if="enableUserDeleteEmail" type="button" class="mw-btn is-icon is-destructive" :aria-label="t('delete')" :title="t('delete')"
+          <button v-if="enableUserDeleteEmail" type="button" class="mw-btn is-icon is-destructive" :aria-label="tCommon('delete')" :title="tCommon('delete')"
             @click="deleteMailAfterConfirm(deleteCurrentMail)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
           </button>

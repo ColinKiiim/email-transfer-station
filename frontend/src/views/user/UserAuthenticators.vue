@@ -8,9 +8,10 @@ import { api } from '../../api'
 import { confirmAction } from '../../utils/confirm-dialog'
 
 const { t } = useScopedI18n('views.user.UserAuthenticators')
+const { t: tCommon } = useScopedI18n('common')
 
 const confirmRemove = async (row) => {
-  if (await confirmAction({ message: t('deleteConfirm'), confirmText: t('delete') })) await remove(row)
+  if (await confirmAction({ message: t('deleteConfirm'), confirmText: tCommon('delete') })) await remove(row)
 }
 const message = useToast()
 const rows = ref([])
@@ -94,7 +95,7 @@ onBeforeUnmount(() => {
           {{ t('copyCode') }}
         </n-tooltip>
         <span class="count">{{ remaining(row) }}s</span>
-        <button type="button" class="danger-btn" @click="confirmRemove(row)">{{ t('delete') }}</button>
+        <button type="button" class="danger-btn" @click="confirmRemove(row)">{{ tCommon('delete') }}</button>
       </li>
     </ul>
   </div>

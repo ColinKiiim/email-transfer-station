@@ -27,6 +27,7 @@ const props = defineProps({
 const message = useToast()
 
 const { t } = useScopedI18n('components.WebhookComponent')
+const { t: tCommon } = useScopedI18n('common')
 
 class WebhookSettings {
     enabled: boolean = false
@@ -264,7 +265,7 @@ onMounted(async () => {
                             {{ t('test') }}
                         </n-button>
                         <n-button @click="saveSettings" type="primary">
-                            {{ t('save') }}
+                            {{ tCommon('save') }}
                         </n-button>
                     </n-flex>
                 </div>

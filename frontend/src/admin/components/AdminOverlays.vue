@@ -15,6 +15,7 @@ const props = defineProps({
 })
 
 const { t } = useScopedI18n('admin.overlay')
+const { t: tCommon } = useScopedI18n('common')
 
 const unbindTap = useConfirmTap()
 
@@ -249,7 +250,7 @@ onBeforeUnmount(() => {
                     <h2 id="domain-activation-title">{{ t('domainActivationTitle') }}</h2>
                     <p>{{ model.domainActivationForm.receiveMode === 'cloudflare_email' ? t('cloudflareSubtitle') : t('improvmxSubtitle') }}</p>
                 </div>
-                <button class="icon-btn" type="button" :aria-label="t('close')" @click="actions.closeDomainActivation">
+                <button class="icon-btn" type="button" :aria-label="tCommon('close')" @click="actions.closeDomainActivation">
                     <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
             </div>
@@ -294,7 +295,7 @@ onBeforeUnmount(() => {
             </div>
             <div class="modal-actions">
                 <button class="btn" type="button" :disabled="model.domainActivationBusy"
-                    @click="actions.closeDomainActivation">{{ t('cancel') }}</button>
+                    @click="actions.closeDomainActivation">{{ tCommon('cancel') }}</button>
                 <button class="btn primary" type="submit" :disabled="model.domainActivationBusy">
                     {{ model.domainActivationBusy ? t('running') : t('createAndActivate') }}
                 </button>
@@ -312,7 +313,7 @@ onBeforeUnmount(() => {
                 @pointerdown="dragSheetToClose($event, actions.closeActionModal)"></div>
             <div class="modal-head" @pointerdown="dragSheetToClose($event, actions.closeActionModal)">
                 <h2 id="action-modal-title">{{ model.modalTitle }}</h2>
-                <button class="icon-btn" type="button" :aria-label="t('close')" @click="actions.closeActionModal">
+                <button class="icon-btn" type="button" :aria-label="tCommon('close')" @click="actions.closeActionModal">
                     <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
             </div>
@@ -474,14 +475,14 @@ onBeforeUnmount(() => {
             </div>
             <div class="modal-actions">
                 <template v-if="model.actionModal === 'credential-result'">
-                    <button class="btn" type="button" data-autofocus @click="actions.closeActionModal">{{ t('close') }}</button>
+                    <button class="btn" type="button" data-autofocus @click="actions.closeActionModal">{{ tCommon('close') }}</button>
                 </template>
                 <template v-else-if="model.actionModal === 'user-addresses'">
-                    <button class="btn primary" data-testid="user-addresses-close" type="button" @click="actions.closeActionModal">{{ t('close') }}</button>
+                    <button class="btn primary" data-testid="user-addresses-close" type="button" @click="actions.closeActionModal">{{ tCommon('close') }}</button>
                 </template>
                 <template v-else>
                     <button class="btn" type="button" :disabled="!!model.actionBusy"
-                        @click="actions.closeActionModal">{{ t('cancel') }}</button>
+                        @click="actions.closeActionModal">{{ tCommon('cancel') }}</button>
                     <button class="btn primary" data-testid="action-submit" type="submit"
                         :disabled="!!model.actionBusy || (model.actionModal === 'new-address' && model.addressDomainOptions.length === 0)">
                         {{ model.actionBusy ? t('running') : model.modalPrimaryLabel }}
@@ -505,7 +506,7 @@ onBeforeUnmount(() => {
             <div class="modal-actions">
                 <button ref="cancelButton" class="btn" type="button" data-testid="confirm-cancel"
                     :disabled="!!model.actionBusy" @click="handleConfirmCancel">
-                    {{ model.confirmDialogState.cancelLabel || t('cancel') }}
+                    {{ model.confirmDialogState.cancelLabel || tCommon('cancel') }}
                 </button>
                 <button ref="confirmButton" class="btn confirm-primary" :class="confirmBtnToneClass" type="button"
                     data-testid="confirm-submit" :disabled="!!model.actionBusy" @click="handleConfirmSubmit">

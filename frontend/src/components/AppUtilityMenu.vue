@@ -1,16 +1,5 @@
 <script setup>
-/**
- * Theme and language controls for the full-screen surfaces.
- *
- * `/admin`, `/user` and `/i/:token` set `meta.fullScreen`, which suppresses
- * `views/Header.vue` — and Header was the only place in the product that
- * carried the dark-mode toggle and the language picker. A visitor whose OS is
- * in dark mode therefore landed on those pages in dark mode with no way to
- * change either setting.
- *
- * Written against the design tokens rather than Naive UI so it sits correctly
- * inside both the admin console shell and the access shell.
- */
+// The full-screen pages hide Header.vue, so theme and language live here; drawn with tokens to fit both shells.
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 

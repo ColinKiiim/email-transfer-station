@@ -29,6 +29,7 @@ const {
 } = useGlobalState()
 
 const { t } = useScopedI18n('components.AddressSelect')
+const { t: tCommon } = useScopedI18n('common')
 
 const addressOptions = ref([])
 const addressValue = ref(null)
@@ -217,7 +218,7 @@ const renderAddressLabel = (option) => (option.type === 'group' ? option.label :
             class="address-select" />
         <slot name="actions" />
         <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary"
-            :aria-label="t('copy')" :title="t('copy')">
+            :aria-label="tCommon('copy')" :title="tCommon('copy')">
             <template #icon>
                 <n-icon :component="Copy" />
             </template>

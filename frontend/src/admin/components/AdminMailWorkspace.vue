@@ -15,6 +15,7 @@ const props = defineProps({
 })
 
 const { t } = useScopedI18n('admin.mailView')
+const { t: tCommon } = useScopedI18n('common')
 const mailList = ref(null)
 const showSelectMenu = ref(false)
 const selectDropdownRef = ref(null)
@@ -228,7 +229,7 @@ defineExpose({
 
                     <AdminRefreshButton
                         :disabled="!!model.actionBusy"
-                        :label="t('refresh')"
+                        :label="tCommon('refresh')"
                         @click="actions.handleAction('refresh')" />
 
                     <div class="mail-toolbar-divider" aria-hidden="true" />
@@ -408,8 +409,8 @@ defineExpose({
                                 </svg>
                             </button>
                             <button type="button" class="mail-row-action-btn danger"
-                                :title="t('delete')"
-                                :aria-label="t('delete')"
+                                :title="tCommon('delete')"
+                                :aria-label="tCommon('delete')"
                                 :disabled="!!model.actionBusy"
                                 @click.stop.prevent="actions.deleteMailRow ? actions.deleteMailRow(row) : actions.batchDeleteMails([row])"
                                 @keydown.space.stop.prevent="actions.deleteMailRow ? actions.deleteMailRow(row) : actions.batchDeleteMails([row])"
@@ -442,7 +443,7 @@ defineExpose({
                     </button>
                     <template v-if="model.currentMail">
                         <button type="button" class="reader-icon-btn detail-delete-btn"
-                            :aria-label="t('delete')" :title="t('delete')"
+                            :aria-label="tCommon('delete')" :title="tCommon('delete')"
                             :disabled="!!model.actionBusy" @click="actions.deleteCurrentMail">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 6h18" />
