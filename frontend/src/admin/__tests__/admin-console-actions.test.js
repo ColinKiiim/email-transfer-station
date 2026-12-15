@@ -160,36 +160,20 @@ describe('admin console action controller', () => {
         expect(harness.actions.credentialResult.rows).toContainEqual({ label: '登录凭证', value: 'fixture-jwt' })
     })
 
-    it('deletes the selected fixture row after confirmation and repairs selection and route state', async () => {
+    it('deletes the current mail without a dialog and repairs selection and route state', async () => {
         apiMocks.deleteMail.mockResolvedValue({ success: true })
         const harness = buildHarness()
         harness.refreshAll.mockImplementation(async () => {
             harness.filteredMailRows.value = []
         })
 
-        const deletePromise = harness.actions.deleteCurrentMail()
-        expect(confirmState.open).toBe(true)
-        expect(confirmState.tone).toBe('danger')
-        expect(confirmState.confirmText).toBeTruthy()
-        settleConfirm(true)
-        await deletePromise
+        await harness.actions.deleteCurrentMail()
 
+        expect(confirmState.open).toBe(false)
         expect(apiMocks.deleteMail).toHaveBeenCalledWith(7)
         expect(harness.ui.selected.flow).toBe('')
         expect(harness.ui.flowMode).toBe('list')
         expect(harness.syncMailQueryToRoute).toHaveBeenCalledWith({ mailId: undefined })
-    })
-
-    it('cancels single mail deletion without requesting the delete API', async () => {
-        const harness = buildHarness()
-
-        const deletePromise = harness.actions.deleteCurrentMail()
-        expect(confirmState.open).toBe(true)
-        settleConfirm(false)
-        await deletePromise
-
-        expect(apiMocks.deleteMail).not.toHaveBeenCalled()
-        expect(confirmState.open).toBe(false)
     })
 
     it('selects a domain row before running its canonical route check', async () => {

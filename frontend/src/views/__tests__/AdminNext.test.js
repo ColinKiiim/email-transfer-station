@@ -285,16 +285,14 @@ describe('AdminNext behavior baseline', () => {
         failed.wrapper.unmount()
     })
 
-    it('cancels a destructive mail write before the API call', async () => {
+    it('deletes one mail only on the second press of its button', async () => {
         const { wrapper } = await mountAdmin({ path: '/admin?view=flow&mailId=mail-7&mode=detail' })
 
-        await wrapper.get('.mail-detail-panel .panel-head .detail-delete-btn').trigger('click')
+        const button = wrapper.get('.mail-detail-panel .panel-head .detail-delete-btn')
+        await button.trigger('click')
         await settle()
 
-        expect(confirmState.open).toBe(true)
-        settleConfirm(false)
-        await settle()
-
+        expect(button.text()).toBe('确认删除')
         expect(confirmState.open).toBe(false)
         expect(mocks.fetch).not.toHaveBeenCalledWith('/api/admin/mails/7', expect.objectContaining({ method: 'DELETE' }))
         expect(wrapper.find('.mail-row').exists()).toBe(true)
@@ -305,11 +303,9 @@ describe('AdminNext behavior baseline', () => {
         runtime.deleteError = new Error('删除接口失败')
         const { wrapper } = await mountAdmin({ path: '/admin?view=flow&mailId=mail-7&mode=detail' })
 
-        await wrapper.get('.mail-detail-panel .panel-head .detail-delete-btn').trigger('click')
-        await settle()
-
-        expect(confirmState.open).toBe(true)
-        settleConfirm(true)
+        const button = wrapper.get('.mail-detail-panel .panel-head .detail-delete-btn')
+        await button.trigger('click')
+        await button.trigger('click')
         await settle()
 
         expect(mocks.toast.error).toHaveBeenCalledWith('删除接口失败', expect.anything())

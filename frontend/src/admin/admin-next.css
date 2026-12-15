@@ -964,12 +964,26 @@ html.dark .admin-next-host .gmail-loading-pill {
     }
 }
 
-/* The confirmation step guards delete, so it stays quiet until hovered. */
+/* Delete confirms in place, so it stays quiet until hovered. */
 @media (hover: hover) and (pointer: fine) {
     .admin-next-host .detail-delete-btn:hover:not(:disabled) {
         background: var(--danger-soft);
         color: var(--danger);
     }
+}
+
+/* Armed for the second press: solid red, and it names the action. */
+.admin-next-host .reader-icon-btn.is-armed,
+.admin-next-host .mail-row-action-btn.is-armed,
+.admin-next-host .detail-delete-btn.is-armed:hover:not(:disabled),
+.admin-next-host .mail-row-action-btn.danger.is-armed:hover:not(:disabled) {
+    width: auto;
+    padding: 0 10px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .admin-next-host .reader-icon-btn:focus-visible {
@@ -1874,7 +1888,8 @@ html.dark .admin-next-host .gmail-loading-pill {
 }
 
 .admin-next-host .mail-row:focus .mail-row-actions,
-.admin-next-host .mail-row:focus-within .mail-row-actions {
+.admin-next-host .mail-row:focus-within .mail-row-actions,
+.admin-next-host .mail-row-actions:has([data-confirm-armed="true"]) {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;

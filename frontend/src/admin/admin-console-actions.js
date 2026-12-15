@@ -149,7 +149,9 @@ export const useAdminConsoleActions = ({
 
     const copyText = useCopyText()
 
-    const deleteMailRows = async (rows, scopeLabel = t('scopeSelectedMails')) => {
+    // scopeLabel names the rows in the dialog; null deletes without one (a
+    // single mail is confirmed in place by its button).
+    const deleteMailRows = async (rows, scopeLabel) => {
         const targets = rows
             .filter((row) => row?.sourceId)
             .map((row) => ({
@@ -161,8 +163,7 @@ export const useAdminConsoleActions = ({
             return
         }
         const previousSelected = ui.selected.flow
-        await runProductionAction('mail-delete', {
-            tone: 'danger',
+        await runProductionAction('mail-delete', scopeLabel && {
             confirmText: t('verbDelete'),
             message: t('confirmDeleteMails', { count: targets.length, scope: scopeLabel }),
         }, async () => {
@@ -193,7 +194,7 @@ export const useAdminConsoleActions = ({
             showWarning(t('selectMailFirst'))
             return
         }
-        await deleteMailRows([currentMail.value], t('scopeCurrentMail'))
+        await deleteMailRows([currentMail.value], null)
     }
 
     const deleteFilteredMails = async () => {

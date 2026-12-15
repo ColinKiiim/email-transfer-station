@@ -1,6 +1,7 @@
 <script setup>
 import { Transition, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+import { useConfirmTap } from '@/utils/confirm-dialog'
 import { useDismissable } from '@/utils/dismissable'
 
 import MailContentRenderer from '../../components/MailContentRenderer.vue'
@@ -16,6 +17,8 @@ const props = defineProps({
 
 const { t } = useScopedI18n('admin.mailView')
 const { t: tCommon } = useScopedI18n('common')
+// One mail is deleted with two presses in place; batches still ask in a dialog.
+const deleteTap = useConfirmTap()
 const mailList = ref(null)
 const showSelectMenu = ref(false)
 const selectDropdownRef = ref(null)
@@ -409,13 +412,16 @@ defineExpose({
                                 </svg>
                             </button>
                             <button type="button" class="mail-row-action-btn danger"
+                                :class="{ 'is-armed': deleteTap.isArmed(row.id) }"
+                                :data-confirm-armed="deleteTap.isArmed(row.id) ? 'true' : 'false'"
                                 :title="tCommon('delete')"
-                                :aria-label="tCommon('delete')"
+                                :aria-label="deleteTap.isArmed(row.id) ? tCommon('confirmDelete') : tCommon('delete')"
                                 :disabled="!!model.actionBusy"
-                                @click.stop.prevent="actions.deleteMailRow ? actions.deleteMailRow(row) : actions.batchDeleteMails([row])"
-                                @keydown.space.stop.prevent="actions.deleteMailRow ? actions.deleteMailRow(row) : actions.batchDeleteMails([row])"
-                                @keydown.enter.stop.prevent="actions.deleteMailRow ? actions.deleteMailRow(row) : actions.batchDeleteMails([row])">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                @click.stop.prevent="deleteTap.tap(row.id, () => actions.deleteMailRow(row))"
+                                @keydown.space.stop.prevent="deleteTap.tap(row.id, () => actions.deleteMailRow(row))"
+                                @keydown.enter.stop.prevent="deleteTap.tap(row.id, () => actions.deleteMailRow(row))">
+                                <template v-if="deleteTap.isArmed(row.id)">{{ tCommon('confirmDelete') }}</template>
+                                <svg v-else viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M3 6h18" />
                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
                                     <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
@@ -443,9 +449,12 @@ defineExpose({
                     </button>
                     <template v-if="model.currentMail">
                         <button type="button" class="reader-icon-btn detail-delete-btn"
-                            :aria-label="tCommon('delete')" :title="tCommon('delete')"
-                            :disabled="!!model.actionBusy" @click="actions.deleteCurrentMail">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                            :class="{ 'is-armed': deleteTap.isArmed('reader') }"
+                            :data-confirm-armed="deleteTap.isArmed('reader') ? 'true' : 'false'"
+                            :aria-label="deleteTap.isArmed('reader') ? tCommon('confirmDelete') : tCommon('delete')" :title="tCommon('delete')"
+                            :disabled="!!model.actionBusy" @click="deleteTap.tap('reader', actions.deleteCurrentMail)">
+                            <template v-if="deleteTap.isArmed('reader')">{{ tCommon('confirmDelete') }}</template>
+                            <svg v-else viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 6h18" />
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
                                 <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />

@@ -1004,7 +1004,7 @@ const workspaceActions = {
     batchDeleteMails: (rows) => deleteMailRows(rows, tActions('scopeSelectedMails')),
     batchExportMails: (rows) => exportMailRows(rows),
     setRowReadState: (row, read) => batchSetMailReadState([row], read),
-    deleteMailRow: (row) => deleteMailRows([row], tActions('scopeCurrentMail')),
+    deleteMailRow: (row) => deleteMailRows([row], null),
     handleAddressRowAction,
     handleDomainRowAction,
     handleUserRowAction,

@@ -9,12 +9,13 @@ import { getDownloadEmlUrl } from '../utils/email-parser';
 import { utcToLocalDate } from '../utils';
 import { useGlobalState } from '../store';
 import { sanitizeMailHtml } from '../security/safe-html';
-import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
+import { useConfirmTap } from '@/utils/confirm-dialog'
 
 const { preferShowTextMail, isDark } = useGlobalState();
 
 const { t } = useScopedI18n('components.MailContentRenderer')
 const { t: tCommon } = useScopedI18n('common')
+const deleteTap = useConfirmTap()
 
 const props = defineProps({
   mail: {
@@ -235,11 +236,13 @@ const handleSaveToS3 = async (filename, blob) => {
               <n-icon :component="FullscreenRound" />
             </template>
           </n-button>
-          <n-button v-if="enableUserDeleteEmail && !showFullscreen" tertiary type="error" size="small"
-            :aria-label="tCommon('delete')" :title="tCommon('delete')" @click="deleteMailAfterConfirm(handleDelete)">
-            <template #icon>
+          <n-button v-if="enableUserDeleteEmail && !showFullscreen" :tertiary="!deleteTap.isArmed('mail')" type="error" size="small"
+            :aria-label="deleteTap.isArmed('mail') ? tCommon('confirmDelete') : tCommon('delete')" :title="tCommon('delete')"
+            :data-confirm-armed="deleteTap.isArmed('mail') ? 'true' : 'false'" @click="deleteTap.tap('mail', handleDelete)">
+            <template v-if="!deleteTap.isArmed('mail')" #icon>
               <n-icon :component="DeleteOutlineRound" />
             </template>
+            <template v-if="deleteTap.isArmed('mail')">{{ tCommon('confirmDelete') }}</template>
           </n-button>
         </div>
       </div>

@@ -2,6 +2,7 @@ export const MESSAGE_REGISTRY = {
   "common": {
     "cancel": { "en": "Cancel", "zh": "取消" },
     "close": { "en": "Close", "zh": "关闭" },
+    "confirmDelete": { "en": "Confirm Delete", "zh": "确认删除" },
     "copy": { "en": "Copy", "zh": "复制" },
     "delete": { "en": "Delete", "zh": "删除" },
     "refresh": { "en": "Refresh", "zh": "刷新" },
@@ -3338,10 +3339,6 @@ export const MESSAGE_REGISTRY = {
     "scopeSelectedMails": {
       "en": "selected messages",
       "zh": "选中邮件"
-    },
-    "scopeCurrentMail": {
-      "en": "current message",
-      "zh": "当前邮件"
     },
     "scopeFilteredMails": {
       "en": "current filter results",

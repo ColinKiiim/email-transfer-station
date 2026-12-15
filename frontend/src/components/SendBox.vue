@@ -9,6 +9,7 @@ import { utcToLocalDate } from '../utils';
 import { CloseRound, SendRound } from '@vicons/material'
 import ShadowHtmlComponent from './ShadowHtmlComponent.vue'
 import MobileReaderPage from './MobileReaderPage.vue'
+import ConfirmTapButton from './ConfirmTapButton.vue'
 import { useRouteSelection } from '../utils/route-selection'
 import { deleteMailAfterConfirm } from '@/utils/confirm-dialog'
 
@@ -314,7 +315,8 @@ onMounted(async () => {
                 <n-button size="small" tertiary type="info" @click="showCode = !showCode">
                   {{ t('showCode') }}
                 </n-button>
-                <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ tCommon('delete') }}</n-button>
+                <ConfirmTapButton v-if="enableUserDeleteEmail" tertiary type="error" size="small" :label="tCommon('delete')"
+              :armed-label="tCommon('confirmDelete')" @confirm="deleteMail" />
                 <n-button size="small" quaternary circle :aria-label="tCommon('close')" :title="tCommon('close')" @click="closeMail">
                   <template #icon>
                     <n-icon :component="CloseRound" />
@@ -387,7 +389,8 @@ onMounted(async () => {
             <n-button size="small" tertiary type="info" @click="showCode = !showCode">
               {{ t('showCode') }}
             </n-button>
-            <n-button v-if="enableUserDeleteEmail" tertiary type="error" size="small" @click="deleteMailAfterConfirm(deleteMail)">{{ tCommon('delete') }}</n-button>
+            <ConfirmTapButton v-if="enableUserDeleteEmail" tertiary type="error" size="small" :label="tCommon('delete')"
+              :armed-label="tCommon('confirmDelete')" @confirm="deleteMail" />
           </div>
           <div class="detail-body-card">
             <pre v-if="showCode" class="raw-code">{{ curMail.raw }}</pre>
