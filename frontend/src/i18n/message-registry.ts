@@ -3470,16 +3470,16 @@ export const MESSAGE_REGISTRY = {
       "zh": "未读"
     },
     "autoSync": {
-      "en": "Auto sync",
-      "zh": "自动同步"
+      "en": "Auto refresh",
+      "zh": "自动刷新"
     },
     "autoSyncOff": {
-      "en": "Auto sync off",
-      "zh": "自动同步关闭"
+      "en": "Auto refresh off",
+      "zh": "自动刷新关闭"
     },
     "autoSyncCountdown": {
-      "en": "Auto sync {seconds}s",
-      "zh": "自动同步 {seconds}s"
+      "en": "Auto refresh {seconds}s",
+      "zh": "自动刷新 {seconds}s"
     },
     "mailList": {
       "en": "Mail list",

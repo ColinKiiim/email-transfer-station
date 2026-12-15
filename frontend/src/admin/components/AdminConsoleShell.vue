@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+import { useConfirmTap } from '@/utils/confirm-dialog'
 
 import AppShell from '../../components/AppShell.vue'
 import AppUtilityMenu from '../../components/AppUtilityMenu.vue'
@@ -19,7 +20,8 @@ const props = defineProps({
 
 const { t } = useScopedI18n('admin.shell')
 const { t: tNav } = useScopedI18n('admin.nav')
-
+const { t: tc } = useScopedI18n('utils.confirm')
+const logoutTap = useConfirmTap()
 
 const searchShortcut = computed(() => {
     if (typeof navigator !== 'undefined') {
@@ -91,21 +93,16 @@ defineExpose({
             <span class="sync-state sr-only" :class="{ 'is-loading': model.ui.syncing }" role="status" aria-live="polite">
                 {{ model.syncLabel }}
             </span>
-            <button class="shell-btn is-bordered" type="button" :aria-label="t('sync')"
-                @click="actions.handleAction('refresh')">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <component :is="shape.tag" v-for="(shape, index) in shapeList('refresh')" :key="index"
-                        v-bind="shape.attrs" />
-                </svg>
-                <span class="shell-btn-label">{{ t('sync') }}</span>
-            </button>
-            <button class="shell-btn is-destructive" type="button" :aria-label="t('signOut')"
-                @click="actions.resetAdminLogin">
+            <button class="shell-btn is-destructive" type="button"
+                :class="{ 'is-armed': logoutTap.isArmed('logout') }"
+                :data-confirm-armed="logoutTap.isArmed('logout') ? 'true' : 'false'"
+                :aria-label="logoutTap.isArmed('logout') ? tc('confirmLogout') : t('signOut')"
+                @click="logoutTap.tap('logout', actions.resetAdminLogin)">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
                     <path d="M10 17l-5-5 5-5M5 12h11" />
                 </svg>
-                <span class="shell-btn-label">{{ t('signOut') }}</span>
+                <span class="shell-btn-label">{{ logoutTap.isArmed('logout') ? tc('confirmLogout') : t('signOut') }}</span>
             </button>
         </template>
 
