@@ -225,7 +225,6 @@ describe('admin console action controller', () => {
         expect(harness.actions.userCreateForm.password).toBe('')
         expect(harness.actions.actionModal.value).toBe('')
         expect(harness.refreshUsers).toHaveBeenCalledOnce()
-        expect(harness.showToast).toHaveBeenCalledWith('已创建用户 new@example.test', 'success')
     })
 
     it('resets a user password directly without redundant confirmation and clears password state', async () => {
@@ -241,7 +240,6 @@ describe('admin console action controller', () => {
         expect(harness.actions.userResetPasswordForm.password).toBe('')
         expect(harness.actions.actionModal.value).toBe('')
         expect(harness.refreshUsers).toHaveBeenCalledOnce()
-        expect(harness.showToast).toHaveBeenCalledWith('已重置用户 admin@example.test 的密码', 'success')
     })
 
     it('updates user role and handles conflict errors gracefully', async () => {
@@ -316,7 +314,6 @@ describe('admin console action controller', () => {
             address: 'alias@example.test',
         })
         expect(harness.actions.userAddressBindForm.address).toBe('')
-        expect(harness.showToast).toHaveBeenCalledWith('已绑定地址到用户 admin@example.test', 'success')
         expect(harness.actions.confirmDialogState.open).toBe(false)
 
         // The unbind button confirms in place; the action itself runs directly.
@@ -328,7 +325,6 @@ describe('admin console action controller', () => {
             addressId: 5,
             address: 'alias@example.test',
         })
-        expect(harness.showToast).toHaveBeenCalledWith('已解绑用户 admin@example.test 的地址', 'success')
     })
 
     it('batch marks mails as read and decrements unread count', async () => {
@@ -345,7 +341,6 @@ describe('admin console action controller', () => {
         expect(harness.live.mails[0].unread).toBe(false)
         expect(harness.live.mails[0].is_read).toBe(true)
         expect(harness.live.mailUnreadCount).toBe(0)
-        expect(harness.showToast).toHaveBeenCalledWith('已将 1 封邮件标为已读', 'success')
     })
 
     it('batch marks mails as unread and increments unread count', async () => {
@@ -362,7 +357,6 @@ describe('admin console action controller', () => {
         expect(harness.live.mails[1].unread).toBe(true)
         expect(harness.live.mails[1].is_read).toBe(false)
         expect(harness.live.mailUnreadCount).toBe(2)
-        expect(harness.showToast).toHaveBeenCalledWith('已将 1 封邮件标为未读', 'success')
     })
 
     it('handles batch mark read partial failures gracefully', async () => {
@@ -533,7 +527,6 @@ describe('admin console action controller', () => {
 
             expect(apiMocks.deleteMail).toHaveBeenCalledWith(1)
             expect(apiMocks.deleteMail).toHaveBeenCalledWith(2)
-            expect(harness.showToast).toHaveBeenCalledWith('已删除 2 封邮件', 'success')
         })
 
         it('deletes current address after confirmation and aborts on cancel', async () => {
@@ -571,7 +564,6 @@ describe('admin console action controller', () => {
                 sentCount: 2,
                 shareCount: 1,
             })
-            expect(harness.showToast).toHaveBeenCalledWith('已删除 qa@example.test', 'success')
         })
 
         it('clears current address inbox after confirmation and aborts on cancel', async () => {
@@ -601,7 +593,6 @@ describe('admin console action controller', () => {
             await confirmPromise
 
             expect(apiMocks.clearAddressInbox).toHaveBeenCalledWith(3, 9)
-            expect(harness.showToast).toHaveBeenCalledWith('已清空 qa@example.test 的收件箱', 'success')
         })
 
         it('rotates credential with warning confirmation and aborts on cancel', async () => {
@@ -661,7 +652,6 @@ describe('admin console action controller', () => {
             await confirmPromise
 
             expect(apiMocks.revokeShareTokens).toHaveBeenCalledWith(3)
-            expect(harness.showToast).toHaveBeenCalledWith('已撤销 qa@example.test 的分享链接', 'success')
         })
 
         it('disables managed domain after impact query and confirmation, aborts on cancel', async () => {
@@ -687,7 +677,6 @@ describe('admin console action controller', () => {
             await confirmPromise
 
             expect(apiMocks.disableDomain).toHaveBeenCalledWith(1, { configVersion: 3 })
-            expect(harness.showToast).toHaveBeenCalledWith('已停用 example.test', 'success')
         })
 
         it('handles Cloudflare setup with catch-all conflict confirmation', async () => {

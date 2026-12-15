@@ -88,7 +88,7 @@ describe('admin session state', () => {
         expect(dependencies.adminAuth.value).toBe('fixture-session')
         expect(session.tmpAdminAuth.value).toBe('')
         expect(dependencies.refreshAdminData).toHaveBeenCalledTimes(1)
-        expect(dependencies.notify).toHaveBeenCalledWith('管理员会话已建立', 'success')
+        expect(dependencies.notify).not.toHaveBeenCalled()
     })
 
     it('keeps the login challenge active and refreshes Turnstile after failure', async () => {

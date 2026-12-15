@@ -1571,10 +1571,6 @@ export const MESSAGE_REGISTRY = {
     "noToken": {
       "en": "Sign-in returned no valid session",
       "zh": "管理员登录未返回有效会话"
-    },
-    "established": {
-      "en": "Administrator session established",
-      "zh": "管理员会话已建立"
     }
   },
   "admin.column": {
@@ -3533,18 +3529,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Delete failed: {label}",
       "zh": "删除失败：{label}"
     },
-    "deletedMails": {
-      "en": "Deleted {count} messages",
-      "zh": "已删除 {count} 封邮件"
-    },
-    "markedMailsRead": {
-      "en": "Marked {count} message(s) as read",
-      "zh": "已将 {count} 封邮件标为已读"
-    },
-    "markedMailsUnread": {
-      "en": "Marked {count} message(s) as unread",
-      "zh": "已将 {count} 封邮件标为未读"
-    },
     "markReadPartialFailed": {
       "en": "Read status update interrupted after {count} message(s)",
       "zh": "更新已读状态在第 {count} 封邮件时中断"
@@ -3577,10 +3561,6 @@ export const MESSAGE_REGISTRY = {
       "en": "The address was created, but no credential was returned.",
       "zh": "地址已创建，但未返回凭证"
     },
-    "addressCreated": {
-      "en": "Address created",
-      "zh": "地址已创建"
-    },
     "selectProductionAddressFirst": {
       "en": "Select an address first",
       "zh": "请先选择一个地址"
@@ -3592,10 +3572,6 @@ export const MESSAGE_REGISTRY = {
     "sharePackageCreatedNoToken": {
       "en": "The share link was created, but no link was returned.",
       "zh": "分享链接已创建，但未返回访问链接"
-    },
-    "sharePackageCreated": {
-      "en": "Share link created",
-      "zh": "分享链接已创建"
     },
     "addressNotProductionDelete": {
       "en": "This address isn't managed here, so it can't be deleted",
@@ -3609,10 +3585,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Failed to delete address",
       "zh": "删除地址失败"
     },
-    "addressDeleted": {
-      "en": "Deleted {address}",
-      "zh": "已删除 {address}"
-    },
     "domainNotManagedDisable": {
       "en": "The current domain is not a managed record and cannot be disabled",
       "zh": "当前域名不是系统托管域名，无法停用"
@@ -3624,10 +3596,6 @@ export const MESSAGE_REGISTRY = {
     "disableDomainFailed": {
       "en": "Failed to disable domain",
       "zh": "停用域名失败"
-    },
-    "domainDisabled": {
-      "en": "Disabled {domain}",
-      "zh": "已停用 {domain}"
     },
     "addressNotProductionShowCredential": {
       "en": "This address isn't managed here, so its credential can't be shown",
@@ -3665,10 +3633,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Failed to revoke share links",
       "zh": "撤销分享链接失败"
     },
-    "sharePackagesRevoked": {
-      "en": "Revoked the share links for {address}",
-      "zh": "已撤销 {address} 的分享链接"
-    },
     "addressNotProductionClearInbox": {
       "en": "This address isn't managed here, so its inbox can't be cleared",
       "zh": "此地址不由本站管理，无法清空收件箱"
@@ -3680,10 +3644,6 @@ export const MESSAGE_REGISTRY = {
     "clearInboxFailed": {
       "en": "Failed to clear address inbox",
       "zh": "清空地址收件失败"
-    },
-    "inboxCleared": {
-      "en": "Cleared the inbox for {address}",
-      "zh": "已清空 {address} 的收件箱"
     },
     "domainFromPublicSettingsCheck": {
       "en": "This domain comes from public settings and can't be checked",
@@ -3769,14 +3729,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Health check finished: Worker {worker}, D1 {database}",
       "zh": "健康检查完成：Worker {worker}，D1 {database}"
     },
-    "syncDone": {
-      "en": "Synced",
-      "zh": "已同步"
-    },
-    "filtersCleared": {
-      "en": "Filters cleared",
-      "zh": "筛选已清除"
-    },
     "currentDomainFallback": {
       "en": "the current domain",
       "zh": "当前域名"
@@ -3804,30 +3756,6 @@ export const MESSAGE_REGISTRY = {
     "confirmDeleteUser": {
       "en": "Delete user {user} with their passkeys and address bindings?",
       "zh": "删除用户 {user} 及其 Passkey 和地址绑定？"
-    },
-    "userDeleted": {
-      "en": "Deleted user {user}",
-      "zh": "已删除用户 {user}"
-    },
-    "userPasswordReset": {
-      "en": "Password reset for {user}",
-      "zh": "已重置用户 {user} 的密码"
-    },
-    "userRoleUpdated": {
-      "en": "Updated role for {user}",
-      "zh": "已更新用户 {user} 的角色"
-    },
-    "addressBound": {
-      "en": "Bound address to {user}",
-      "zh": "已绑定地址到用户 {user}"
-    },
-    "addressUnbound": {
-      "en": "Unbound address from {user}",
-      "zh": "已解绑用户 {user} 的地址"
-    },
-    "userCreated": {
-      "en": "Created user {user}",
-      "zh": "已创建用户 {user}"
     },
     "passwordRequired": {
       "en": "Password is required",

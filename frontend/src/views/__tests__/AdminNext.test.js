@@ -229,7 +229,7 @@ describe('AdminNext behavior baseline', () => {
         }))
         expect(state.adminAuth.value).toBe('fixture-admin-session')
         expect(wrapper.find('.admin-next.ets-shell').exists()).toBe(true)
-        expect(mocks.toast.success).toHaveBeenCalledWith('管理员会话已建立')
+        expect(mocks.toast.success).not.toHaveBeenCalled()
         wrapper.unmount()
     })
 

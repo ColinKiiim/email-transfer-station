@@ -63,7 +63,6 @@ export const useAdminSession = ({
             adminAuth.value = result.token
             showAdminAuth.value = false
             await refreshAdminData()
-            notify(t('established'), 'success')
         } catch (error) {
             notify(errorMessage(error), 'error')
             turnstileRef.value?.refresh?.()

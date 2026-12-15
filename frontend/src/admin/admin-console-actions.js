@@ -208,7 +208,6 @@ export const useAdminConsoleActions = ({
                 // Some may be gone even when a later one failed.
                 await refreshAll()
             }
-            showSuccess(t('deletedMails', { count: targets.length }))
             const remaining = filteredMailRows.value
             if (remaining.some((row) => row.id === previousSelected)) {
                 ui.selected.flow = previousSelected
@@ -266,7 +265,6 @@ export const useAdminConsoleActions = ({
                 }
                 updated += 1
             }
-            showSuccess(read ? t('markedMailsRead', { count: updated }) : t('markedMailsUnread', { count: updated }))
         })
     }
 
@@ -327,13 +325,11 @@ export const useAdminConsoleActions = ({
             })
             await refreshAll()
             const address = result?.address || `${name}@${domain}`
-            const credential = formatAddressCredential(address, result?.jwt, result?.password, window.location.origin)
             showCredentialResult(
                 t('addressCreatedTitle', { address }),
                 addressCredentialRows(address, result?.jwt, result?.password, window.location.origin),
                 result?.jwt || result?.password ? '' : t('addressCreatedNoCredential'),
             )
-            showSuccess(t('addressCreated'))
         })
     }
 
@@ -354,7 +350,6 @@ export const useAdminConsoleActions = ({
                 shareUrl ? [{ label: t('shareLink'), value: shareUrl }] : [],
                 shareUrl ? '' : t('sharePackageCreatedNoToken'),
             )
-            showSuccess(t('sharePackageCreated'))
         })
     }
 
@@ -381,7 +376,6 @@ export const useAdminConsoleActions = ({
                 if (result?.success === false) throw new Error(t('deleteAddressFailed'))
                 await refreshAll()
                 ui.selected.identity = addressRows.value[0]?.id || ''
-                showSuccess(t('addressDeleted', { address: row.address }))
             },
         )
     }
@@ -411,7 +405,6 @@ export const useAdminConsoleActions = ({
             })
             if (result?.success === false) throw new Error(t('disableDomainFailed'))
             await refreshAll()
-            showSuccess(t('domainDisabled', { domain: row.domain }))
         })
     }
 
@@ -481,7 +474,6 @@ export const useAdminConsoleActions = ({
                 const result = await adminApi.revokeShareTokens(row.sourceId)
                 if (result?.success === false) throw new Error(t('revokeSharePackagesFailed'))
                 await refreshAll()
-                showSuccess(t('sharePackagesRevoked', { address: row.address }))
             }
         )
     }
@@ -503,7 +495,6 @@ export const useAdminConsoleActions = ({
                 const result = await adminApi.clearAddressInbox(row.sourceId, row.mails)
                 if (result?.success === false) throw new Error(t('clearInboxFailed'))
                 await refreshAll()
-                showSuccess(t('inboxCleared', { address: row.address }))
             }
         )
     }
@@ -708,7 +699,6 @@ export const useAdminConsoleActions = ({
     const handleAction = async (type) => {
         if (type === 'refresh') {
             await refreshAll()
-            showSuccess(t('syncDone'))
             return
         }
         if (type === 'reset-filters') {
@@ -725,7 +715,6 @@ export const useAdminConsoleActions = ({
                 status: undefined,
                 mode: undefined,
             }, ['item'])
-            showSuccess(t('filtersCleared'))
             return
         }
         if (type === 'delete' && activeView.value === 'flow') {
@@ -851,7 +840,6 @@ export const useAdminConsoleActions = ({
             userCreateForm.username = ''
             userCreateForm.displayName = ''
             closeActionModal()
-            showSuccess(t('userCreated', { user: email }))
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
         })
@@ -874,7 +862,6 @@ export const useAdminConsoleActions = ({
             await adminApi.resetUserPassword(targetUser.sourceId, passwordHash)
             userResetPasswordForm.password = ''
             closeActionModal()
-            showSuccess(t('userPasswordReset', { user: targetUser.user }))
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
         })
@@ -890,7 +877,6 @@ export const useAdminConsoleActions = ({
         await runProductionAction('user-update-role', null, async () => {
             await adminApi.setUserRole(targetUser.sourceId, userRoleForm.roleText)
             closeActionModal()
-            showSuccess(t('userRoleUpdated', { user: targetUser.user }))
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
         })
@@ -910,7 +896,6 @@ export const useAdminConsoleActions = ({
             if (ui.selected.users === user.id) {
                 ui.selected.users = ''
             }
-            showSuccess(t('userDeleted', { user: user.user }))
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
         })
@@ -963,7 +948,6 @@ export const useAdminConsoleActions = ({
             await adminApi.bindUserAddress({ userId: user.sourceId, addressId, address: address || undefined })
             userAddressBindForm.address = ''
             userAddressBindForm.addressId = ''
-            showSuccess(t('addressBound', { user: user.user }))
             await loadUserBoundAddresses(user.sourceId)
             if (refreshUsers) await refreshUsers()
             else await refreshAll()
@@ -978,7 +962,6 @@ export const useAdminConsoleActions = ({
                 addressId: addressItem.id || undefined,
                 address: addressItem.name || addressItem.address || undefined,
             })
-            showSuccess(t('addressUnbound', { user: user.user }))
             await loadUserBoundAddresses(user.sourceId)
             if (refreshUsers) await refreshUsers()
             else await refreshAll()

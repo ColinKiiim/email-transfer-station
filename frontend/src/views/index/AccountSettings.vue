@@ -64,7 +64,6 @@ const clearInbox = async () => {
         await api.fetch(`/api/clear_inbox`, {
             method: 'DELETE'
         });
-        message.success(t("success"));
     } catch (error) {
         message.error(errorMessage(error));
     }
@@ -75,7 +74,6 @@ const clearSentItems = async () => {
         await api.fetch(`/api/clear_sent_items`, {
             method: 'DELETE'
         });
-        message.success(t("success"));
     } catch (error) {
         message.error(errorMessage(error));
     }
