@@ -386,7 +386,7 @@ body:has(.ets-shell),
     height: 16px;
     border-radius: 999px;
     padding: 0 4px;
-    background: var(--ets-brand);
+    background: var(--ets-fill);
     color: var(--ets-brand-contrast);
     font-size: 10px;
     line-height: 16px;

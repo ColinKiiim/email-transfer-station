@@ -60,7 +60,7 @@
   margin-top: 4px;
   border: 0;
   border-radius: var(--ets-radius-md);
-  background: var(--ets-brand);
+  background: var(--ets-fill);
   color: #ffffff;
   font: inherit;
   font-size: 14.5px;
@@ -72,7 +72,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .auth-form .auth-submit-btn:hover:not(:disabled) {
-    background: var(--ets-brand-hover);
+    background: var(--ets-fill-hover);
   }
 }
 

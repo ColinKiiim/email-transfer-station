@@ -50,6 +50,10 @@ const DARK = {
 
 // Darker than systemRed so white text on it reaches 4.5:1.
 const TOAST_ERROR = '#d70015'
+// Filled primary buttons: tokens.css --ets-fill*, darker than systemBlue for the same reason.
+const FILL = '#0071e3'
+const FILL_HOVER = '#0068d9'
+const FILL_PRESSED = '#0059ba'
 
 const build = (p) => ({
     common: {
@@ -108,6 +112,14 @@ const build = (p) => ({
         closeIconColorError: '#ffffff',
     },
     Button: {
+        colorPrimary: FILL,
+        colorHoverPrimary: FILL_HOVER,
+        colorPressedPrimary: FILL_PRESSED,
+        colorFocusPrimary: FILL_HOVER,
+        borderPrimary: `1px solid ${FILL}`,
+        borderHoverPrimary: `1px solid ${FILL_HOVER}`,
+        borderPressedPrimary: `1px solid ${FILL_PRESSED}`,
+        borderFocusPrimary: `1px solid ${FILL_HOVER}`,
         textColorPrimary: '#ffffff',
         textColorHoverPrimary: '#ffffff',
         textColorPressedPrimary: '#ffffff',

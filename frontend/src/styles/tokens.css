@@ -29,6 +29,11 @@
     --ets-brand-soft-strong: #cfe5ff;
     --ets-brand-contrast: #ffffff;
     --ets-on-brand-soft: #0058b8;
+    /* Fills under white text (primary buttons, count badges): darker than
+       systemBlue so the text reaches 4.5:1; one set for both themes. */
+    --ets-fill: #0071e3;
+    --ets-fill-hover: #0068d9;
+    --ets-fill-pressed: #0059ba;
 
     /* Backgrounds — window, content, grouped */
     --ets-bg: #f5f5f7;

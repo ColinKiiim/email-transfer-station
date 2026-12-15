@@ -221,27 +221,6 @@ body:has(.admin-next) {
     background: var(--surface);
 }
 
-.admin-next-host .login-submit {
-    width: 100%;
-    height: 42px;
-    font-size: 15px;
-    font-weight: 700;
-    border-radius: 8px;
-    background: var(--accent);
-    color: #ffffff;
-    border: 0;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
-    margin-top: 6px;
-    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, opacity 120ms ease, transform 120ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .admin-next-host .login-submit:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--accent) 90%, white);
-    }
-}
-
 .admin-next-host button,
 .admin-next-host input,
 .admin-next-host select,
@@ -544,7 +523,7 @@ html.dark .admin-next-host .gmail-loading-pill {
 }
 
 .admin-next-host .btn.primary {
-    background: var(--accent);
+    background: var(--ets-fill);
     color: var(--accent-contrast);
 }
 
@@ -2874,7 +2853,7 @@ html.dark .admin-next-host .gmail-loading-pill {
 }
 
 .admin-next-host .confirm-modal.tone-info .btn.confirm-primary {
-    background: var(--accent);
+    background: var(--ets-fill);
     color: var(--accent-contrast);
 }
 
