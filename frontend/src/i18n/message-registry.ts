@@ -614,16 +614,6 @@ export const MESSAGE_REGISTRY = {
       "zh": "用户"
     }
   },
-  "views.user.BindAddress": {
-    "description": {
-      "en": "Sign in with an existing address credential to bind it to your user account.",
-      "zh": "通过已有邮箱地址凭证登录并将其绑定至当前用户账户"
-    },
-    "title": {
-      "en": "Bind Existing Address",
-      "zh": "绑定已有邮箱地址"
-    }
-  },
   "views.User": {
     "signedInAs": {
       "en": "Signed in as",
@@ -636,10 +626,6 @@ export const MESSAGE_REGISTRY = {
     "mainNav": {
       "en": "Main navigation",
       "zh": "主导航"
-    },
-    "sync": {
-      "en": "Sync",
-      "zh": "同步"
     },
     "navGroupAccount": {
       "en": "Account",
@@ -674,8 +660,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "地址归属"
     },
     "bind_address": {
-      "en": "Bind Mail Address",
-      "zh": "绑定地址"
+      "en": "New Address",
+      "zh": "新地址"
     },
     "addressOnboarding": {
       "en": "Address onboarding",
@@ -859,6 +845,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.user.AddressManagement": {
+    "newAddressRow": { "en": "New Address…", "zh": "新地址…" },
     "actions": {
       "en": "Actions",
       "zh": "操作"
@@ -872,8 +859,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "打开邮箱"
     },
     "create_or_bind": {
-      "en": "Create or Bind",
-      "zh": "创建或绑定"
+      "en": "New or Bind",
+      "zh": "新建或绑定"
     },
     "mail_count": {
       "en": "Mail Count",
@@ -1316,8 +1303,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "切换邮箱地址"
     },
     "create_or_bind": {
-      "en": "Create or Bind",
-      "zh": "创建或绑定"
+      "en": "New or Bind",
+      "zh": "新建或绑定"
     },
     "unbindMailAddress": {
       "en": "Unbind Mail Address credential",
@@ -1380,8 +1367,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "生成随机名字"
     },
     "getNewEmail": {
-      "en": "Create New Email",
-      "zh": "创建新邮箱"
+      "en": "New Address",
+      "zh": "新建邮箱"
     },
     "login": {
       "en": "Login",
@@ -1496,10 +1483,6 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "admin.shell": {
-    "sync": {
-      "en": "Sync",
-      "zh": "同步"
-    },
     "contextLabel": {
       "en": "Admin console",
       "zh": "管理控制台"
@@ -1931,8 +1914,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "轮换凭证"
     },
     "actionCreateSharePackage": {
-      "en": "Create share link",
-      "zh": "创建分享链接"
+      "en": "New share link",
+      "zh": "新建分享链接"
     },
     "actionRevokeSharePackage": {
       "en": "Revoke share link",
@@ -1971,8 +1954,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "状态"
     },
     "actionCreateAddress": {
-      "en": "Create address",
-      "zh": "创建地址"
+      "en": "New address",
+      "zh": "新建地址"
     },
     "actionKeepWatching": {
       "en": "Keep watching",
@@ -2662,25 +2645,25 @@ export const MESSAGE_REGISTRY = {
       "en": "Clear filters",
       "zh": "清除筛选"
     },
-    "newAddress": {
-      "en": "New address",
-      "zh": "新增地址"
+    "newAddressRow": {
+      "en": "New Address…",
+      "zh": "新地址…"
     },
-    "newUser": {
-      "en": "New user",
-      "zh": "新增用户"
+    "newUserRow": {
+      "en": "New User…",
+      "zh": "新用户…"
     },
-    "newDomain": {
-      "en": "New domain",
-      "zh": "新增域名"
+    "newDomainRow": {
+      "en": "New Domain…",
+      "zh": "新域名…"
     },
     "generateAccessPackage": {
-      "en": "Generate share link",
-      "zh": "生成分享链接"
+      "en": "New share link",
+      "zh": "新建分享链接"
     },
     "modalGenerateAccessPackage": {
-      "en": "Generate share link",
-      "zh": "生成分享链接"
+      "en": "New share link",
+      "zh": "新建分享链接"
     },
     "healthCheck": {
       "en": "Health check",
@@ -2978,16 +2961,14 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "admin.authenticators": {
-    "countAuthenticators": { "en": "{count} authenticators", "zh": "共 {count} 个验证器" },
+    "newRow": { "en": "New Authenticator…", "zh": "新验证器…" },
     "title": { "en": "Authenticator distribution", "zh": "验证器分发" },
-    "description": { "en": "Create a TOTP entry, then assign it to users or share a link.", "zh": "创建 TOTP 条目后，可分发给用户或生成分享链接" },
     "label": { "en": "Label", "zh": "名称" },
     "labelPlaceholder": { "en": "Example account", "zh": "测试账号等" },
     "secret": { "en": "Secret or otpauth URI", "zh": "密钥或 otpauth 链接" },
     "secretPlaceholder": { "en": "Paste the authenticator secret", "zh": "粘贴验证器密钥" },
-    "create": { "en": "Create", "zh": "创建" },
+    "create": { "en": "New", "zh": "新建" },
     "cancel": { "en": "Cancel", "zh": "取消" },
-    "empty": { "en": "No authenticators yet", "zh": "还没有验证器" },
     "noIssuer": { "en": "No issuer", "zh": "无发行方" },
     "copyCode": { "en": "Copy current code", "zh": "复制当前验证码" },
     "shared": { "en": "Links: {count}", "zh": "链接：{count}" },
@@ -3111,7 +3092,7 @@ export const MESSAGE_REGISTRY = {
     },
     "modalNewAddressIdentity": {
       "en": "New address",
-      "zh": "新增地址"
+      "zh": "新建地址"
     },
     "modalNewUser": {
       "en": "New user",
@@ -3130,24 +3111,24 @@ export const MESSAGE_REGISTRY = {
       "zh": "关联地址"
     },
     "modalGenerateAccessPackage": {
-      "en": "Generate share link",
-      "zh": "生成分享链接"
+      "en": "New share link",
+      "zh": "新建分享链接"
     },
     "modalFallbackTitle": {
       "en": "Action",
       "zh": "操作"
     },
     "modalSubmitAccessPackage": {
-      "en": "Create share link",
-      "zh": "创建分享链接"
+      "en": "New share link",
+      "zh": "新建分享链接"
     },
     "modalSubmitAddress": {
-      "en": "Create address",
-      "zh": "创建地址"
+      "en": "New address",
+      "zh": "新建地址"
     },
     "modalSubmitUser": {
-      "en": "Create user",
-      "zh": "创建用户"
+      "en": "New user",
+      "zh": "新建用户"
     },
     "modalSubmitResetPassword": {
       "en": "Save password",
@@ -3190,7 +3171,7 @@ export const MESSAGE_REGISTRY = {
     },
     "domainActivationTitle": {
       "en": "Add and activate receiving domain",
-      "zh": "新增并激活接收域"
+      "zh": "新建并激活接收域"
     },
     "cloudflareSubtitle": {
       "en": "Cloudflare Email Routing automatic setup",
@@ -3278,7 +3259,7 @@ export const MESSAGE_REGISTRY = {
     },
     "noDomainsNote": {
       "en": "Add and enable a receiving domain in domain management first.",
-      "zh": "请先在域名管理中新增并启用接收域"
+      "zh": "请先在域名管理中新建并启用接收域"
     },
     "address": {
       "en": "Address",
@@ -3297,8 +3278,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "过期时间"
     },
     "modalNewUser": {
-      "en": "Create user",
-      "zh": "新增用户"
+      "en": "New user",
+      "zh": "新建用户"
     },
     "modalResetPassword": {
       "en": "Reset password",
@@ -3313,8 +3294,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "用户绑定地址"
     },
     "modalSubmitUser": {
-      "en": "Create user",
-      "zh": "确认创建"
+      "en": "New user",
+      "zh": "新建"
     },
     "modalSubmitResetPassword": {
       "en": "Reset password",
@@ -3449,10 +3430,6 @@ export const MESSAGE_REGISTRY = {
     "searchCurrentPage": {
       "en": "Search mail on this page",
       "zh": "搜索当前页邮件"
-    },
-    "sync": {
-      "en": "Sync",
-      "zh": "同步"
     },
     "unread": {
       "en": "Unread",

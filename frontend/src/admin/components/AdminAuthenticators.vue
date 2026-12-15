@@ -3,7 +3,6 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { errorMessage } from '@/utils/api-error'
 import { adminApi } from '../admin-api'
-import AdminEmptyState from './AdminEmptyState.vue'
 import AdminRefreshButton from './AdminRefreshButton.vue'
 import RowActionMenu from './RowActionMenu.vue'
 
@@ -181,61 +180,11 @@ onBeforeUnmount(() => {
                     :label="tRes('refresh')"
                     @click="load" />
             </div>
-            <div class="panel-head-actions">
-                <span class="toolbar-range-indicator">
-                    {{ t('countAuthenticators', { count: rows.length }) }}
-                </span>
-                <button class="btn small primary" type="button" :disabled="!!busy"
-                    @click="isCreating = !isCreating">
-                    <svg v-if="!isCreating" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="12" y1="5" x2="12" y2="19" />
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                    <svg v-else width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                    <span>{{ isCreating ? t('cancel') : t('create') }}</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Collapsible Creation Panel -->
-        <div v-if="isCreating" class="auth-create-panel">
-            <form class="create-grid" @submit.prevent="create">
-                <label>
-                    <span>{{ t('label') }}</span>
-                    <input v-model="label" :placeholder="t('labelPlaceholder')" />
-                </label>
-                <label>
-                    <span>{{ t('secret') }}</span>
-                    <input v-model="input" :placeholder="t('secretPlaceholder')" autocomplete="off" required />
-                </label>
-                <div class="create-actions">
-                    <button class="btn small" type="button" @click="isCreating = false">
-                        {{ t('cancel') }}
-                    </button>
-                    <button class="btn small primary" type="submit" :disabled="!!busy || !input.trim()">
-                        {{ t('create') }}
-                    </button>
-                </div>
-            </form>
         </div>
 
         <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-        <!-- Empty state or Items list -->
-        <div v-if="isLoaded && !rows.length" class="empty-pad">
-            <AdminEmptyState :title="t('empty')" :description="t('description')"
-                :action-label="isCreating ? '' : t('create')" @action="isCreating = true">
-                <template #icon>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="4" y="11" width="16" height="10" rx="2" />
-                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                    </svg>
-                </template>
-            </AdminEmptyState>
-        </div>
-        <ul v-else-if="rows.length" class="items">
+        <ul v-if="rows.length" class="items">
             <li v-for="row in rows" :key="row.id" class="item">
                 <div class="identity">
                     <strong>{{ row.label }}</strong>
@@ -272,6 +221,30 @@ onBeforeUnmount(() => {
                 </ul>
             </li>
         </ul>
+        <!-- The list ends with a grey "New …" row; empty, that row is all there is. -->
+        <div v-if="isCreating" class="auth-create-panel">
+            <form class="create-grid" @submit.prevent="create">
+                <label>
+                    <span>{{ t('label') }}</span>
+                    <input v-model="label" :placeholder="t('labelPlaceholder')" />
+                </label>
+                <label>
+                    <span>{{ t('secret') }}</span>
+                    <input v-model="input" :placeholder="t('secretPlaceholder')" autocomplete="off" required />
+                </label>
+                <div class="create-actions">
+                    <button class="btn small" type="button" @click="isCreating = false">
+                        {{ t('cancel') }}
+                    </button>
+                    <button class="btn small primary" type="submit" :disabled="!!busy || !input.trim()">
+                        {{ t('create') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+        <button v-else-if="isLoaded" type="button" class="new-item-btn" :disabled="!!busy" @click="isCreating = true">
+            {{ t('newRow') }}
+        </button>
     </section>
 </template>
 

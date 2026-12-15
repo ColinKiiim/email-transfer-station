@@ -142,7 +142,7 @@ describe('Login component anonymous address creation cue', () => {
 
         const alerts = wrapper.findAll('.n-alert-stub')
         expect(alerts.length).toBe(0)
-        expect(wrapper.text()).toContain('创建新邮箱')
+        expect(wrapper.text()).toContain('新建邮箱')
     })
 
     it('keeps form clean without nag alert for signed-in users', async () => {

@@ -14,9 +14,11 @@ import { getRouterPathWithLang } from '../../utils'
 import Login from '../common/Login.vue';
 
 defineProps({
-    // The user workspace links to its own Bind page, so it hides the duplicate tab.
+    // The user workspace opens binding from its own "New address…" row instead of a tab.
     showCreateOrBind: { type: Boolean, default: true },
+    canAdd: { type: Boolean, default: false },
 })
+const emit = defineEmits(['newAddress'])
 
 const { jwt, userSettings, loading } = useGlobalState()
 const message = useToast()
@@ -226,12 +228,15 @@ onMounted(async () => {
                 <Login />
             </n-tab-pane>
         </n-tabs>
-        <!-- Without the bind tab (e.g. the user workspace has its own Bind page) the table stands alone. -->
+        <!-- Without the bind tab the table ends with a grey "New address…" row; empty, that row is all there is. -->
         <template v-else>
             <div v-if="data.length" class="address-table-scroll">
                 <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
             </div>
-            <n-empty v-else-if="isLoaded" class="empty-addresses" :description="t('emptyAssignedAddress')" />
+            <button v-if="isLoaded && canAdd" type="button" class="new-item-btn" @click="emit('newAddress')">
+                {{ t('newAddressRow') }}
+            </button>
+            <n-empty v-else-if="isLoaded && !data.length" class="empty-addresses" :description="t('emptyAssignedAddress')" />
         </template>
     </div>
 </template>
@@ -255,6 +260,24 @@ onMounted(async () => {
 
 .portal-tip {
     margin-bottom: 12px;
+}
+
+.new-item-btn {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--ets-text-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .new-item-btn:hover {
+        color: var(--ets-text);
+    }
 }
 
 .empty-addresses {

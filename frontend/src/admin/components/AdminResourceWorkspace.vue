@@ -71,6 +71,15 @@ const scrollToChannels = (event) => {
     }
 }
 
+// Lists you can add to end with a grey "New …" row; empty, that row is all they show.
+const newRowFor = (panel) => {
+    if (props.model.activeView === 'overview') return null
+    if (panel.id === 'addresses') return { label: t('newAddressRow'), run: () => props.actions.openActionModal('new-address') }
+    if (panel.id === 'domains') return { label: t('newDomainRow'), run: () => props.actions.handleAction('new-domain') }
+    if (panel.id === 'users') return { label: t('newUserRow'), run: () => props.actions.openActionModal('new-user') }
+    return null
+}
+
 const isPrimaryPanel = (panel) => (
     panel.id === 'addresses' ||
     panel.id === 'domains' ||
@@ -273,31 +282,7 @@ const isPrimaryPanel = (panel) => (
                         {{ t('countComponents', { count: panel.rows ? panel.rows.length : 0 }) }}
                     </span>
 
-                    <button v-if="panel.id === 'addresses'" class="btn small primary" type="button"
-                        :disabled="!!model.actionBusy" @click="actions.openActionModal('new-address')">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="12" y1="5" x2="12" y2="19" />
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        <span>{{ t('newAddress') }}</span>
-                    </button>
-                    <button v-else-if="panel.id === 'domains'" class="btn small primary" type="button"
-                        :disabled="!!model.actionBusy" @click="actions.handleAction('new-domain')">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="12" y1="5" x2="12" y2="19" />
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        <span>{{ t('newDomain') }}</span>
-                    </button>
-                    <button v-else-if="panel.id === 'users'" class="btn small primary" type="button"
-                        :disabled="!!model.actionBusy" @click="actions.openActionModal('new-user')">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="12" y1="5" x2="12" y2="19" />
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        <span>{{ t('newUser') }}</span>
-                    </button>
-                    <button v-else-if="panel.id === 'shares'" class="btn small primary" type="button"
+                    <button v-if="panel.id === 'shares'" class="btn small primary" type="button"
                         :disabled="!!model.actionBusy" @click="actions.openActionModal('share-package')">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <line x1="12" y1="5" x2="12" y2="19" />
@@ -438,7 +423,13 @@ const isPrimaryPanel = (panel) => (
                                 <span v-else>{{ cellText(row, column.key) }}</span>
                             </td>
                         </tr>
-                        <tr v-if="model.isLoaded && panel.rows.length === 0">
+                        <tr v-if="newRowFor(panel) && !model.hasActiveFilters" class="new-item-row">
+                            <td :colspan="panel.columns.length">
+                                <button type="button" class="new-item-btn" :disabled="!!model.actionBusy"
+                                    @click="newRowFor(panel).run()">{{ newRowFor(panel).label }}</button>
+                            </td>
+                        </tr>
+                        <tr v-else-if="model.isLoaded && panel.rows.length === 0">
                             <td :colspan="panel.columns.length">
                                 <AdminEmptyState v-if="model.hasActiveFilters" :action-label="t('clearFilters')"
                                     @action="actions.handleAction('reset-filters')" />

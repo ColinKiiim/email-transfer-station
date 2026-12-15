@@ -16,7 +16,7 @@ import ProductSurfaceLinks from '../components/ProductSurfaceLinks.vue'
 import AddressMangement from './user/AddressManagement.vue'
 import UserSettingsPage from './user/UserSettings.vue'
 import UserAuthenticators from './user/UserAuthenticators.vue'
-import BindAddress from './user/BindAddress.vue'
+import Login from './common/Login.vue'
 import UserLogin from './user/UserLogin.vue'
 import AuthCardShell from '../components/AuthCardShell.vue'
 import AppTopbar from '../components/AppTopbar.vue'
@@ -51,7 +51,6 @@ const iconPaths = {
   mailbox: ['M4 6h16v12H4z', 'm4 7 8 6 8-6'],
   addresses: ['M4 7h16v10H4z', 'M8 11h5M8 14h8'],
   account: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8', 'M4 21a8 8 0 0 1 16 0'],
-  bind: ['M12 5v14M5 12h14'],
   lock: ['M6 10V8a6 6 0 0 1 12 0v2', 'M5 10h14v10H5z'],
 }
 const navGroups = computed(() => {
@@ -63,7 +62,6 @@ const navGroups = computed(() => {
       items: [
         { id: 'user_mail_box_tab', label: t('user_mail_box_tab'), icon: iconPaths.mailbox },
         { id: 'address_management', label: t('address_management'), icon: iconPaths.addresses, badge: String(addressFilterOptions.value.length || '') },
-        ...(canCreateOrBindAddress.value ? [{ id: 'bind_address', label: t('bind_address'), icon: iconPaths.bind }] : []),
       ],
     },
     {
@@ -77,12 +75,10 @@ const navGroups = computed(() => {
   ]
 })
 const sidebarCollapsed = useStorage('ets-user-sidebar-collapsed', false)
-const pageTitle = computed(() => t(userTab.value === 'bind_address' && !canCreateOrBindAddress.value ? 'address_management' : userTab.value))
-const mailboxKey = ref(0)
-const sync = async () => {
-  await fetchAddressOptions()
-  if (userTab.value === 'user_mail_box_tab') mailboxKey.value += 1
-}
+// "New address…" on My addresses opens the bind sheet; it used to be its own tab.
+if (userTab.value === 'bind_address') userTab.value = 'address_management'
+const showBindAddress = ref(false)
+const pageTitle = computed(() => t(userTab.value))
 const identityMeta = computed(() => {
   if (!isSignedIn.value) return t('identityMetaGuest')
   if (userSettings.value.is_admin) return t('identityMetaAdmin', { role: roleLabel.value })
@@ -151,10 +147,8 @@ const logout = async () => {
 }
 
 watch(canCreateOrBindAddress, (allowed) => {
-  if (!allowed && userTab.value === 'bind_address') {
-    userTab.value = 'address_management'
-  }
-}, { immediate: true })
+  if (!allowed) showBindAddress.value = false
+})
 
 watch(isSignedIn, async (signedIn) => {
   if (signedIn) await fetchAddressOptions()
@@ -215,13 +209,6 @@ onMounted(async () => {
       <ProductSurfaceLinks current="user" />
       <AppUtilityMenu mail-options />
       <div class="shell-divider" role="separator"></div>
-      <button class="shell-btn is-bordered" type="button" :aria-label="t('sync')" @click="sync">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20 11a8 8 0 0 0-14.9-4M4 4v4h4" />
-          <path d="M4 13a8 8 0 0 0 14.9 4M20 20v-4h-4" />
-        </svg>
-        <span class="shell-btn-label">{{ t('sync') }}</span>
-      </button>
       <button class="shell-btn is-destructive" type="button"
         :class="{ 'is-armed': logoutTap.isArmed('logout') }"
         :data-confirm-armed="logoutTap.isArmed('logout')"
@@ -249,7 +236,6 @@ onMounted(async () => {
 
     <AccessMailWorkbench
       v-else-if="userTab === 'user_mail_box_tab'"
-      :key="mailboxKey"
       v-model:address-filter="addressFilter"
       :address-options="addressFilterOptions"
       :show-address-filter="true"
@@ -266,12 +252,15 @@ onMounted(async () => {
       </div>
       <div class="shell-page">
         <div class="shell-page-narrow" :class="{ 'is-wide': userTab === 'address_management' }">
-          <AddressMangement v-if="userTab === 'address_management'" :show-create-or-bind="false" />
+          <AddressMangement v-if="userTab === 'address_management'" :show-create-or-bind="false"
+            :can-add="canCreateOrBindAddress" @new-address="showBindAddress = true" />
           <UserSettingsPage v-else-if="userTab === 'user_settings'" />
           <UserAuthenticators v-else-if="userTab === 'authenticators'" />
-          <BindAddress v-else-if="canCreateOrBindAddress" />
         </div>
       </div>
+      <n-modal v-model:show="showBindAddress" preset="card" :title="t('bind_address')" style="max-width: 480px;">
+        <Login />
+      </n-modal>
     </template>
   </AppShell>
 

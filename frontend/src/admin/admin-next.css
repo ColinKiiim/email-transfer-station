@@ -3588,6 +3588,29 @@ html.dark .admin-next-host .gmail-loading-pill {
     text-align: center;
 }
 
+/* The grey "New …" row at the end of a list. */
+.admin-next-host .new-item-row td {
+    padding: 0;
+}
+
+.admin-next-host .new-item-btn {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-next-host .new-item-btn:hover:not(:disabled) {
+        color: var(--fg);
+    }
+}
+
 .admin-next-host .row-actions {
     display: inline-flex;
     align-items: center;
