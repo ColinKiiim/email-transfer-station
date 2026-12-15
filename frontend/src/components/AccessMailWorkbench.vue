@@ -14,6 +14,8 @@ import { formatMailListTime, formatMailReaderTime } from '../admin/admin-formatt
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
 import { formatSenderDisplay, processItem, revokeMailObjectUrls, stripHtmlForPreview } from '../utils/email-parser'
 import MailContentRenderer from './MailContentRenderer.vue'
+import MailPager from './MailPager.vue'
+import MailRowActions from './MailRowActions.vue'
 import AiExtractInfo from './AiExtractInfo.vue'
 
 const props = defineProps({
@@ -583,17 +585,8 @@ onBeforeUnmount(() => {
           <n-switch v-model:value="autoRefresh" size="small" :aria-label="tw('autoSync')" />
           <span>{{ autoRefresh ? `${autoRefreshInterval}s` : tw('autoSync') }}</span>
         </label>
-        <div class="mw-pager">
-          <span class="mw-range">{{ pagerLabel }}</span>
-          <button type="button" class="mw-btn is-icon mw-prev-page" :aria-label="tw('previousPage')" :title="tw('previousPage')"
-            :disabled="!canPrevPage || isBusy" @click="page -= 1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-          </button>
-          <button type="button" class="mw-btn is-icon mw-next-page" :aria-label="tw('nextPage')" :title="tw('nextPage')"
-            :disabled="!canNextPage || isBusy" @click="page += 1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
-          </button>
-        </div>
+        <MailPager class="mw-pager" :label="pagerLabel" :prev-label="tw('previousPage')" :next-label="tw('nextPage')"
+          :can-prev="canPrevPage && !isBusy" :can-next="canNextPage && !isBusy" @prev="page -= 1" @next="page += 1" />
       </div>
     </div>
 
@@ -635,60 +628,8 @@ onBeforeUnmount(() => {
             {{ mailSecondaryAddress(row) }}
           </span>
           <time class="mail-row-time" :datetime="row.created_at">{{ listTime(row) }}</time>
-          <span class="mail-row-actions" role="toolbar" :aria-label="tw('rowActions')">
-            <button
-              v-if="row.unread"
-              type="button"
-              class="user-mail-action-btn"
-              :title="t('markAsRead')"
-              :aria-label="t('markAsRead')"
-              :disabled="isBusy"
-              @click.stop.prevent="applyMailReadState(row, true)"
-              @keydown.space.stop.prevent="applyMailReadState(row, true)"
-              @keydown.enter.stop.prevent="applyMailReadState(row, true)"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6z" />
-                <path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10" />
-              </svg>
-            </button>
-            <button
-              v-else
-              type="button"
-              class="user-mail-action-btn"
-              :title="t('markAsUnread')"
-              :aria-label="t('markAsUnread')"
-              :disabled="isBusy"
-              @click.stop.prevent="applyMailReadState(row, false)"
-              @keydown.space.stop.prevent="applyMailReadState(row, false)"
-              @keydown.enter.stop.prevent="applyMailReadState(row, false)"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <path d="m3 7 9 6 9-6" />
-              </svg>
-            </button>
-                <button
-                  v-if="enableUserDeleteEmail"
-                  type="button"
-                  class="user-mail-action-btn is-danger"
-                  :class="{ 'is-armed': deleteTap.isArmed(row.id) }"
-                  :data-confirm-armed="deleteTap.isArmed(row.id) ? 'true' : 'false'"
-                  :title="tCommon('delete')"
-                  :aria-label="deleteTap.isArmed(row.id) ? tCommon('confirmDelete') : tCommon('delete')"
-                  :disabled="isBusy"
-                  @click.stop="deleteTap.tap(row.id, () => deleteSingleMail(row))"
-                  @keydown.space.stop
-                  @keydown.enter.stop
-                >
-                  <template v-if="deleteTap.isArmed(row.id)">{{ tCommon('confirmDelete') }}</template>
-                  <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3 6h18" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  </svg>
-                </button>
-          </span>
+          <MailRowActions :unread="!!row.unread" :can-delete="enableUserDeleteEmail" :disabled="isBusy"
+            @read="applyMailReadState(row, $event)" @delete="deleteSingleMail(row)" />
         </div>
 
         <n-empty v-if="isLoaded && !isRefreshing && data.length === 0" class="empty-list" :description="t('emptyInbox')" />
@@ -715,15 +656,9 @@ onBeforeUnmount(() => {
                 <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
           </button>
           <span class="mw-toolbar-spacer"></span>
-          <span class="mw-range">{{ positionLabel }}</span>
-          <button type="button" class="mw-btn is-icon" :aria-label="tw('newerMail')" :title="tw('newerMail')"
-            :disabled="currentIndex <= 0" @click="openAdjacent(-1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-          </button>
-          <button type="button" class="mw-btn is-icon" :aria-label="tw('olderMail')" :title="tw('olderMail')"
-            :disabled="currentIndex < 0 || currentIndex + 1 >= data.length" @click="openAdjacent(1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
-          </button>
+          <MailPager :label="positionLabel" :prev-label="tw('newerMail')" :next-label="tw('olderMail')"
+            :can-prev="currentIndex > 0" :can-next="currentIndex >= 0 && currentIndex + 1 < data.length"
+            @prev="openAdjacent(-1)" @next="openAdjacent(1)" />
         </div>
 
         <div class="mw-reader-body">
@@ -1017,13 +952,6 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.mw-range {
-  color: var(--ets-text-muted);
-  font-size: var(--text-subheadline);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 /* ---------- List + reader ---------- */
 
 .mw-body {
@@ -1121,13 +1049,6 @@ onBeforeUnmount(() => {
   font-weight: 400;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .mail-row:hover .user-mail-row-actions {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-}
 
 .mail-row-main {
   display: flex;
@@ -1204,45 +1125,8 @@ onBeforeUnmount(() => {
   }
 }
 
-.user-mail-action-btn {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: var(--ets-radius-sm);
-  padding: 0;
-  background: transparent;
-  color: var(--ets-text-muted);
-  cursor: pointer;
-}
-
-.user-mail-action-btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .user-mail-action-btn:hover:not(:disabled) {
-    background: var(--ets-hover);
-    color: var(--ets-text);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .user-mail-action-btn.is-danger:hover:not(:disabled) {
-    color: var(--ets-danger);
-  }
-}
-
-.user-mail-action-btn:disabled {
-  opacity: 0.4;
-}
-
 /* Armed for the second press: solid red, and it names the action. */
-.user-mail-action-btn.is-armed,
 .mw-btn.is-armed,
-.user-mail-action-btn.is-armed:hover:not(:disabled),
 .mw-btn.is-armed:hover:not(:disabled) {
   width: auto;
   padding: 0 10px;
@@ -1483,13 +1367,12 @@ onBeforeUnmount(() => {
   .mw-chip { order: 3; }
   .mw-autosync { display: none; }
 
-  .mw-range {
+  .mw-pager :deep(.mail-pager-range) {
     order: 4;
     margin-left: auto;
   }
 
-  .mw-prev-page { order: 5; }
-  .mw-next-page { order: 6; }
+  .mw-pager :deep(.mail-pager-btn) { order: 5; }
 
   .mw-address,
   .mw-search {
@@ -1563,7 +1446,7 @@ onBeforeUnmount(() => {
 
 /* Smallest phones: arrows and the unread count carry the position; the labels would wrap. */
 @media (max-width: 420px) {
-  .mw-range {
+  :deep(.mail-pager-range) {
     display: none;
   }
 }

@@ -5,6 +5,8 @@ import { useConfirmTap } from '@/utils/confirm-dialog'
 import { useDismissable } from '@/utils/dismissable'
 
 import MailContentRenderer from '../../components/MailContentRenderer.vue'
+import MailPager from '../../components/MailPager.vue'
+import MailRowActions from '../../components/MailRowActions.vue'
 import { formatNumber, statusClass } from '../admin-formatters'
 import AdminEmptyState from './AdminEmptyState.vue'
 import AdminDomainDropdown from './AdminDomainDropdown.vue'
@@ -322,27 +324,9 @@ defineExpose({
                 </div>
 
                 <div class="panel-head-actions mail-head-actions">
-                    <span class="mail-range-indicator">{{ rangeLabel }}</span>
-                    <div class="mail-pagination-controls" role="group" :aria-label="t('mailListLabel')">
-                        <button type="button" class="mail-page-btn"
-                            :disabled="!model.canPrevPage || !!model.actionBusy"
-                            :aria-label="t('prevPage')"
-                            :title="t('prevPage')"
-                            @click="actions.prevMailPage">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M15 18l-6-6 6-6" />
-                            </svg>
-                        </button>
-                        <button type="button" class="mail-page-btn"
-                            :disabled="!model.canNextPage || !!model.actionBusy"
-                            :aria-label="t('nextPage')"
-                            :title="t('nextPage')"
-                            @click="actions.nextMailPage">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M9 18l6-6-6-6" />
-                            </svg>
-                        </button>
-                    </div>
+                    <MailPager class="mail-list-pager" :label="rangeLabel" :prev-label="t('prevPage')" :next-label="t('nextPage')"
+                        :can-prev="model.canPrevPage && !model.actionBusy" :can-next="model.canNextPage && !model.actionBusy"
+                        @prev="actions.prevMailPage" @next="actions.nextMailPage" />
                     <button type="button" class="mail-view-toggle-btn"
                         :class="{ 'is-active': model.ui.flowMode === 'detail' }"
                         :aria-label="t('toggleSplitView')"
@@ -386,48 +370,8 @@ defineExpose({
                             </svg>
                         </span>
                         <time class="mail-time" :datetime="row.created_at" :title="row.readerTime">{{ row.listTime || row.time }}</time>
-                        <span class="mail-row-actions" role="toolbar" :aria-label="t('rowActions')">
-                            <button v-if="row.unread" type="button" class="mail-row-action-btn"
-                                :title="t('markAsRead')"
-                                :aria-label="t('markAsRead')"
-                                :disabled="!!model.actionBusy"
-                                @click.stop.prevent="actions.setRowReadState ? actions.setRowReadState(row, true) : actions.batchMarkRead([row], true)"
-                                @keydown.space.stop.prevent="actions.setRowReadState ? actions.setRowReadState(row, true) : actions.batchMarkRead([row], true)"
-                                @keydown.enter.stop.prevent="actions.setRowReadState ? actions.setRowReadState(row, true) : actions.batchMarkRead([row], true)">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6z" />
-                                    <path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10" />
-                                </svg>
-                            </button>
-                            <button v-else type="button" class="mail-row-action-btn"
-                                :title="t('markAsUnread')"
-                                :aria-label="t('markAsUnread')"
-                                :disabled="!!model.actionBusy"
-                                @click.stop.prevent="actions.setRowReadState ? actions.setRowReadState(row, false) : actions.batchMarkRead([row], false)"
-                                @keydown.space.stop.prevent="actions.setRowReadState ? actions.setRowReadState(row, false) : actions.batchMarkRead([row], false)"
-                                @keydown.enter.stop.prevent="actions.setRowReadState ? actions.setRowReadState(row, false) : actions.batchMarkRead([row], false)">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                                    <path d="m3 7 9 6 9-6" />
-                                </svg>
-                            </button>
-                            <button type="button" class="mail-row-action-btn danger"
-                                :class="{ 'is-armed': deleteTap.isArmed(row.id) }"
-                                :data-confirm-armed="deleteTap.isArmed(row.id) ? 'true' : 'false'"
-                                :title="tCommon('delete')"
-                                :aria-label="deleteTap.isArmed(row.id) ? tCommon('confirmDelete') : tCommon('delete')"
-                                :disabled="!!model.actionBusy"
-                                @click.stop.prevent="deleteTap.tap(row.id, () => actions.deleteMailRow(row))"
-                                @keydown.space.stop.prevent="deleteTap.tap(row.id, () => actions.deleteMailRow(row))"
-                                @keydown.enter.stop.prevent="deleteTap.tap(row.id, () => actions.deleteMailRow(row))">
-                                <template v-if="deleteTap.isArmed(row.id)">{{ tCommon('confirmDelete') }}</template>
-                                <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M3 6h18" />
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                </svg>
-                            </button>
-                        </span>
+                        <MailRowActions :unread="!!row.unread" can-delete :disabled="!!model.actionBusy"
+                            @read="actions.setRowReadState(row, $event)" @delete="actions.deleteMailRow(row)" />
                     </span>
                 </div>
 
@@ -489,21 +433,11 @@ defineExpose({
                         </div>
                     </template>
                 </div>
-                <div v-if="model.currentMail && readerPositionLabel" class="reader-toolbar-group reader-pager">
-                    <span class="mail-range-indicator">{{ readerPositionLabel }}</span>
-                    <button type="button" class="mail-page-btn"
-                        :aria-label="t('newerMail')" :title="t('newerMail')"
-                        :disabled="currentMailIndex <= 0 || !!model.actionBusy"
-                        @click="openAdjacentMail(-1)">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-                    </button>
-                    <button type="button" class="mail-page-btn"
-                        :aria-label="t('olderMail')" :title="t('olderMail')"
-                        :disabled="currentMailIndex + 1 >= mailListTotal || !!model.actionBusy"
-                        @click="openAdjacentMail(1)">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
-                    </button>
-                </div>
+                <MailPager v-if="model.currentMail && readerPositionLabel" class="reader-pager"
+                    :label="readerPositionLabel" :prev-label="t('newerMail')" :next-label="t('olderMail')"
+                    :can-prev="currentMailIndex > 0 && !model.actionBusy"
+                    :can-next="currentMailIndex + 1 < mailListTotal && !model.actionBusy"
+                    @prev="openAdjacentMail(-1)" @next="openAdjacentMail(1)" />
             </div>
             <div class="inner-pad detail-pane-body" :class="{ 'is-reader-empty': model.currentRail.empty }">
                 <AdminEmptyState v-if="model.currentRail.empty" class="reader-empty"

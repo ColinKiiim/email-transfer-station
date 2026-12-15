@@ -296,13 +296,13 @@ html.dark {
    finger can hit to 44px. Add a control here (or give it .hit-44) instead of enlarging it. */
 @media (pointer: coarse) {
     :is(.hit-44, .btn, .btn-action, .compact-btn, .filter-chip, .surface-link, .icon-btn, .detail-back,
-        .admin-refresh-btn, .mail-page-btn, .mail-view-toggle-btn, .mail-row-action-btn,
+        .admin-refresh-btn, .mail-view-toggle-btn,
         .mw-btn, .mw-chip, .shell-btn, .shell-sidebar-toggle, .n-button) {
         position: relative;
     }
 
     :is(.hit-44, .btn, .btn-action, .compact-btn, .filter-chip, .surface-link, .icon-btn, .detail-back,
-        .admin-refresh-btn, .mail-page-btn, .mail-view-toggle-btn, .mail-row-action-btn,
+        .admin-refresh-btn, .mail-view-toggle-btn,
         .mw-btn, .mw-chip, .shell-btn, .shell-sidebar-toggle, .n-button)::after {
         content: "";
         position: absolute;

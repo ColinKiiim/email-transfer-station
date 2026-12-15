@@ -2769,10 +2769,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Selection options",
       "zh": "选择选项"
     },
-    "rowActions": {
-      "en": "Quick actions",
-      "zh": "快捷操作"
-    },
     "rangeLabel": {
       "en": "{start}-{end} of {total}",
       "zh": "第 {start}-{end} 封，共 {total} 封"
@@ -3326,10 +3322,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Select a message to read it",
       "zh": "选择一封邮件阅读"
     },
-    "rowActions": {
-      "en": "Quick actions",
-      "zh": "快捷操作"
-    },
     "selectRow": {
       "en": "Select {subject}",
       "zh": "选择 {subject}"
@@ -3670,6 +3662,11 @@ export const MESSAGE_REGISTRY = {
       "en": "Language",
       "zh": "语言"
     }
+  },
+  "components.MailRowActions": {
+    "rowActions": { "en": "Quick actions", "zh": "快捷操作" },
+    "markAsRead": { "en": "Mark as Read", "zh": "标记已读" },
+    "markAsUnread": { "en": "Mark as Unread", "zh": "标记未读" }
   },
   "components.ProductSurfaceLinks": {
     "label": { "en": "Product areas", "zh": "产品区域" },

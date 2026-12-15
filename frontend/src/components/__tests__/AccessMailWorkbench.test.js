@@ -89,18 +89,18 @@ describe('AccessMailWorkbench - Pagination count retention across pages', () => 
 
         // Initial load (Page 1) -> the pager shows the real total
         await vi.waitFor(() => {
-            expect(wrapper.find('.mw-range').text()).toContain('1-20')
-            expect(wrapper.find('.mw-range').text()).toContain('45')
+            expect(wrapper.find('.mw-pager .mail-pager-range').text()).toContain('1-20')
+            expect(wrapper.find('.mw-pager .mail-pager-range').text()).toContain('45')
         })
 
         // Navigate to Page 2
-        await wrapper.find('.mw-next-page').trigger('click')
+        await wrapper.findAll('.mw-pager .mail-pager-btn')[1].trigger('click')
 
         // On Page 2, even though backend returned count: 0, the total must stay 45
         await vi.waitFor(() => {
             expect(fetchMailData).toHaveBeenCalledWith(20, 20)
-            expect(wrapper.find('.mw-range').text()).toContain('21-40')
-            expect(wrapper.find('.mw-range').text()).toContain('45')
+            expect(wrapper.find('.mw-pager .mail-pager-range').text()).toContain('21-40')
+            expect(wrapper.find('.mw-pager .mail-pager-range').text()).toContain('45')
         })
 
         wrapper.unmount()
@@ -126,8 +126,8 @@ describe('AccessMailWorkbench - Pagination count retention across pages', () => 
 
         await vi.waitFor(() => {
             expect(fetchMailData).toHaveBeenCalledWith(20, 0)
-            expect(wrapper.find('.mw-range').text()).toContain('0')
-            expect(wrapper.find('.mw-next-page').attributes('disabled')).toBeDefined()
+            expect(wrapper.find('.mw-pager .mail-pager-range').text()).toContain('0')
+            expect(wrapper.findAll('.mw-pager .mail-pager-btn')[1].attributes('disabled')).toBeDefined()
             expect(wrapper.find('.empty-list').exists()).toBe(true)
         })
 
@@ -338,7 +338,7 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         const rows = wrapper.findAll('.mail-row')
 
         // Single quick action failure
-        const row0ActionBtn = rows[0].find('.user-mail-action-btn')
+        const row0ActionBtn = rows[0].find('.mail-row-action-btn')
         await row0ActionBtn.trigger('click')
 
         await vi.waitFor(() => {
@@ -523,13 +523,13 @@ describe('AccessMailWorkbench - Row quick actions and isolation', () => {
         const rows = wrapper.findAll('.mail-row')
 
         // Row 0 (unread): quick action button is "标记已读"
-        const row0ActionBtn = rows[0].find('.user-mail-action-btn')
+        const row0ActionBtn = rows[0].find('.mail-row-action-btn')
         expect(row0ActionBtn.exists()).toBe(true)
         expect(row0ActionBtn.attributes('aria-label')).toBe('标记已读')
         expect(row0ActionBtn.attributes('title')).toBe('标记已读')
 
         // Row 1 (read): quick action button is "标记未读"
-        const row1ActionBtn = rows[1].find('.user-mail-action-btn')
+        const row1ActionBtn = rows[1].find('.mail-row-action-btn')
         expect(row1ActionBtn.exists()).toBe(true)
         expect(row1ActionBtn.attributes('aria-label')).toBe('标记未读')
         expect(row1ActionBtn.attributes('title')).toBe('标记未读')
@@ -571,7 +571,7 @@ describe('AccessMailWorkbench - Row quick actions and isolation', () => {
         })
 
         // There should be no delete buttons in rows
-        const dangerActionBtns = wrapper.findAll('.user-mail-action-btn.is-danger')
+        const dangerActionBtns = wrapper.findAll('.mail-row-action-btn.is-danger')
         expect(dangerActionBtns.length).toBe(0)
 
         // Enter multiAction mode -> there should be no delete button in multiAction bar
