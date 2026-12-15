@@ -1,6 +1,38 @@
 # Current project state
 
-Updated: 2026-12-01 (Asia/Singapore)
+Updated: 2026-12-15 (Asia/Singapore)
+
+## Code-hygiene and ui-defaults audit fixes — 2026-12-15
+
+The 29 direct-fix items of the 12-15 audit (`quality-keeper/reports/2026-12-15-ets.md`,
+part 1) are done in four batches on main:
+
+- Merged duplicates (b3ae895..a08a138): one sign-in form stylesheet, one row
+  "more" menu, one toast (`utils/toast.js`, admin toasts were hidden before),
+  one copy helper, one error-text helper, one zip export, one reader with an
+  in-place full screen, one product-surface link set.
+- Deletions (21d0041..8824446): unreferenced modules, the overview status
+  column and duplicate button, the hidden inbox facets column and toolbar;
+  every admin write goes through `runProductionAction`.
+- UI details (6835df0..ad96aca): `--ets-fill` under white text (4.7:1), admin
+  sign-out asks twice, no top-bar Sync, sign-in errors in the form, icon-only
+  common actions, the segmented control in the new-domain window, a row-per-value
+  credential window, no success toasts for expected outcomes, grey "New …" rows
+  (the user center's Bind page became a sheet), one word for new, touch hit
+  areas from `::after` in `tokens.css`, cap-height labels, middle-ellipsis
+  addresses. `docs/UI_SPECIFICATION.md` records these rules.
+- Wrap-up (c9e53a0..66a34a2): a `common` i18n scope for Delete/Refresh/Cancel/
+  Close/Save/Copy, two implementation-detail tests dropped, the admin delete
+  confirmation's raw-key scope fixed.
+
+Deploys: batch 1 run 49407996018, batch 2 run 49409826149, batch 3 run
+49518276452, batch 4 run 49519409450, all Pages only. The Worker step is skipped
+(no `WORKER_WRANGLER_TOML` secret), so the Worker text change in 0e2bd48
+("邮箱或密码不对") is on main but not live. E2E was not run (pull-request only);
+`e2e/tests/browser/admin-console.spec.ts` was updated for the credential rows.
+Not checked: Telegram pages, the send-mail page, real devices. Decisions left
+to the owner (D1–D10 and the status filters now reachable only by URL) are in
+the audit session.
 
 ## Gear-menu mail options and phone admin overlays — 2026-12-01
 
