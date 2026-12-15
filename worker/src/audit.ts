@@ -66,7 +66,6 @@ const isSensitiveKey = (key: string): boolean => {
         || normalized === "share_token_id"
         || normalized === "address_id"
         || normalized === "user_id"
-        || normalized === "passkey_id"
         || normalized.endsWith("_count")
     ) {
         return false;

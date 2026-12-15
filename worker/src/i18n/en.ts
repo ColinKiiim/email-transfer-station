@@ -99,9 +99,6 @@ const messages: LocaleMessages = {
     SqlSingleStatementMsg: "Only single SQL statement is allowed",
     SqlNoCommentsMsg: "SQL comments are not allowed",
 
-    // Passkey related
-    InvalidPasskeyNameMsg: "Invalid passkey name",
-    PasskeyNotFoundMsg: "Passkey not found",
     AuthenticationFailedMsg: "Authentication failed",
     RegistrationFailedMsg: "Registration failed",
 

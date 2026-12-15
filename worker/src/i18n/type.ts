@@ -97,9 +97,6 @@ export type LocaleMessages = {
     SqlSingleStatementMsg: string
     SqlNoCommentsMsg: string
 
-    // Passkey related
-    InvalidPasskeyNameMsg: string
-    PasskeyNotFoundMsg: string
     AuthenticationFailedMsg: string
     RegistrationFailedMsg: string
 

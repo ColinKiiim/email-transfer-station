@@ -99,9 +99,6 @@ const messages: LocaleMessages = {
     SqlSingleStatementMsg: "只允许单条 SQL 语句",
     SqlNoCommentsMsg: "不允许 SQL 注释",
 
-    // Passkey related
-    InvalidPasskeyNameMsg: "无效的 passkey 名称",
-    PasskeyNotFoundMsg: "Passkey 不存在",
     AuthenticationFailedMsg: "认证失败",
     RegistrationFailedMsg: "注册失败",
 

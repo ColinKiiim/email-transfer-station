@@ -9,8 +9,6 @@ const AUTH_PATHS = new Set([
     "/user_api/login",
     "/user_api/oauth2/callback",
     "/user_api/oauth2/login_url",
-    "/user_api/passkey/authenticate_request",
-    "/user_api/passkey/authenticate_response",
 ]);
 
 const hashKey = async (value: string): Promise<string> => {

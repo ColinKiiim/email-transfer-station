@@ -3526,8 +3526,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "请先选择一个用户"
     },
     "confirmDeleteUser": {
-      "en": "Delete user {user} with their passkeys and address bindings?",
-      "zh": "删除用户 {user} 及其 Passkey 和地址绑定？"
+      "en": "Delete user {user} and their address bindings?",
+      "zh": "删除用户 {user} 及其地址绑定？"
     },
     "passwordRequired": {
       "en": "Password is required",
