@@ -334,7 +334,8 @@ const insertAddressRecord = async (
         }
     } catch (e) {
         const message = (e as Error).message;
-        // Fallback: source_meta field may not exist, try without it
+        // ponytail: retries without source_meta for a D1 that lacks db/2025-12-27-source-meta.sql;
+        // delete this branch once production is confirmed to have that column.
         if (message && message.includes("source_meta")) {
             const result = await c.env.DB.prepare(
                 `INSERT INTO address(name) VALUES(?)`

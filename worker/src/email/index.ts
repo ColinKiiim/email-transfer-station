@@ -81,6 +81,8 @@ async function email(message: ForwardableEmailMessage, env: Bindings, ctx: Execu
             ));
         } catch (dbError) {
             const errMsg = String(dbError);
+            // ponytail: drops the recipient metadata for a D1 without db/2026-05-06-share-tokens-and-ingress.sql;
+            // delete this branch once production is confirmed to have those columns.
             if (
                 errMsg.includes('original_recipient')
                 || errMsg.includes('collector_address')
@@ -118,6 +120,8 @@ async function email(message: ForwardableEmailMessage, env: Bindings, ctx: Execu
             ));
         } catch (dbError) {
             const errMsg = String(dbError);
+            // ponytail: stores plaintext for a D1 without db/2026-04-03-raw-blob.sql;
+            // delete this branch once production is confirmed to have raw_blob.
             if (errMsg.includes('raw_blob') || errMsg.includes('no such column')) {
                 console.error("raw_blob column missing, falling back to plaintext", dbError);
                 return await savePlaintext();

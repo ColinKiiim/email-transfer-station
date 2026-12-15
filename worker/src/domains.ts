@@ -211,6 +211,8 @@ export const getDbDomainRegistry = async (
         ).all<DbManagedDomainRow>();
         return (results || []).map(rowToManagedDomain);
     } catch (error) {
+        // ponytail: an empty registry stands in for a D1 without db/2026-06-18-managed-domains.sql;
+        // delete this catch once production is confirmed to have the table.
         console.warn("[domains] managed_domains unavailable, using env fallback", error);
         return [];
     }

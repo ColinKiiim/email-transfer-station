@@ -32,7 +32,8 @@ async function saveIpBlacklistSettings(c: Context<HonoCustomType>): Promise<Resp
     const msgs = i18n.getMessagesbyContext(c);
     const settings = await c.req.json<IpBlacklistSettings>();
 
-    // Backward compatibility: default new fields if absent (older frontends)
+    // ponytail: callers that predate the whitelist omit its fields and get it off; delete the
+    // defaults once every caller sends them (the bundled frontend has no editor for these settings).
     settings.enableWhitelist = settings.enableWhitelist ?? false;
     settings.whitelist = settings.whitelist ?? [];
 
