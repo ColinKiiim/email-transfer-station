@@ -3,11 +3,9 @@ import {
   darkTheme,
 } from 'naive-ui'
 import { computed, onMounted, watchEffect } from 'vue'
-import { useScript } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useGlobalState } from './store'
-import { useIsMobile } from './utils/composables'
 import Header from './views/Header.vue';
 import { api } from './api'
 import { getNaiveLocaleConfig } from './i18n/naive-locale'
@@ -19,8 +17,6 @@ const {
   isDark, telegramApp, isTelegram,
   settings,
 } = useGlobalState()
-const adClient = import.meta.env.VITE_GOOGLE_AD_CLIENT;
-const adSlot = import.meta.env.VITE_GOOGLE_AD_SLOT;
 const { locale } = useI18n({ useScope: 'global' });
 const route = useRoute()
 const theme = computed(() => isDark.value ? darkTheme : null)
@@ -28,28 +24,15 @@ const theme = computed(() => isDark.value ? darkTheme : null)
 // Naive controls stop rendering in their stock green next to the blue chrome.
 const themeOverrides = computed(() => isDark.value ? naiveDarkOverrides : naiveLightOverrides)
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
-const isMobile = useIsMobile()
 const isShareOnlyRoute = computed(() => route.meta?.shareOnly === true)
 const isFullScreenRoute = computed(() => route.meta?.fullScreen === true
   || (route.meta?.addressWorkspace === true && !!settings.value.address))
 const showAppChrome = computed(() => !isShareOnlyRoute.value && !isFullScreenRoute.value)
-const showAd = computed(() => showAppChrome.value && !isMobile.value && Boolean(adClient) && Boolean(adSlot));
-const showSideMargin = computed(() => showAppChrome.value && !isMobile.value && showAd.value);
-const gridMaxCols = computed(() => showAd.value ? 8 : 12);
 
 watchEffect(() => {
   if (typeof document === 'undefined') return
   document.documentElement.lang = isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE
 })
-
-// Load Google Ad script at top level (not inside onMounted)
-if (showAd.value) {
-  useScript({
-    src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`,
-    async: true,
-    crossorigin: "anonymous",
-  })
-}
 
 onMounted(async () => {
   if (showAppChrome.value) {
@@ -69,12 +52,6 @@ onMounted(async () => {
     script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
     script.dataset.cfBeacon = `{ token: ${token} }`;
     document.body.appendChild(script);
-  }
-
-  // check if google ad is enabled
-  if (showAd.value) {
-    (window.adsbygoogle = window.adsbygoogle || []).push({});
-    (window.adsbygoogle = window.adsbygoogle || []).push({});
   }
 
   // check if telegram is enabled
@@ -106,26 +83,7 @@ onMounted(async () => {
         <div class="app-root" :class="{ 'app-root-fullscreen': isFullScreenRoute }">
           <Header v-if="showAppChrome" />
           <div class="app-body">
-            <n-grid v-if="showSideMargin" x-gap="12" :cols="gridMaxCols" class="app-grid">
-              <n-gi span="1">
-                <div class="side" v-if="showAd">
-                  <ins class="adsbygoogle" style="display:block" :data-ad-client="adClient" :data-ad-slot="adSlot"
-                    data-ad-format="auto" data-full-width-responsive="true"></ins>
-                </div>
-              </n-gi>
-              <n-gi :span="gridMaxCols - 2">
-                <main class="main" :class="{ 'main-fullscreen': isFullScreenRoute }">
-                  <router-view></router-view>
-                </main>
-              </n-gi>
-              <n-gi span="1">
-                <div class="side" v-if="showAd">
-                  <ins class="adsbygoogle" style="display:block" :data-ad-client="adClient" :data-ad-slot="adSlot"
-                    data-ad-format="auto" data-full-width-responsive="true"></ins>
-                </div>
-              </n-gi>
-            </n-grid>
-            <main v-else class="main" :class="{ 'main-fullscreen': isFullScreenRoute }">
+            <main class="main" :class="{ 'main-fullscreen': isFullScreenRoute }">
               <router-view></router-view>
             </main>
           </div>
@@ -220,19 +178,6 @@ body,
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-}
-
-.app-grid {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  flex: 1;
-}
-
-.side {
-  height: 100%;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .main {
