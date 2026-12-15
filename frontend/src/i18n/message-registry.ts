@@ -1923,10 +1923,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Unknown address",
       "zh": "未知地址"
     },
-    "saved": {
-      "en": "Saved",
-      "zh": "已保存"
-    },
     "anomalyQueue": {
       "en": "Routed to anomaly queue",
       "zh": "进入异常队列"

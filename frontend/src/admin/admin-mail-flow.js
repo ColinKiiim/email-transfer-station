@@ -67,10 +67,8 @@ export const normalizeAdminMailRows = (rows = []) => (Array.isArray(rows) ? rows
         originalDomain: row.original_domain || effectiveDomain,
         subject,
         size: row.raw ? `${(String(row.raw).length / 1024).toFixed(1)} KB` : '-',
-        result: address === '-' ? t('unknownAddress') : t('saved'),
-        // Filters key off these stable tokens, never off the translated `result`.
+        // Filters key off these stable tokens, never off translated text.
         statusTokens: [
-            address === '-' ? 'unknown' : 'saved',
             unread === true ? 'unread' : '',
             isRead === true ? 'read' : '',
             attachmentCount > 0 ? 'attachment' : '',
@@ -147,7 +145,6 @@ export const matchesAdminRow = (row, filters, view) => {
         row.body,
         row.text,
         row.risk,
-        row.result,
         row.auth,
     ].filter(Boolean).join(' ').toLowerCase()
     const inQuery = tokens.every((token) => {

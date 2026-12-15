@@ -1,6 +1,6 @@
 // Stable ASCII keys: these are filter values and appear in the URL query, so
 // they must not change when the UI is translated.
-export const FLOW_STATUS_OPTIONS = ['all', 'unread', 'read', 'attachment', 'saved', 'unknown']
+export const FLOW_STATUS_OPTIONS = ['all', 'unread', 'read', 'attachment']
 export const SIDEBAR_COLLAPSED_KEY = 'ets-admin-next-sidebar-collapsed'
 
 /*
