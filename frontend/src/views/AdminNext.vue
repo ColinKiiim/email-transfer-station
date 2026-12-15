@@ -61,6 +61,7 @@ const route = useRoute()
 const router = useRouter()
 const { t: tNav } = useScopedI18n('admin.nav')
 const { t } = useScopedI18n('admin.console')
+const { t: tActions } = useScopedI18n('admin.actions')
 
 const {
     adminAuth,
@@ -1004,10 +1005,10 @@ const workspaceActions = {
     schedulePrefetchMail,
     cancelPrefetchMail,
     batchMarkRead: (rows, read) => batchSetMailReadState(rows, read),
-    batchDeleteMails: (rows) => deleteMailRows(rows, t('scopeSelectedMails')),
+    batchDeleteMails: (rows) => deleteMailRows(rows, tActions('scopeSelectedMails')),
     batchExportMails: (rows) => exportMailRows(rows),
     setRowReadState: (row, read) => batchSetMailReadState([row], read),
-    deleteMailRow: (row) => deleteMailRows([row], t('scopeCurrentMail')),
+    deleteMailRow: (row) => deleteMailRows([row], tActions('scopeCurrentMail')),
     handleAddressRowAction,
     handleDomainRowAction,
     handleUserRowAction,
