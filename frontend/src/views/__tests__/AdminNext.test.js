@@ -5,6 +5,8 @@ import { nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { confirmState, settleConfirm } from '../../utils/confirm-dialog'
+
 const mocks = vi.hoisted(() => ({
     fetch: vi.fn(),
     getOpenSettings: vi.fn(),
@@ -289,11 +291,11 @@ describe('AdminNext behavior baseline', () => {
         await wrapper.get('.mail-detail-panel .panel-head .detail-delete-btn').trigger('click')
         await settle()
 
-        expect(wrapper.find('[data-testid="confirm-dialog-backdrop"]').exists()).toBe(true)
-        await wrapper.get('[data-testid="confirm-cancel"]').trigger('click')
+        expect(confirmState.open).toBe(true)
+        settleConfirm(false)
         await settle()
 
-        expect(wrapper.find('[data-testid="confirm-dialog-backdrop"]').exists()).toBe(false)
+        expect(confirmState.open).toBe(false)
         expect(mocks.fetch).not.toHaveBeenCalledWith('/api/admin/mails/7', expect.objectContaining({ method: 'DELETE' }))
         expect(wrapper.find('.mail-row').exists()).toBe(true)
         wrapper.unmount()
@@ -306,8 +308,8 @@ describe('AdminNext behavior baseline', () => {
         await wrapper.get('.mail-detail-panel .panel-head .detail-delete-btn').trigger('click')
         await settle()
 
-        expect(wrapper.find('[data-testid="confirm-dialog-backdrop"]').exists()).toBe(true)
-        await wrapper.get('[data-testid="confirm-submit"]').trigger('click')
+        expect(confirmState.open).toBe(true)
+        settleConfirm(true)
         await settle()
 
         expect(mocks.toast.error).toHaveBeenCalledWith('删除接口失败', expect.anything())
@@ -439,8 +441,8 @@ describe('AdminNext behavior baseline', () => {
         await deleteAddressButton.trigger('click')
         await settle()
 
-        expect(mounted.wrapper.find('[data-testid="confirm-dialog-backdrop"]').exists()).toBe(true)
-        await mounted.wrapper.get('[data-testid="confirm-submit"]').trigger('click')
+        expect(confirmState.open).toBe(true)
+        settleConfirm(true)
         await settle()
 
         expect(mocks.fetch).toHaveBeenCalledWith('/api/admin/delete_address/3', expect.objectContaining({
@@ -473,8 +475,8 @@ describe('AdminNext behavior baseline', () => {
         await settle()
 
         expect(mocks.fetch).toHaveBeenCalledWith('/api/admin/domains/1/impact')
-        expect(mounted.wrapper.find('[data-testid="confirm-dialog-backdrop"]').exists()).toBe(true)
-        await mounted.wrapper.get('[data-testid="confirm-submit"]').trigger('click')
+        expect(confirmState.open).toBe(true)
+        settleConfirm(true)
         await settle()
 
         expect(mocks.fetch).toHaveBeenCalledWith('/api/admin/domains/1', {

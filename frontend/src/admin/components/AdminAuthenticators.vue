@@ -2,12 +2,12 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { errorMessage } from '@/utils/api-error'
+import { confirmAction } from '@/utils/confirm-dialog'
 import { adminApi } from '../admin-api'
 import AdminRefreshButton from './AdminRefreshButton.vue'
 import RowActionMenu from './RowActionMenu.vue'
 
 const props = defineProps({
-    requestConfirm: { type: Function, required: true },
     copyText: { type: Function, required: true },
 })
 
@@ -128,7 +128,7 @@ const create = () => run('create', async () => {
 })
 
 const remove = async (row) => {
-    if (!await props.requestConfirm({ tone: 'danger', title: t('deleteTitle'), message: t('deleteConfirm', { label: row.label }) })) return
+    if (!await confirmAction({ message: t('deleteConfirm', { label: row.label }) })) return
     await run(`delete-${row.id}`, () => adminApi.deleteAuthenticator(row.id))
 }
 

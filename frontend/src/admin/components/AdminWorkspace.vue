@@ -26,7 +26,7 @@ defineExpose({
         <AdminMailWorkspace v-if="model.activeView === 'flow'" ref="mailWorkspace"
             :model="model" :actions="actions" />
         <AdminAuthenticators v-else-if="model.activeView === 'authenticators'"
-            :request-confirm="actions.requestConfirm" :copy-text="actions.copyText" />
+            :copy-text="actions.copyText" />
         <AdminResourceWorkspace v-else :model="model" :actions="actions" />
     </section>
 </template>

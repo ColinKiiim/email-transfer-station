@@ -2844,7 +2844,6 @@ export const MESSAGE_REGISTRY = {
     "noExpiry": { "en": "No expiry", "zh": "不过期" },
     "revoke": { "en": "Revoke", "zh": "撤销" },
     "share": { "en": "Share link", "zh": "分享链接" },
-    "deleteTitle": { "en": "Delete authenticator", "zh": "删除验证器" },
     "deleteConfirm": { "en": "Delete {label} with its assignments and links?", "zh": "删除“{label}”及其分发和分享链接？" }
   },
   "admin.console": {
@@ -3018,10 +3017,6 @@ export const MESSAGE_REGISTRY = {
     "loadingAddresses": { "en": "Loading…", "zh": "正在加载…" },
     "zoneIdLabel": { "en": "Cloudflare Zone ID", "zh": "Cloudflare 区域 ID" },
     "confirmUnbind": { "en": "Confirm unbind", "zh": "确认解绑" },
-    "confirm": {
-      "en": "Confirm",
-      "zh": "确认"
-    },
     "detailDrawerLabel": {
       "en": "Details",
       "zh": "详情"

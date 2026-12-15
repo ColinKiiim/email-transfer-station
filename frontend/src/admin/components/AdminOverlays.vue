@@ -102,84 +102,8 @@ const handleOverlayKeydown = (event, close, dialog) => {
     }
 }
 
-const confirmDialog = ref(null)
-const confirmButton = ref(null)
-const cancelButton = ref(null)
-let confirmPreviousFocus = null
-
-const confirmBtnToneClass = computed(() => {
-    const tone = props.model.confirmDialogState?.tone || 'danger'
-    if (tone === 'warning') return 'warning'
-    if (tone === 'info') return 'primary info'
-    return 'danger'
-})
-
-const handleConfirmCancel = () => {
-    props.actions.resolveConfirm?.(false)
-}
-
-const handleConfirmSubmit = () => {
-    if (props.model.actionBusy) return
-    props.actions.resolveConfirm?.(true)
-}
-
-const handleConfirmKeydown = (event) => {
-    if (event.key === 'Escape') {
-        event.preventDefault()
-        event.stopPropagation()
-        handleConfirmCancel()
-        return
-    }
-    if (event.key === 'Enter') {
-        if (event.target === cancelButton.value || event.target?.closest?.('.icon-btn')) {
-            return
-        }
-        event.preventDefault()
-        event.stopPropagation()
-        handleConfirmSubmit()
-        return
-    }
-    if (event.key === 'Tab') {
-        handleOverlayKeydown(event, handleConfirmCancel, confirmDialog.value)
-    }
-}
-
-watch(() => props.model.confirmDialogState?.open, async (isOpen, wasOpen) => {
-    if (isOpen && !wasOpen) {
-        confirmPreviousFocus = document.activeElement
-        await nextTick()
-        const dialog = confirmDialog.value
-        if (!dialog) return
-        const tone = props.model.confirmDialogState?.tone || 'danger'
-        const autofocusOption = props.model.confirmDialogState?.autofocus
-        let target = null
-        if (autofocusOption === 'confirm') {
-            target = confirmButton.value
-        } else if (autofocusOption === 'cancel') {
-            target = cancelButton.value
-        } else {
-            target = tone === 'danger' ? cancelButton.value : confirmButton.value
-        }
-        if (!target) {
-            target = dialog.querySelector?.('[data-autofocus]')
-                || dialog.querySelector?.(focusableSelector)
-                || dialog
-        }
-        target?.focus?.()
-    } else if (!isOpen && wasOpen) {
-        await nextTick()
-        if (confirmPreviousFocus && typeof confirmPreviousFocus.focus === 'function') {
-            confirmPreviousFocus.focus()
-        }
-        confirmPreviousFocus = null
-    }
-}, { immediate: true })
-
 onBeforeUnmount(() => {
     previousFocus?.focus?.()
-    if (confirmPreviousFocus && typeof confirmPreviousFocus.focus === 'function') {
-        confirmPreviousFocus.focus()
-    }
 })
 </script>
 
@@ -492,27 +416,4 @@ onBeforeUnmount(() => {
         </form>
     </div>
 
-    <div v-if="model.confirmDialogState?.open" ref="confirmDialog"
-        class="modal-backdrop is-open confirm-backdrop" role="alertdialog" aria-modal="true"
-        aria-labelledby="confirm-dialog-question" tabindex="-1"
-        data-testid="confirm-dialog-backdrop"
-        @click.self="handleConfirmCancel"
-        @keydown="handleConfirmKeydown">
-        <div class="modal confirm-modal" :class="`tone-${model.confirmDialogState.tone || 'danger'}`"
-            :aria-busy="model.actionBusy ? 'true' : 'false'">
-            <div class="modal-body">
-                <p id="confirm-dialog-question" class="confirm-question">{{ model.confirmDialogState.message }}</p>
-            </div>
-            <div class="modal-actions">
-                <button ref="cancelButton" class="btn" type="button" data-testid="confirm-cancel"
-                    :disabled="!!model.actionBusy" @click="handleConfirmCancel">
-                    {{ model.confirmDialogState.cancelLabel || tCommon('cancel') }}
-                </button>
-                <button ref="confirmButton" class="btn confirm-primary" :class="confirmBtnToneClass" type="button"
-                    data-testid="confirm-submit" :disabled="!!model.actionBusy" @click="handleConfirmSubmit">
-                    {{ model.actionBusy ? t('running') : (model.confirmDialogState.confirmLabel || t('confirm')) }}
-                </button>
-            </div>
-        </div>
-    </div>
 </template>

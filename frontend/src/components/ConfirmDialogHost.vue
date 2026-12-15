@@ -1,9 +1,10 @@
 <script setup>
+import { nextTick, ref, watch } from 'vue'
+
 import { useScopedI18n } from '@/i18n/app'
 import { confirmState, settleConfirm } from '@/utils/confirm-dialog'
 import { useDismissable } from '@/utils/dismissable'
 
-const { t } = useScopedI18n('utils.confirm')
 const { t: tCommon } = useScopedI18n('common')
 
 // The dialog is the top layer: Escape cancels it and stops there, so a page's
@@ -12,15 +13,37 @@ useDismissable(() => confirmState.open, {
   contains: (target) => Boolean(target.closest?.('.confirm-dialog')),
   close: () => settleConfirm(false),
 })
+
+// A destructive question starts on Cancel; any other starts on the action.
+const cancelButton = ref(null)
+const confirmButton = ref(null)
+let returnFocus = null
+watch(() => confirmState.open, async (open) => {
+  if (open) {
+    returnFocus = document.activeElement
+    await nextTick()
+    const button = confirmState.tone === 'danger' ? cancelButton.value : confirmButton.value
+    button?.$el?.focus()
+  } else {
+    returnFocus?.focus?.()
+    returnFocus = null
+  }
+})
 </script>
 
 <template>
   <n-modal :show="confirmState.open" :auto-focus="false" @update:show="(value) => { if (!value) settleConfirm(false) }">
-    <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="app-confirm-question">
+    <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="app-confirm-question"
+      data-testid="confirm-dialog">
       <p id="app-confirm-question" class="confirm-dialog-question">{{ confirmState.message }}</p>
       <div class="confirm-dialog-actions">
-        <n-button @click="settleConfirm(false)">{{ tCommon('cancel') }}</n-button>
-        <n-button type="error" @click="settleConfirm(true)">{{ confirmState.confirmText }}</n-button>
+        <n-button ref="cancelButton" data-testid="confirm-cancel" @click="settleConfirm(false)">
+          {{ tCommon('cancel') }}
+        </n-button>
+        <n-button ref="confirmButton" :type="confirmState.tone === 'danger' ? 'error' : 'primary'"
+          data-testid="confirm-submit" @click="settleConfirm(true)">
+          {{ confirmState.confirmText }}
+        </n-button>
       </div>
     </div>
   </n-modal>

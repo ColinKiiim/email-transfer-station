@@ -8,12 +8,15 @@ const tCommon = (key) => i18n.global.t(`common.${key}`)
 
 /*
  * Irreversible actions ask one question in an in-app dialog
- * (ConfirmDialogHost renders it). The button says the action itself.
+ * (ConfirmDialogHost renders it). The button says the action itself; it is
+ * red only for tone 'danger', the default. tone 'normal' is for actions the
+ * user meant to take (rotate, set up, replace), where red would cry wolf.
  */
 export const confirmState = reactive({
     open: false,
     message: '',
     confirmText: '',
+    tone: 'danger',
     resolve: null,
 })
 
@@ -24,10 +27,11 @@ export const settleConfirm = (confirmed) => {
     if (typeof resolve === 'function') resolve(Boolean(confirmed))
 }
 
-export const confirmAction = ({ message, confirmText } = {}) => new Promise((resolve) => {
+export const confirmAction = ({ message, confirmText, tone = 'danger' } = {}) => new Promise((resolve) => {
     if (confirmState.resolve) settleConfirm(false)
     confirmState.message = message || ''
     confirmState.confirmText = confirmText || tCommon('delete')
+    confirmState.tone = tone
     confirmState.resolve = resolve
     confirmState.open = true
 })

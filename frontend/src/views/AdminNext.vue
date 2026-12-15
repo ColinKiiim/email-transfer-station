@@ -12,6 +12,7 @@ import { processItem } from '../utils/email-parser'
 import { adminApi, loadAdminViewSnapshot, VIEW_SNAPSHOT_KEYS } from '../admin/admin-api'
 import { useAdminConsoleActions } from '../admin/admin-console-actions'
 import { useToast } from '../utils/toast'
+import { confirmState } from '../utils/confirm-dialog'
 import AdminConsoleShell from '../admin/components/AdminConsoleShell.vue'
 import AdminLoginView from '../admin/components/AdminLoginView.vue'
 import AdminOverlays from '../admin/components/AdminOverlays.vue'
@@ -779,9 +780,6 @@ const {
     handleAddressRowAction,
     handleDomainRowAction,
     handleUserRowAction,
-    confirmDialogState,
-    requestConfirm,
-    resolveConfirm,
 } = useAdminConsoleActions({
     activeView,
     addressRows,
@@ -937,7 +935,6 @@ const overlayModel = computed(() => ({
     detailOpen: detailOpen.value,
     currentRail: currentRail.value,
     actionBusy: actionBusy.value,
-    confirmDialogState,
     domainActivationOpen: domainActivationOpen.value,
     domainActivationBusy: domainActivationBusy.value,
     domainActivationForm,
@@ -995,7 +992,6 @@ const workspaceActions = {
     setView,
     openMailFromAddress,
     copyText,
-    requestConfirm,
     openSharePackage,
     isMailSelected,
     toggleMailSelection,
@@ -1034,7 +1030,6 @@ const overlayActions = {
     copyText,
     bindAddressToUser,
     unbindAddressFromUser,
-    resolveConfirm,
 }
 
 watch(pageTitle, (title) => {
@@ -1058,7 +1053,7 @@ const handleGlobalKeydown = (event) => {
         nextTick(() => shellRef.value?.focusSearch?.())
         return
     }
-    if (event.key === 'Escape' && detailOpen.value && !actionModal.value && !domainActivationOpen.value && !confirmDialogState.open) closeDetail()
+    if (event.key === 'Escape' && detailOpen.value && !actionModal.value && !domainActivationOpen.value && !confirmState.open) closeDetail()
 }
 
 onMounted(async () => {

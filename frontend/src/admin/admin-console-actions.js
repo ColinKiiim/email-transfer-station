@@ -3,6 +3,7 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { hashPassword } from '../utils'
 import { errorMessage } from '../utils/api-error'
 import { useCopyText } from '../utils/clipboard'
+import { confirmAction } from '../utils/confirm-dialog'
 import { adminApi } from './admin-api'
 import { addressCredentialRows } from './admin-formatters'
 import { adminT } from './admin-i18n'
@@ -77,40 +78,6 @@ export const useAdminConsoleActions = ({
         rows: [],
         note: '',
     })
-    const confirmDialogState = reactive({
-        open: false,
-        tone: 'danger',
-        message: '',
-        confirmLabel: '',
-        cancelLabel: '',
-        autofocus: '',
-        resolve: null,
-    })
-
-    const resolveConfirm = (confirmed = false) => {
-        if (!confirmDialogState.open) return
-        const resolve = confirmDialogState.resolve
-        confirmDialogState.open = false
-        confirmDialogState.resolve = null
-        if (typeof resolve === 'function') {
-            resolve(Boolean(confirmed))
-        }
-    }
-
-    const requestConfirm = (options = {}) => {
-        if (confirmDialogState.open && typeof confirmDialogState.resolve === 'function') {
-            confirmDialogState.resolve(false)
-        }
-        return new Promise((resolve) => {
-            confirmDialogState.tone = options.tone || 'danger'
-            confirmDialogState.message = options.message || ''
-            confirmDialogState.confirmLabel = options.confirmLabel || ''
-            confirmDialogState.cancelLabel = options.cancelLabel || ''
-            confirmDialogState.autofocus = options.autofocus || ''
-            confirmDialogState.resolve = resolve
-            confirmDialogState.open = true
-        })
-    }
     const addressDomainOptions = computed(() => domainRows.value.filter((row) => row.isEnabled))
     const selectedAddressDomain = computed(() => (
         addressDomainOptions.value.find((row) => row.domain === addressCreateForm.domain)
@@ -196,7 +163,7 @@ export const useAdminConsoleActions = ({
         const previousSelected = ui.selected.flow
         await runProductionAction('mail-delete', {
             tone: 'danger',
-            confirmLabel: t('verbDelete'),
+            confirmText: t('verbDelete'),
             message: t('confirmDeleteMails', { count: targets.length, scope: scopeLabel }),
         }, async () => {
             try {
@@ -287,7 +254,7 @@ export const useAdminConsoleActions = ({
     // Every admin write runs through here: the confirm (if any), one check that no
     // other write is still running, then the task, with its error shown as a toast.
     const runProductionAction = async (key, confirmOptions, task) => {
-        if (confirmOptions && !(await requestConfirm(confirmOptions))) return
+        if (confirmOptions && !(await confirmAction(confirmOptions))) return
         if (actionBusy.value) {
             showWarning(t('busy'))
             return
@@ -363,7 +330,7 @@ export const useAdminConsoleActions = ({
             'address-delete',
             {
                 tone: 'danger',
-                confirmLabel: t('verbDelete'),
+                confirmText: t('verbDelete'),
                 message: t('confirmDeleteAddress', { address: row.address, mailCount: row.mails, sentCount: row.sent }),
             },
             async () => {
@@ -393,7 +360,7 @@ export const useAdminConsoleActions = ({
         if (!impact) return
         await runProductionAction('domain-disable', {
             tone: 'danger',
-            confirmLabel: t('verbDisable'),
+            confirmText: t('verbDisable'),
             message: t('confirmDisableDomain', {
                 domain: row.domain,
                 addressCount: impact.address_count ?? 0,
@@ -437,8 +404,8 @@ export const useAdminConsoleActions = ({
         await runProductionAction(
             'rotate',
             {
-                tone: 'warning',
-                confirmLabel: t('verbRotate'),
+                tone: 'normal',
+                confirmText: t('verbRotate'),
                 message: t('confirmRotateCredential', { address: row.address }),
             },
             async () => {
@@ -466,8 +433,8 @@ export const useAdminConsoleActions = ({
         await runProductionAction(
             'revoke',
             {
-                tone: 'warning',
-                confirmLabel: t('verbRevoke'),
+                tone: 'normal',
+                confirmText: t('verbRevoke'),
                 message: t('confirmRevokeSharePackages', { address: row.address }),
             },
             async () => {
@@ -488,7 +455,7 @@ export const useAdminConsoleActions = ({
             'clear-inbox',
             {
                 tone: 'danger',
-                confirmLabel: t('verbClear'),
+                confirmText: t('verbClear'),
                 message: t('confirmClearInbox', { address: row.address, count: row.mails }),
             },
             async () => {
@@ -596,9 +563,9 @@ export const useAdminConsoleActions = ({
             const previousBusy = actionBusy.value
             actionBusy.value = ''
             try {
-                replaceCatchAll = await requestConfirm({
-                    tone: 'warning',
-                    confirmLabel: t('verbReplace'),
+                replaceCatchAll = await confirmAction({
+                    tone: 'normal',
+                    confirmText: t('verbReplace'),
                     message: t('confirmReplaceCatchAll', { domain: domainRow.domain }),
                 })
             } finally {
@@ -629,8 +596,8 @@ export const useAdminConsoleActions = ({
         await runProductionAction(
             'cloudflare-setup',
             {
-                tone: 'warning',
-                confirmLabel: t('verbSetup'),
+                tone: 'normal',
+                confirmText: t('verbSetup'),
                 message: t('confirmCloudflareSetup', { domain: domainRow.domain }),
             },
             async () => {
@@ -793,8 +760,8 @@ export const useAdminConsoleActions = ({
             await runProductionAction(
                 'domain-verify-start',
                 {
-                    tone: 'warning',
-                    confirmLabel: t('verbRegenerate'),
+                    tone: 'normal',
+                    confirmText: t('verbRegenerate'),
                     message: t('confirmRegenerateVerification', { domain: currentDomain.value?.domain || t('currentDomainFallback') }),
                 },
                 async () => startDomainVerification(currentDomain.value)
@@ -889,7 +856,7 @@ export const useAdminConsoleActions = ({
         }
         await runProductionAction('user-delete', {
             tone: 'danger',
-            confirmLabel: t('verbDelete'),
+            confirmText: t('verbDelete'),
             message: t('confirmDeleteUser', { user: user.user }),
         }, async () => {
             await adminApi.deleteUser(user.sourceId)
@@ -992,9 +959,6 @@ export const useAdminConsoleActions = ({
     return {
         actionBusy,
         actionModal,
-        confirmDialogState,
-        requestConfirm,
-        resolveConfirm,
         addressCreateForm,
         addressDomainOptions,
         selectedAddressDomain,

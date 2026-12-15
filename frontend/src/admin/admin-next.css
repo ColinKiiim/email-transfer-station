@@ -236,8 +236,7 @@ body:has(.admin-next) {
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.admin-next-host .btn.primary:active:not(:disabled),
-.admin-next-host .btn.confirm-primary:active:not(:disabled) {
+.admin-next-host .btn.primary:active:not(:disabled) {
     scale: 0.98;
 }
 
@@ -2814,45 +2813,6 @@ html.dark .admin-next-host .gmail-loading-pill {
     width: min(720px, calc(100vw - 36px));
 }
 
-.admin-next-host .confirm-backdrop {
-    z-index: 60;
-}
-
-.admin-next-host .confirm-modal {
-    width: min(420px, calc(100vw - 32px));
-}
-
-.admin-next-host .confirm-modal .modal-actions {
-    justify-content: flex-end;
-    box-shadow: none;
-    padding-top: 0;
-}
-
-.admin-next-host .confirm-modal .confirm-question {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--fg);
-    overflow-wrap: anywhere;
-}
-
-.admin-next-host .confirm-modal.tone-danger .btn.confirm-primary {
-    background: var(--danger-soft);
-    color: var(--danger);
-    box-shadow: 0 0 0 1px var(--danger);
-}
-
-.admin-next-host .confirm-modal.tone-warning .btn.confirm-primary {
-    background: var(--warn-soft);
-    color: var(--warn);
-    box-shadow: 0 0 0 1px var(--warn);
-}
-
-.admin-next-host .confirm-modal.tone-info .btn.confirm-primary {
-    background: var(--ets-fill);
-    color: var(--accent-contrast);
-}
-
 .admin-next-host .modal-head,
 .admin-next-host .modal-actions {
     display: flex;
@@ -4176,13 +4136,13 @@ html.dark .admin-next-host .gmail-loading-pill {
         display: none;
     }
 
-    .admin-next-host .modal-backdrop:not(.confirm-backdrop) {
+    .admin-next-host .modal-backdrop {
         align-items: end;
         padding: 0;
     }
 
-    .admin-next-host .modal-backdrop:not(.confirm-backdrop) .modal,
-    .admin-next-host .modal-backdrop:not(.confirm-backdrop) .domain-activation-modal {
+    .admin-next-host .modal-backdrop .modal,
+    .admin-next-host .modal-backdrop .domain-activation-modal {
         width: 100%;
         max-height: calc(100dvh - env(safe-area-inset-top) - 24px);
         border-radius: 14px 14px 0 0;
@@ -4241,7 +4201,7 @@ html.dark .admin-next-host .gmail-loading-pill {
 }
 
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-    .admin-next-host .modal-backdrop:not(.confirm-backdrop) .modal {
+    .admin-next-host .modal-backdrop .modal {
         animation: none;
         transition: none;
     }

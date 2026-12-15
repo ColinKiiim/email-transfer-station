@@ -32,6 +32,7 @@ vi.mock('../admin-api', () => ({
 }))
 
 import { useAdminConsoleActions } from '../admin-console-actions'
+import { confirmState, settleConfirm } from '../../utils/confirm-dialog'
 import i18n from '../../i18n'
 
 const buildHarness = (overrides = {}) => {
@@ -167,10 +168,10 @@ describe('admin console action controller', () => {
         })
 
         const deletePromise = harness.actions.deleteCurrentMail()
-        expect(harness.actions.confirmDialogState.open).toBe(true)
-        expect(harness.actions.confirmDialogState.tone).toBe('danger')
-        expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
-        harness.actions.resolveConfirm(true)
+        expect(confirmState.open).toBe(true)
+        expect(confirmState.tone).toBe('danger')
+        expect(confirmState.confirmText).toBeTruthy()
+        settleConfirm(true)
         await deletePromise
 
         expect(apiMocks.deleteMail).toHaveBeenCalledWith(7)
@@ -183,12 +184,12 @@ describe('admin console action controller', () => {
         const harness = buildHarness()
 
         const deletePromise = harness.actions.deleteCurrentMail()
-        expect(harness.actions.confirmDialogState.open).toBe(true)
-        harness.actions.resolveConfirm(false)
+        expect(confirmState.open).toBe(true)
+        settleConfirm(false)
         await deletePromise
 
         expect(apiMocks.deleteMail).not.toHaveBeenCalled()
-        expect(harness.actions.confirmDialogState.open).toBe(false)
+        expect(confirmState.open).toBe(false)
     })
 
     it('selects a domain row before running its canonical route check', async () => {
@@ -236,7 +237,7 @@ describe('admin console action controller', () => {
         await harness.actions.resetUserPasswordAction()
 
         expect(apiMocks.resetUserPassword).toHaveBeenCalledWith(10, expect.any(String))
-        expect(harness.actions.confirmDialogState.open).toBe(false)
+        expect(confirmState.open).toBe(false)
         expect(harness.actions.userResetPasswordForm.password).toBe('')
         expect(harness.actions.actionModal.value).toBe('')
         expect(harness.refreshUsers).toHaveBeenCalledOnce()
@@ -269,18 +270,18 @@ describe('admin console action controller', () => {
 
         // Cancel path
         const cancelPromise = harness.actions.deleteUserAction(harness.user)
-        expect(harness.actions.confirmDialogState.open).toBe(true)
-        expect(harness.actions.confirmDialogState.tone).toBe('danger')
-        expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
-        harness.actions.resolveConfirm(false)
+        expect(confirmState.open).toBe(true)
+        expect(confirmState.tone).toBe('danger')
+        expect(confirmState.confirmText).toBeTruthy()
+        settleConfirm(false)
         await cancelPromise
         expect(apiMocks.deleteUser).not.toHaveBeenCalled()
-        expect(harness.actions.confirmDialogState.open).toBe(false)
+        expect(confirmState.open).toBe(false)
 
         // Confirm path
         const confirmPromise = harness.actions.deleteUserAction(harness.user)
-        expect(harness.actions.confirmDialogState.open).toBe(true)
-        harness.actions.resolveConfirm(true)
+        expect(confirmState.open).toBe(true)
+        settleConfirm(true)
         await confirmPromise
 
         expect(apiMocks.deleteUser).toHaveBeenCalledWith(10)
@@ -293,7 +294,7 @@ describe('admin console action controller', () => {
             message: 'Conflict',
         })
         const protectedPromise = harness.actions.deleteUserAction(harness.user)
-        harness.actions.resolveConfirm(true)
+        settleConfirm(true)
         await protectedPromise
         expect(harness.showToast).toHaveBeenCalledWith('无法对当前登录的管理员账号执行此操作', 'error')
     })
@@ -314,11 +315,11 @@ describe('admin console action controller', () => {
             address: 'alias@example.test',
         })
         expect(harness.actions.userAddressBindForm.address).toBe('')
-        expect(harness.actions.confirmDialogState.open).toBe(false)
+        expect(confirmState.open).toBe(false)
 
         // The unbind button confirms in place; the action itself runs directly.
         await harness.actions.unbindAddressFromUser(harness.user, { id: 5, name: 'alias@example.test' })
-        expect(harness.actions.confirmDialogState.open).toBe(false)
+        expect(confirmState.open).toBe(false)
 
         expect(apiMocks.unbindUserAddress).toHaveBeenCalledWith({
             userId: 10,
@@ -399,107 +400,6 @@ describe('admin console action controller', () => {
         expect(createObjectURLMock).toHaveBeenCalledOnce()
     })
 
-    describe('unified confirmation controller (requestConfirm)', () => {
-        it('opens confirm dialog with provided options and defaults', async () => {
-            const harness = buildHarness()
-            const { confirmDialogState, requestConfirm, resolveConfirm } = harness.actions
-
-            expect(confirmDialogState.open).toBe(false)
-
-            const pendingPromise = requestConfirm({
-                message: '删除这个地址？',
-                confirmLabel: '删除',
-                cancelLabel: '再想想',
-            })
-
-            expect(confirmDialogState.open).toBe(true)
-            expect(confirmDialogState.tone).toBe('danger')
-            expect(confirmDialogState.message).toBe('删除这个地址？')
-            expect(confirmDialogState.confirmLabel).toBe('删除')
-            expect(confirmDialogState.cancelLabel).toBe('再想想')
-            expect(typeof confirmDialogState.resolve).toBe('function')
-
-            resolveConfirm(false)
-            const result = await pendingPromise
-            expect(result).toBe(false)
-        })
-
-        it('resolves with true when resolveConfirm(true) is invoked', async () => {
-            const harness = buildHarness()
-            const { confirmDialogState, requestConfirm, resolveConfirm } = harness.actions
-
-            const confirmPromise = requestConfirm({
-                title: '清空收件箱',
-                message: '确定清空吗？',
-                tone: 'danger',
-            })
-
-            expect(confirmDialogState.open).toBe(true)
-            resolveConfirm(true)
-
-            const result = await confirmPromise
-            expect(result).toBe(true)
-            expect(confirmDialogState.open).toBe(false)
-            expect(confirmDialogState.resolve).toBe(null)
-        })
-
-        it('resolves with false when resolveConfirm(false) is invoked', async () => {
-            const harness = buildHarness()
-            const { confirmDialogState, requestConfirm, resolveConfirm } = harness.actions
-
-            const confirmPromise = requestConfirm({
-                title: '轮换凭证',
-                tone: 'warning',
-            })
-
-            expect(confirmDialogState.open).toBe(true)
-            expect(confirmDialogState.tone).toBe('warning')
-            resolveConfirm(false)
-
-            const result = await confirmPromise
-            expect(result).toBe(false)
-            expect(confirmDialogState.open).toBe(false)
-            expect(confirmDialogState.resolve).toBe(null)
-        })
-
-        it('subsequent calls to resolveConfirm when dialog is closed are no-ops', async () => {
-            const harness = buildHarness()
-            const { confirmDialogState, requestConfirm, resolveConfirm } = harness.actions
-
-            const confirmPromise = requestConfirm({ title: '测试操作' })
-            resolveConfirm(true)
-            const result = await confirmPromise
-            expect(result).toBe(true)
-
-            expect(() => {
-                resolveConfirm(false)
-                resolveConfirm(true)
-            }).not.toThrow()
-            expect(confirmDialogState.open).toBe(false)
-            expect(confirmDialogState.resolve).toBe(null)
-        })
-
-        it('cancels previous pending confirm request if a new request is made concurrently', async () => {
-            const harness = buildHarness()
-            const { confirmDialogState, requestConfirm, resolveConfirm } = harness.actions
-
-            const firstPromise = requestConfirm({ message: '第一次确认', tone: 'danger' })
-            expect(confirmDialogState.message).toBe('第一次确认')
-
-            const secondPromise = requestConfirm({ message: '第二次确认', tone: 'info' })
-            expect(confirmDialogState.message).toBe('第二次确认')
-            expect(confirmDialogState.tone).toBe('info')
-
-            const firstResult = await firstPromise
-            expect(firstResult).toBe(false)
-
-            resolveConfirm(true)
-            const secondResult = await secondPromise
-            expect(secondResult).toBe(true)
-            expect(confirmDialogState.open).toBe(false)
-        })
-    })
-
     describe('destructive and sensitive business action confirmation flows (WP2)', () => {
         it('batch deletes mail rows after confirmation and aborts on cancel', async () => {
             apiMocks.deleteMail.mockResolvedValue({ success: true })
@@ -511,18 +411,18 @@ describe('admin console action controller', () => {
 
             // Cancel path
             const cancelPromise = harness.actions.deleteMailRows(rows, '选中邮件')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            expect(harness.actions.confirmDialogState.tone).toBe('danger')
-            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
-            harness.actions.resolveConfirm(false)
+            expect(confirmState.open).toBe(true)
+            expect(confirmState.tone).toBe('danger')
+            expect(confirmState.confirmText).toBeTruthy()
+            settleConfirm(false)
             await cancelPromise
             expect(apiMocks.deleteMail).not.toHaveBeenCalled()
-            expect(harness.actions.confirmDialogState.open).toBe(false)
+            expect(confirmState.open).toBe(false)
 
             // Confirm path
             const confirmPromise = harness.actions.deleteMailRows(rows, '选中邮件')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            harness.actions.resolveConfirm(true)
+            expect(confirmState.open).toBe(true)
+            settleConfirm(true)
             await confirmPromise
 
             expect(apiMocks.deleteMail).toHaveBeenCalledWith(1)
@@ -544,18 +444,18 @@ describe('admin console action controller', () => {
 
             // Cancel path
             const cancelPromise = harness.actions.handleAction('delete-address')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            expect(harness.actions.confirmDialogState.tone).toBe('danger')
-            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
-            harness.actions.resolveConfirm(false)
+            expect(confirmState.open).toBe(true)
+            expect(confirmState.tone).toBe('danger')
+            expect(confirmState.confirmText).toBeTruthy()
+            settleConfirm(false)
             await cancelPromise
             expect(apiMocks.deleteAddress).not.toHaveBeenCalled()
-            expect(harness.actions.confirmDialogState.open).toBe(false)
+            expect(confirmState.open).toBe(false)
 
             // Confirm path
             const confirmPromise = harness.actions.handleAction('delete-address')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            harness.actions.resolveConfirm(true)
+            expect(confirmState.open).toBe(true)
+            settleConfirm(true)
             await confirmPromise
 
             expect(apiMocks.deleteAddress).toHaveBeenCalledWith(3, {
@@ -578,18 +478,18 @@ describe('admin console action controller', () => {
 
             // Cancel path
             const cancelPromise = harness.actions.handleAction('clear-inbox')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            expect(harness.actions.confirmDialogState.tone).toBe('danger')
-            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
-            harness.actions.resolveConfirm(false)
+            expect(confirmState.open).toBe(true)
+            expect(confirmState.tone).toBe('danger')
+            expect(confirmState.confirmText).toBeTruthy()
+            settleConfirm(false)
             await cancelPromise
             expect(apiMocks.clearAddressInbox).not.toHaveBeenCalled()
-            expect(harness.actions.confirmDialogState.open).toBe(false)
+            expect(confirmState.open).toBe(false)
 
             // Confirm path
             const confirmPromise = harness.actions.handleAction('clear-inbox')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            harness.actions.resolveConfirm(true)
+            expect(confirmState.open).toBe(true)
+            settleConfirm(true)
             await confirmPromise
 
             expect(apiMocks.clearAddressInbox).toHaveBeenCalledWith(3, 9)
@@ -607,18 +507,18 @@ describe('admin console action controller', () => {
 
             // Cancel path
             const cancelPromise = harness.actions.handleAction('rotate')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            expect(harness.actions.confirmDialogState.tone).toBe('warning')
-            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
-            harness.actions.resolveConfirm(false)
+            expect(confirmState.open).toBe(true)
+            expect(confirmState.tone).toBe('normal')
+            expect(confirmState.confirmText).toBeTruthy()
+            settleConfirm(false)
             await cancelPromise
             expect(apiMocks.rotateAddressCredential).not.toHaveBeenCalled()
-            expect(harness.actions.confirmDialogState.open).toBe(false)
+            expect(confirmState.open).toBe(false)
 
             // Confirm path
             const confirmPromise = harness.actions.handleAction('rotate')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            harness.actions.resolveConfirm(true)
+            expect(confirmState.open).toBe(true)
+            settleConfirm(true)
             await confirmPromise
 
             expect(apiMocks.rotateAddressCredential).toHaveBeenCalledWith(3, 2)
@@ -637,18 +537,18 @@ describe('admin console action controller', () => {
 
             // Cancel path
             const cancelPromise = harness.actions.handleAction('revoke')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            expect(harness.actions.confirmDialogState.tone).toBe('warning')
-            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
-            harness.actions.resolveConfirm(false)
+            expect(confirmState.open).toBe(true)
+            expect(confirmState.tone).toBe('normal')
+            expect(confirmState.confirmText).toBeTruthy()
+            settleConfirm(false)
             await cancelPromise
             expect(apiMocks.revokeShareTokens).not.toHaveBeenCalled()
-            expect(harness.actions.confirmDialogState.open).toBe(false)
+            expect(confirmState.open).toBe(false)
 
             // Confirm path
             const confirmPromise = harness.actions.handleAction('revoke')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            harness.actions.resolveConfirm(true)
+            expect(confirmState.open).toBe(true)
+            settleConfirm(true)
             await confirmPromise
 
             expect(apiMocks.revokeShareTokens).toHaveBeenCalledWith(3)
@@ -661,19 +561,19 @@ describe('admin console action controller', () => {
 
             // Cancel path
             const cancelPromise = harness.actions.handleAction('domain-disable')
-            await vi.waitFor(() => expect(harness.actions.confirmDialogState.open).toBe(true))
+            await vi.waitFor(() => expect(confirmState.open).toBe(true))
             expect(apiMocks.getDomainImpact).toHaveBeenCalledWith(1)
-            expect(harness.actions.confirmDialogState.tone).toBe('danger')
-            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
-            harness.actions.resolveConfirm(false)
+            expect(confirmState.tone).toBe('danger')
+            expect(confirmState.confirmText).toBeTruthy()
+            settleConfirm(false)
             await cancelPromise
             expect(apiMocks.disableDomain).not.toHaveBeenCalled()
-            expect(harness.actions.confirmDialogState.open).toBe(false)
+            expect(confirmState.open).toBe(false)
 
             // Confirm path
             const confirmPromise = harness.actions.handleAction('domain-disable')
-            await vi.waitFor(() => expect(harness.actions.confirmDialogState.open).toBe(true))
-            harness.actions.resolveConfirm(true)
+            await vi.waitFor(() => expect(confirmState.open).toBe(true))
+            settleConfirm(true)
             await confirmPromise
 
             expect(apiMocks.disableDomain).toHaveBeenCalledWith(1, { configVersion: 3 })
@@ -690,32 +590,32 @@ describe('admin console action controller', () => {
 
             // 1. Cancel outer setup confirmation
             const cancelOuter = harness.actions.handleAction('cloudflare-setup')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            expect(harness.actions.confirmDialogState.tone).toBe('warning')
-            expect(harness.actions.confirmDialogState.confirmLabel).toBeTruthy()
-            harness.actions.resolveConfirm(false)
+            expect(confirmState.open).toBe(true)
+            expect(confirmState.tone).toBe('normal')
+            expect(confirmState.confirmText).toBeTruthy()
+            settleConfirm(false)
             await cancelOuter
             expect(apiMocks.checkCloudflareDomain).not.toHaveBeenCalled()
-            expect(harness.actions.confirmDialogState.open).toBe(false)
+            expect(confirmState.open).toBe(false)
 
             // 2. Confirm outer setup, cancel catch-all conflict overwrite
             const conflictCancel = harness.actions.handleAction('cloudflare-setup')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            harness.actions.resolveConfirm(true)
-            await vi.waitFor(() => expect(harness.actions.confirmDialogState.open).toBe(true))
-            expect(harness.actions.confirmDialogState.tone).toBe('warning')
-            expect(harness.actions.confirmDialogState.message).toContain('已有的 catch-all 规则')
-            harness.actions.resolveConfirm(false)
+            expect(confirmState.open).toBe(true)
+            settleConfirm(true)
+            await vi.waitFor(() => expect(confirmState.open).toBe(true))
+            expect(confirmState.tone).toBe('normal')
+            expect(confirmState.message).toContain('已有的 catch-all 规则')
+            settleConfirm(false)
             await conflictCancel
             expect(apiMocks.setupCloudflareDomain).not.toHaveBeenCalled()
-            expect(harness.actions.confirmDialogState.open).toBe(false)
+            expect(confirmState.open).toBe(false)
 
             // 3. Confirm outer setup and confirm catch-all conflict overwrite
             const fullConfirm = harness.actions.handleAction('cloudflare-setup')
-            expect(harness.actions.confirmDialogState.open).toBe(true)
-            harness.actions.resolveConfirm(true)
-            await vi.waitFor(() => expect(harness.actions.confirmDialogState.open).toBe(true))
-            harness.actions.resolveConfirm(true)
+            expect(confirmState.open).toBe(true)
+            settleConfirm(true)
+            await vi.waitFor(() => expect(confirmState.open).toBe(true))
+            settleConfirm(true)
             await fullConfirm
 
             expect(apiMocks.setupCloudflareDomain).toHaveBeenCalledWith(1, {
