@@ -898,14 +898,16 @@ onBeforeUnmount(() => {
   width: 220px;
 }
 
+/* A capsule: text centred on the cap height (HIG); the padding makes it as tall
+   as the other toolbar controls, assuming capitals about 0.7em tall. */
 .mw-chip {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  height: var(--ets-control-sm);
+  display: inline-block;
+  flex: none;
   border: 1px solid var(--ets-border);
   border-radius: 999px;
-  padding: 0 10px;
+  padding: calc((var(--ets-control-sm) - 2px - 0.7em) / 2) 10px;
+  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
   background: transparent;
   color: var(--ets-text-muted);
   font: 500 var(--text-callout) / 1 var(--ets-font-ui);
@@ -925,10 +927,16 @@ onBeforeUnmount(() => {
 }
 
 .mw-chip-dot {
+  display: inline-block;
   width: 7px;
   height: 7px;
   border-radius: 999px;
   background: var(--ets-brand);
+  vertical-align: calc(0.35em - 3.5px);
+}
+
+.mw-chip > span + span {
+  margin-left: 6px;
 }
 
 .mw-chip-count {
