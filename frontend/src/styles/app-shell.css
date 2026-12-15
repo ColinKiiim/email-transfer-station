@@ -610,11 +610,3 @@ body:has(.ets-shell),
         display: none;
     }
 }
-
-@media (pointer: coarse) {
-    .ets-shell .shell-sidebar-toggle {
-        width: 44px;
-        height: 44px;
-        min-height: 44px;
-    }
-}

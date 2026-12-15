@@ -1526,11 +1526,6 @@ onBeforeUnmount(() => {
   .mw-reader-body {
     padding: 16px 16px 32px;
   }
-
-  .mw-reader-toolbar .mw-btn.is-icon {
-    width: 44px;
-    height: 44px;
-  }
 }
 
 /* Smallest phones: arrows and the unread count carry the position; the labels would wrap. */

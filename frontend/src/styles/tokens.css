@@ -12,7 +12,7 @@
  * - Typography: the platform system font, a fixed text-style ramp derived from
  *   the macOS built-in styles for pointer layouts and the iOS Dynamic Type
  *   "Large" defaults for touch layouts; nothing below 11px.
- * - Controls: 28/32px controls with a pointer, 44px hit targets with touch.
+ * - Controls: 28/32px controls; on touch a transparent ::after makes the hit area 44px.
  *
  * Dark mode is driven by `html.dark`, which `useDark()` from @vueuse/core
  * toggles, so it stays in sync with the Naive UI `darkTheme` used by App.vue.
@@ -126,11 +126,10 @@
     --ets-space-6: 24px;
     --ets-space-8: 32px;
 
-    /* Controls — pointer sizes; touch layouts raise these to 44px below. */
+    /* Controls — one size for pointer and touch; touch widens the hit area with ::after below. */
     --ets-control-sm: 28px;
     --ets-control: 32px;
     --ets-control-lg: 40px;
-    --ets-hit-min: 28px;
 
     /* Layout & surface geometry */
     --ets-header-height: 52px;
@@ -253,14 +252,9 @@ html.dark {
         0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
-/* Touch layouts: iOS Dynamic Type "Large" defaults and 44pt hit targets. */
+/* Touch layouts: iOS Dynamic Type "Large" defaults. */
 @media (pointer: coarse), (max-width: 640px) {
     :root {
-        --ets-control-sm: 36px;
-        --ets-control: 44px;
-        --ets-control-lg: 48px;
-        --ets-hit-min: 44px;
-
         --text-large-title: 28px;
         --text-large-title-lh: 34px;
         --text-title1: 22px;
@@ -296,6 +290,28 @@ html.dark {
 :focus-visible {
     outline: 2px solid var(--ets-focus-ring);
     outline-offset: 2px;
+}
+
+/* Touch (HIG): a small control keeps its size; a transparent ::after widens what a
+   finger can hit to 44px. Add a control here (or give it .hit-44) instead of enlarging it. */
+@media (pointer: coarse) {
+    :is(.hit-44, .btn, .btn-action, .compact-btn, .filter-chip, .surface-link, .icon-btn, .detail-back,
+        .admin-refresh-btn, .mail-page-btn, .mail-view-toggle-btn, .mail-row-action-btn,
+        .mw-btn, .mw-chip, .shell-btn, .shell-sidebar-toggle, .n-button) {
+        position: relative;
+    }
+
+    :is(.hit-44, .btn, .btn-action, .compact-btn, .filter-chip, .surface-link, .icon-btn, .detail-back,
+        .admin-refresh-btn, .mail-page-btn, .mail-view-toggle-btn, .mail-row-action-btn,
+        .mw-btn, .mw-chip, .shell-btn, .shell-sidebar-toggle, .n-button)::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        transform: translate(-50%, -50%);
+    }
 }
 
 /* iOS zooms into any field under 16px when it gets focus; keep touch fields at 16px. */

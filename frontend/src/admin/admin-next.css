@@ -4021,26 +4021,7 @@ html.dark .admin-next-host .gmail-loading-pill {
     text-overflow: ellipsis;
 }
 
-/* Touch input: raise compact desktop controls to a 44px target. */
 @media (pointer: coarse) {
-    .admin-next-host .btn,
-    .admin-next-host .btn.small,
-    .admin-next-host .compact-btn,
-    .admin-next-host .filter-chip,
-    .admin-next-host .btn-action,
-    .admin-next-host .surface-link {
-        min-height: 44px;
-        height: auto;
-    }
-
-    .admin-next-host .admin-refresh-btn,
-    .admin-next-host .mail-page-btn,
-    .admin-next-host .mail-view-toggle-btn,
-    .admin-next-host .mail-row-action-btn {
-        min-width: 44px;
-        min-height: 44px;
-    }
-
     .admin-next-host .kbd {
         display: none;
     }
@@ -4181,8 +4162,8 @@ html.dark .admin-next-host .gmail-loading-pill {
         display: inline-grid;
         place-items: center;
         flex: 0 0 auto;
-        width: 44px;
-        height: 44px;
+        width: 32px;
+        height: 32px;
         border: 0;
         border-radius: 50%;
         background: transparent;
@@ -4242,12 +4223,6 @@ html.dark .admin-next-host .gmail-loading-pill {
         padding-top: 20px;
         background: var(--surface);
         touch-action: none;
-    }
-
-    .admin-next-host [data-sheet] .modal-head .icon-btn {
-        width: 44px;
-        height: 44px;
-        margin: -6px -10px -6px 0;
     }
 
     .admin-next-host [data-sheet] > .modal-actions {
