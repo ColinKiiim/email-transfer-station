@@ -2,12 +2,13 @@
 import { useCopyText } from '@/utils/clipboard'
 import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
-import { onMounted, ref, watch } from 'vue'
+import { h, onMounted, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { Copy } from '@vicons/fa'
 
 import { useGlobalState } from '../store'
+import MiddleEllipsis from './MiddleEllipsis.vue'
 import { api } from '../api'
 
 const props = defineProps({
@@ -204,12 +205,15 @@ onMounted(async () => {
 watch([userJwt, isTelegram, () => settings.value.address], async () => {
     await refreshAddressOptions();
 });
+// Addresses shorten in the middle so the domain stays visible; group headers stay as text.
+const renderAddressLabel = (option) => (option.type === 'group' ? option.label : h(MiddleEllipsis, { text: String(option.label) }))
 </script>
 
 <template>
     <n-flex class="address-row" align="center" justify="center" :wrap="true">
         <n-select v-model:value="addressValue" :options="addressOptions" :size="size" filterable
-            :loading="addressLoading" :placeholder="t('address')" @update:value="onAddressChange"
+            :loading="addressLoading" :placeholder="t('address')" :render-label="renderAddressLabel"
+            @update:value="onAddressChange"
             class="address-select" />
         <slot name="actions" />
         <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary"

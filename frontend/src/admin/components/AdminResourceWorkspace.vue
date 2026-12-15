@@ -7,6 +7,7 @@ import AdminEmptyState from './AdminEmptyState.vue'
 import AdminDomainDropdown from './AdminDomainDropdown.vue'
 import AdminRefreshButton from './AdminRefreshButton.vue'
 import RowActionMenu from './RowActionMenu.vue'
+import MiddleEllipsis from '../../components/MiddleEllipsis.vue'
 
 const props = defineProps({
     model: { type: Object, required: true },
@@ -357,7 +358,8 @@ const isPrimaryPanel = (panel) => (
                                 <template v-if="column.type === 'entity'">
                                     <div class="cell-main">
                                         <strong>
-                                            {{ cellText(row, column.main) }}
+                                            <MiddleEllipsis v-if="column.main === 'address'" :text="cellText(row, column.main)" />
+                                            <template v-else>{{ cellText(row, column.main) }}</template>
                                             <button v-if="panel.id === 'addresses' && column.main === 'address'"
                                                 class="cell-copy-btn" type="button"
                                                 :title="t('copyAddress')" :aria-label="t('copyAddress')"

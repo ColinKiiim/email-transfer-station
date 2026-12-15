@@ -3851,10 +3851,10 @@ html.dark .admin-next-host .gmail-loading-pill {
 }
 
 .admin-next-host .resource-table .cell-main strong {
+    display: flex;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    display: block;
 }
 
 /* Specific column widths for table-addresses */
