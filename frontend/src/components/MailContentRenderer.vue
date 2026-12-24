@@ -260,7 +260,8 @@ const handleSaveToS3 = async (filename, blob) => {
       <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="safeMessage" :isDark="isDark" class="mail-html" />
     </div>
 
-    <details v-if="mail.id" class="mail-tech-info">
+    <!-- The admin reader lists the id in its own details. -->
+    <details v-if="mail.id && (showActions ?? showMetaBar)" class="mail-tech-info">
       <summary>{{ t('technicalInfo') }}</summary>
       <dl>
         <dt>{{ t('mailId') }}</dt>

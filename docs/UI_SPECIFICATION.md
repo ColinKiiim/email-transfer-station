@@ -1,6 +1,6 @@
 # ETS Mail UI 规范（以 Apple HIG 为准）
 
-> 更新：2026-12-16。设计依据是 Apple Human Interface Guidelines（Layout、Typography、Color、Dark Mode、Buttons、Toolbars、Sidebars、Lists and tables、Sheets、Alerts、Feedback、Loading、Accessibility、Writing）。本文件只记录本产品落地后的约定；与 HIG 冲突时以 HIG 为准并同步修改本文件。
+> 更新：2026-12-25。设计依据是 Apple Human Interface Guidelines（Layout、Typography、Color、Dark Mode、Buttons、Toolbars、Sidebars、Lists and tables、Sheets、Alerts、Feedback、Loading、Accessibility、Writing）。本文件只记录本产品落地后的约定；与 HIG 冲突时以 HIG 为准并同步修改本文件。
 
 ## 1. 一套外壳，四个入口
 
@@ -14,10 +14,11 @@
 | 共享收件箱 `/i/:token` | 无侧边栏，标题旁显示「只读」 |
 
 - 顶栏 52px：左侧为侧边栏开关 + 品牌；中间为可选搜索；右侧依次是产品入口、设置齿轮、分隔线、「退出」（悬停才显危险色；点一下变红显示「确认退出」，再点才退出，几秒不点、点别处或按 Esc 复原）。
-- 侧边栏最多两级（分组标题 → 项目）。选中项用浅蓝底 + 蓝色图标，不用描边卡片。有指针时可折叠为图标栏；≤900px 变成抽屉，带遮罩，Esc 或点选后关闭。≤640px 时搜索框移到顶栏第二行。
+- 侧边栏最多两级（分组标题 → 项目）。选中项用浅蓝底 + 蓝色图标，不用描边卡片。有指针时可折叠为图标栏，鼠标停上去或键盘焦点进去时整条浮出，图标和页面内容都不动；≤900px 变成抽屉，带遮罩，Esc 或点选后关闭。≤900px 时顶栏写当前页名，去别处的入口和「退出登录」放在抽屉末尾，`.shell-toolbar` 不再重复页名。≤640px 时搜索框移到顶栏第二行。
 - 内容放在工作区卡片里。非收件箱页面用 `.shell-toolbar`（48px 标题栏）+ `.shell-page`（内容区，表单类页面加 `.shell-page-narrow` 限宽）。
 - 顶栏不放「同步」：刷新只在各页工具栏上，用一个刷新图标。
 - 设置齿轮菜单放外观（「跟随系统 / 浅色 / 深色」三选一，默认跟随系统）和语言；有收件箱的入口（地址邮箱、用户工作台、共享收件箱）再加「以纯文本显示邮件」和「自动刷新间隔」。不另设外观页。
+- 触屏（`pointer: coarse`）上菜单、对话框、提示用玻璃（`styles/glass.css`）；电脑、卡片、列表和抽屉不透明，系统要求降低透明度时也不透明。
 - 不要再为某个入口单独写一套顶栏或侧边栏；要改外壳，改 AppShell。
 
 ## 2. 设计令牌

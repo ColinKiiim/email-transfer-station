@@ -208,6 +208,7 @@ export const buildAdminMailRail = (mail) => {
             [t('fieldRecipient'), mail.to],
             [t('fieldReceivedAt'), mail.fullTime || mail.time],
             [t('fieldSource'), mail.ip],
+            [t('fieldMailId'), mail.sourceId || mail.id],
         ],
         body: mail.text || mail.html || '',
         mail,

@@ -798,7 +798,8 @@ export const MESSAGE_REGISTRY = {
     "fieldSource": {
       "en": "Source",
       "zh": "来源"
-    }
+    },
+    "fieldMailId": { "en": "Message ID", "zh": "邮件 ID" }
   },
   "admin.ops": {
     "statusEnabled": { "en": "On", "zh": "已开启" },
