@@ -83,7 +83,6 @@ const buildHarness = (overrides = {}) => {
         currentUser: ref(user),
         currentDomain: ref(domain),
         currentMail: ref(mail),
-        dbVersionLabel: ref('9'),
         domainRows: ref([domain]),
         filteredMailRows,
         live: reactive({
@@ -95,7 +94,6 @@ const buildHarness = (overrides = {}) => {
             mailUnreadCount: 1,
         }),
         openSettings: ref({ prefix: '', enableAddressPassword: false }),
-        opsRows: ref([{ status: '可用' }, { status: '可用' }]),
         refreshAll,
         refreshUsers,
         replaceRouteQuery,
@@ -103,7 +101,6 @@ const buildHarness = (overrides = {}) => {
         showToast,
         syncMailQueryToRoute,
         ui,
-        workerStatusLabel: ref('可用'),
         ...overrides,
     }
     return {
@@ -156,7 +153,7 @@ describe('admin console action controller', () => {
         })
         expect(harness.refreshAll).toHaveBeenCalledOnce()
         expect(harness.actions.actionModal.value).toBe('credential-result')
-        expect(harness.actions.credentialResult.title).toBe('地址已创建：team@example.test')
+        expect(harness.actions.credentialResult.title).toBe('地址已新建：team@example.test')
         expect(harness.actions.credentialResult.rows).toContainEqual({ label: '登录凭证', value: 'fixture-jwt' })
     })
 
@@ -187,7 +184,7 @@ describe('admin console action controller', () => {
         expect(harness.ui.selected.routing).toBe('domain-1')
         expect(apiMocks.checkCloudflareDomain).toHaveBeenCalledWith(1)
         expect(harness.refreshAll).toHaveBeenCalledOnce()
-        expect(harness.showToast).toHaveBeenCalledWith('Cloudflare 路由检查完成：1 条规则', 'success')
+        expect(harness.showToast).toHaveBeenCalledWith('检查完成，Cloudflare 上有 1 条收信规则', 'success')
     })
 
     it('creates a user, hashes password, and immediately wipes plaintext password', async () => {
@@ -245,7 +242,7 @@ describe('admin console action controller', () => {
             message: 'Conflict',
         })
         await harness.actions.updateUserRoleAction()
-        expect(harness.showToast).toHaveBeenCalledWith('无法降级或删除最后一名管理员', 'error')
+        expect(harness.showToast).toHaveBeenCalledWith('这是最后一个管理员，不能降级或删除', 'error')
     })
 
     it('deletes user after confirmation and handles self-deletion protection', async () => {
@@ -280,7 +277,7 @@ describe('admin console action controller', () => {
         const protectedPromise = harness.actions.deleteUserAction(harness.user)
         settleConfirm(true)
         await protectedPromise
-        expect(harness.showToast).toHaveBeenCalledWith('无法对当前登录的管理员账号执行此操作', 'error')
+        expect(harness.showToast).toHaveBeenCalledWith('不能对自己的账号这样操作', 'error')
     })
 
     it('binds and unbinds address to/from user with confirmation', async () => {
@@ -507,7 +504,7 @@ describe('admin console action controller', () => {
 
             expect(apiMocks.rotateAddressCredential).toHaveBeenCalledWith(3, 2)
             expect(harness.actions.actionModal.value).toBe('credential-result')
-            expect(harness.actions.credentialResult.title).toBe('凭证已轮换：qa@example.test')
+            expect(harness.actions.credentialResult.title).toBe('新的登录凭证：qa@example.test')
         })
 
         it('revokes access packages with warning confirmation and aborts on cancel', async () => {
@@ -588,7 +585,7 @@ describe('admin console action controller', () => {
             settleConfirm(true)
             await vi.waitFor(() => expect(confirmState.open).toBe(true))
             expect(confirmState.tone).toBe('normal')
-            expect(confirmState.message).toContain('已有的 catch-all 规则')
+            expect(confirmState.message).toContain('上已有收信规则')
             settleConfirm(false)
             await conflictCancel
             expect(apiMocks.setupCloudflareDomain).not.toHaveBeenCalled()
@@ -606,7 +603,7 @@ describe('admin console action controller', () => {
                 configVersion: 3,
                 confirmReplaceCatchAll: true,
             })
-            expect(harness.showToast).toHaveBeenCalledWith('Cloudflare 已配置，请向 verify@example.test 发送测试邮件后检查验证', 'success')
+            expect(harness.showToast).toHaveBeenCalledWith('Cloudflare 已配置好。发一封测试邮件到 verify@example.test，再查看验证结果', 'success')
         })
     })
 })

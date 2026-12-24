@@ -13,7 +13,6 @@ import {
     formatSenderDisplay,
     formatShortDate,
     getDomain,
-    mailRenderLabel,
     normalizedAttachments,
 } from './admin-formatters'
 import { adminLocale, adminT } from './admin-i18n'
@@ -73,11 +72,7 @@ export const normalizeAdminMailRows = (rows = []) => (Array.isArray(rows) ? rows
             isRead === true ? 'read' : '',
             attachmentCount > 0 ? 'attachment' : '',
         ].filter(Boolean),
-        auth: row.recipient_confidence || row.ingress_source || '-',
         ip: row.source || '-',
-        risk: row.ingress_source === 'collector-unresolved'
-            ? t('anomalyQueue')
-            : mailRenderLabel({ html, text, parseStatus: row.parse_status }),
         body,
         text,
         html,
@@ -87,26 +82,6 @@ export const normalizeAdminMailRows = (rows = []) => (Array.isArray(rows) ? rows
         attachmentCount,
         attachmentLabel: formatAttachmentCount(attachmentCount),
         parseStatus: row.parse_status || 'unknown',
-    }
-})
-
-export const normalizeUnknownMailRows = (rows = []) => (Array.isArray(rows) ? rows : []).map((row) => {
-    const owner = row.address || row.original_recipient || t('mailFlow')
-    const ownerDisplay = formatSenderDisplay(owner) || owner
-    const html = String(row.html || row.message || '')
-    return {
-        id: `unknown-${row.id}`,
-        level: 'P2',
-        title: compactText(row.subject, extractHeader(row.raw, 'Subject') || t('unknownRecipientTitle', { id: row.id })),
-        owner,
-        ownerDisplay,
-        status: t('unknownAddress'),
-        statusKey: 'unknown',
-        statusTone: 'danger',
-        statusTokens: ['unknown'],
-        detail: cleanMailPreview(row.text, html, compactRaw(row.raw)),
-        domain: getDomain(row.address || row.original_recipient),
-        originalDomain: row.original_domain || '',
     }
 })
 
@@ -144,8 +119,6 @@ export const matchesAdminRow = (row, filters, view) => {
         row.originalDomain,
         row.body,
         row.text,
-        row.risk,
-        row.auth,
     ].filter(Boolean).join(' ').toLowerCase()
     const inQuery = tokens.every((token) => {
         const operatorResult = matchesMailOperator(row, token)
@@ -158,7 +131,6 @@ export const matchesAdminRow = (row, filters, view) => {
     const inAddress = filters.address === 'all'
         || row.address === filters.address
         || row.to === filters.address
-        || row.owner === filters.address
     // Semantic tokens, not display text: a translated status must not change
     // which rows a filter selects.
     const statusTokens = row.statusTokens || [
@@ -170,8 +142,6 @@ export const matchesAdminRow = (row, filters, view) => {
     const activeStatus = options.includes(filters.status) ? filters.status : 'all'
     const inStatus = activeStatus === 'all'
         || statusTokens.includes(activeStatus)
-        // legacy/free-form statuses (the access view uses 'active' / 'success')
-        || String(row.status || '').toLowerCase().includes(activeStatus.toLowerCase())
     return inQuery && inDomain && inAddress && inStatus
 }
 
@@ -180,15 +150,9 @@ export const filterAdminRows = (rows, filters, view) => rows.filter((row) => mat
 // Counts for the inbox's domain filter: all mail, and mail per domain.
 export const buildAdminMailHierarchy = ({ mails, domains, totalCount }) => {
     const allCount = Number.isFinite(Number(totalCount)) ? Number(totalCount) : mails.length
-    const domainMailCount = (domain) => {
-        const scoped = mails.filter((row) => row.domain === domain || getDomain(row.to) === domain)
-        if (scoped.length > 0) return scoped.length
-        const count = Number(domains.find((row) => row.domain === domain)?.mails)
-        return Number.isFinite(count) ? count : 0
-    }
     return {
         allCount,
-        domains: domains.map((domain) => ({ ...domain, mails: domainMailCount(domain.domain) })),
+        domains,
     }
 }
 
@@ -233,26 +197,17 @@ export const buildAdminMailRail = (mail) => {
         return {
             title: t('selectMail'),
             subtitle: '',
-            tags: [],
             empty: true,
         }
     }
     return {
         title: t('mailDetail'),
         subtitle: mail.subject,
-        tags: [
-            mail.unread ? t('unread') : t('read'),
-            mail.messageIsHtml ? t('htmlSandboxed') : mail.risk,
-            mail.attachmentLabel,
-        ].filter(Boolean),
         kv: [
             [t('fieldSender'), mail.sender],
             [t('fieldRecipient'), mail.to],
             [t('fieldReceivedAt'), mail.fullTime || mail.time],
-            [t('fieldAuth'), mail.auth],
             [t('fieldSource'), mail.ip],
-            [t('fieldAttachments'), mail.attachmentLabel],
-            [t('fieldRender'), mail.messageIsHtml ? t('htmlSandboxed') : mail.risk, 'status'],
         ],
         body: mail.text || mail.html || '',
         mail,
@@ -261,7 +216,6 @@ export const buildAdminMailRail = (mail) => {
 
 export const useAdminMailFlow = ({
     getMails,
-    getUnknownMails,
     ui,
     activeView,
     parseItem,
@@ -276,7 +230,6 @@ export const useAdminMailFlow = ({
     getMailTotalCount,
 }) => {
     const mailRows = computed(() => normalizeAdminMailRows(getMails()))
-    const unknownRows = computed(() => normalizeUnknownMailRows(getUnknownMails()))
     const filterRows = (rows) => filterAdminRows(rows, ui, activeView.value)
     // The server already applied search, domain, address and read/attachment
     // filters; only local-only statuses are filtered here.
@@ -287,7 +240,6 @@ export const useAdminMailFlow = ({
         address: 'all',
         status: SERVER_MAIL_STATUSES.has(ui.status) ? 'all' : ui.status,
     }, activeView.value))
-    const filteredUnknownRows = computed(() => filterRows(unknownRows.value))
     const currentMail = computed(() => mailRows.value.find((row) => row.id === ui.selected.flow) || null)
     const parsedMailCache = reactive({})
     const parsedMailPending = ref('')
@@ -639,7 +591,6 @@ export const useAdminMailFlow = ({
         currentRendererMail,
         filterRows,
         filteredMailRows,
-        filteredUnknownRows,
         isAllVisibleSelected,
         isDetailParsing,
         isMailSelected,
@@ -667,7 +618,6 @@ export const useAdminMailFlow = ({
         toggleMailSelection,
         toggleMailViewMode,
         totalMailPages,
-        unknownRows,
         updateMailSearch,
         visibleMailRows,
     }

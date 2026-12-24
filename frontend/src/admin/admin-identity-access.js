@@ -13,9 +13,8 @@ export const buildAdminAddressRows = (rows = [], enableAddressPassword = false) 
         address: row.name,
         label: row.display_label || row.name,
         domain: getDomain(row.name),
-        owner: row.user_id ? `user:${row.user_id}` : 'admin',
+        owner: row.user_email || '',
         tags,
-        source: t('sourceAdminCreated'),
         mails: row.mail_count || 0,
         sent: row.send_count || 0,
         packages: row.active_share_token_count || 0,
@@ -33,7 +32,7 @@ export const buildAdminUserRows = (rows = []) => rows.map((row) => ({
     userEmail: row.user_email || '',
     username: row.username || '',
     displayName: row.display_name || '',
-    user: row.display_name || row.username || row.user_email || `user:${row.id}`,
+    user: row.display_name || row.username || row.user_email || t('ownerUser', { id: row.id }),
     role: row.role_text || '-',
     roleText: row.role_text || '',
     addresses: t('addressCount', { count: row.address_count || 0 }),
@@ -64,37 +63,6 @@ export const buildAdminUserRail = (user, boundAddresses = []) => user ? ({
     ],
 }) : null
 
-export const buildAdminAuditRows = (auditEvents = [], accessEvents = []) => [
-    ...auditEvents.map((row) => ({
-        id: `audit-${row.id}`,
-        time: formatDate(row.created_at),
-        actor: row.actor_label || row.actor_type || '-',
-        action: row.action,
-        resource: row.resource_label || row.resource_type || '-',
-        status: row.status,
-        ip: row.ip || '-',
-    })),
-    ...accessEvents.map((row) => ({
-        id: `access-${row.id}`,
-        time: formatDate(row.created_at),
-        actor: row.actor_label || row.actor_type || '-',
-        action: row.event_type,
-        resource: row.resource_label || row.resource_type || '-',
-        status: row.status,
-        ip: row.ip || '-',
-    })),
-]
-
-export const buildAdminProcessingRows = (rows = []) => rows.slice(0, 8).map((row) => ({
-    id: `log-${row.id}`,
-    time: row.time,
-    event: row.action,
-    detail: row.resource,
-    domain: '-',
-    inbox: row.actor,
-    duration: row.status,
-}))
-
 export const buildAdminAddressRail = (address) => address ? ({
     title: t('addressRailTitle'),
     subtitle: address.address,
@@ -103,7 +71,7 @@ export const buildAdminAddressRail = (address) => address ? ({
         [t('kvNote'), address.note || '-'],
         [t('kvReceivedSent'), `${address.mails} / ${address.sent}`],
         [t('kvSharePackages'), t('sharePackageCount', { count: address.packages })],
-        [t('kvAddressPassword'), address.password],
+        [t('kvAddressPassword'), address.password, address.passwordTone],
     ],
     actions: [
         { label: t('actionShowCredential'), action: 'show-credential', primary: true },
@@ -112,22 +80,5 @@ export const buildAdminAddressRail = (address) => address ? ({
         { label: t('actionRevokeSharePackage'), action: 'revoke' },
         { label: t('actionClearInbox'), action: 'clear-inbox', danger: true },
         { label: t('actionDeleteAddress'), action: 'delete-address', danger: true },
-    ],
-}) : null
-
-export const buildAdminExceptionRail = (exception) => exception ? ({
-    title: t('exceptionRailTitle'),
-    subtitle: exception.title,
-    tags: [exception.level, exception.status, t('tagUnknownRecipient')],
-    kv: [
-        [t('kvRecipient'), exception.owner],
-        [t('kvDomain'), exception.domain || '-'],
-        [t('kvLevel'), exception.level],
-        [t('kvStatus'), exception.status, 'status'],
-    ],
-    body: exception.detail,
-    actions: [
-        { label: t('actionCreateAddress'), modal: 'new-address', primary: true },
-        { label: t('actionKeepWatching'), action: 'refresh' },
     ],
 }) : null

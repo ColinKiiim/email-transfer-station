@@ -18,12 +18,10 @@ export const useAdminConsoleActions = ({
     currentUser,
     currentDomain,
     currentMail,
-    dbVersionLabel,
     domainRows,
     filteredMailRows,
     live,
     openSettings,
-    opsRows,
     refreshAll,
     refreshUsers,
     replaceRouteQuery,
@@ -31,7 +29,6 @@ export const useAdminConsoleActions = ({
     showToast,
     syncMailQueryToRoute,
     ui,
-    workerStatusLabel,
 }) => {
     const actionBusy = ref('')
     const actionModal = ref('')
@@ -474,27 +471,9 @@ export const useAdminConsoleActions = ({
             return
         }
         await runProductionAction('verify', null, async () => {
-            if (String(row.mode || '').includes('Cloudflare')) {
-                const result = await adminApi.checkCloudflareDomain(row.sourceId)
-                const ruleCount = Array.isArray(result?.rules) ? result.rules.length : 0
-                showSuccess(t('cloudflareRouteCheckDone', { count: ruleCount }))
-            } else {
-                const result = await adminApi.getDomainImpact(row.sourceId)
-                showSuccess(t('domainImpactCheckDone', { addressCount: result?.address_count ?? 0, mailCount: result?.mail_count ?? 0 }))
-            }
+            const result = await adminApi.checkCloudflareDomain(row.sourceId)
+            showSuccess(t('cloudflareRouteCheckDone', { count: result?.rules?.length ?? 0 }))
             await refreshAll()
-        })
-    }
-
-    const checkCurrentDomainImpact = async () => {
-        const row = currentDomain.value
-        if (!row?.sourceId) {
-            showWarning(t('domainFromPublicSettingsImpact'))
-            return
-        }
-        await runProductionAction('domain-impact', null, async () => {
-            const result = await adminApi.getDomainImpact(row.sourceId)
-            showSuccess(t('disableImpact', { addressCount: result?.address_count ?? 0, mailCount: result?.mail_count ?? 0 }))
         })
     }
 
@@ -528,8 +507,7 @@ export const useAdminConsoleActions = ({
         const result = await adminApi.startDomainVerification(id, configVersion)
         await refreshAll()
         if (!silent) {
-            const target = result?.verification_address || t('verificationAddressFallback')
-            showSuccess(t('verificationStarted', { target }))
+            showSuccess(t('verificationStarted', { address: result?.verification_address || t('verificationAddressFallback') }))
         }
         return result
     }
@@ -605,7 +583,7 @@ export const useAdminConsoleActions = ({
                 const verification = await performCloudflareSetup(domainRow)
                 if (verification) {
                     showSuccess(verification?.verification_address
-                        ? t('cloudflareConfiguredSendTest', { target: verification.verification_address })
+                        ? t('cloudflareConfiguredSendTest', { address: verification.verification_address })
                         : t('cloudflareConfiguredStartVerification'))
                 }
             }
@@ -641,7 +619,7 @@ export const useAdminConsoleActions = ({
             if (mode === 'cloudflare_email') {
                 const verification = await performCloudflareSetup(rowRef)
                 showSuccess(verification?.verification_address
-                    ? t('cloudflareConfiguredSendTest', { target: verification.verification_address })
+                    ? t('cloudflareConfiguredSendTest', { address: verification.verification_address })
                     : t('cloudflareConfiguredStartVerification'))
             } else if (mode === 'improvmx_forward') {
                 const verification = await startDomainVerification({
@@ -653,15 +631,6 @@ export const useAdminConsoleActions = ({
             domainActivationOpen.value = false
         })
         domainActivationBusy.value = false
-    }
-
-    const runHealthCheck = async () => {
-        await runProductionAction('health-check', null, async () => {
-            await refreshAll()
-            const apiState = workerStatusLabel.value
-            const dbState = opsRows.value[1]?.status || dbVersionLabel.value
-            showSuccess(t('healthCheckDone', { worker: apiState, database: dbState }))
-        })
     }
 
     const handleAction = async (type) => {
@@ -717,16 +686,8 @@ export const useAdminConsoleActions = ({
             await checkCurrentDomainRoute()
             return
         }
-        if (type === 'domain-impact') {
-            await checkCurrentDomainImpact()
-            return
-        }
         if (type === 'domain-disable') {
             await disableCurrentDomain()
-            return
-        }
-        if (type === 'health-check') {
-            await runHealthCheck()
             return
         }
         if (type === 'new-user') {

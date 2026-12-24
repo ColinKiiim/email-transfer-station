@@ -42,8 +42,6 @@ export const createAdminApi = (fetcher, { requestIdFactory = createAdminRequestI
     getMail: (id) => fetcher(`/api/admin/mails/${pathId(id)}`),
     listUnknownMails: () => fetcher('/api/admin/mails_unknow?limit=100&offset=0&include_raw=false'),
     listAddresses: () => fetcher('/api/admin/address?limit=50&offset=0'),
-    listAuditEvents: () => fetcher('/api/admin/audit_events?limit=20&offset=0'),
-    listAccessEvents: () => fetcher('/api/admin/access_events?limit=20&offset=0'),
     listUsers: ({ limit = 20, offset = 0, query } = {}) => {
         const params = new URLSearchParams()
         params.set('limit', String(limit))
@@ -57,7 +55,6 @@ export const createAdminApi = (fetcher, { requestIdFactory = createAdminRequestI
     getWorkerConfig: () => fetcher('/api/admin/worker/configs'),
     getDbVersion: () => fetcher('/api/admin/db_version'),
     getMailWebhook: () => fetcher('/api/admin/mail_webhook/settings'),
-    getGlobalWebhook: () => fetcher('/api/admin/webhook/settings'),
     getTelegramStatus: () => fetcher('/api/admin/telegram/status'),
     getAiSettings: () => fetcher('/api/admin/ai_extract/settings'),
     listSenderAccess: () => fetcher('/api/admin/address_sender?limit=20&offset=0'),
@@ -181,16 +178,12 @@ export const normalizeAdminSnapshot = (raw, errors = []) => ({
     mails: resultRows(raw.mails),
     mailTotalCount: finiteNumber(raw.mails?.count),
     mailUnreadCount: finiteNumber(raw.mails?.unread_count),
-    unknownMails: [],
     addresses: resultRows(raw.addresses),
-    auditEvents: resultRows(raw.auditEvents),
-    accessEvents: resultRows(raw.accessEvents),
     users: resultRows(raw.users),
     userTotalCount: finiteNumber(raw.users?.count),
     workerConfig: raw.workerConfig ?? null,
     dbVersion: raw.dbVersion ?? null,
     mailWebhook: raw.mailWebhook ?? null,
-    globalWebhook: raw.globalWebhook ?? null,
     telegram: raw.telegram ?? null,
     aiSettings: raw.aiSettings ?? null,
     senderAccess: resultRows(raw.senderAccess),
@@ -198,53 +191,14 @@ export const normalizeAdminSnapshot = (raw, errors = []) => ({
     errors: [...errors],
 })
 
-export const loadAdminSnapshot = async (client = adminApi, seed = {}) => {
-    const errors = []
-    const recordError = (label, error) => {
-        errors.push(`${label}: ${errorMessage(error)}`)
-    }
-    const safeRead = async (key, label, loader, shouldRecord = true) => {
-        try {
-            return [key, await loader()]
-        } catch (error) {
-            if (shouldRecord) recordError(label, error)
-            return [key, null]
-        }
-    }
-    const reads = [
-        ['overview', 'overview', () => seed.overview ?? client.getOverview()],
-        ['statistics', 'statistics', () => client.getStatistics()],
-        ['domains', 'domains', () => client.listDomains()],
-        ['mailDomains', 'mail domains', () => client.listMailDomains()],
-        ['mailAddresses', 'mail addresses', () => client.listMailAddresses()],
-        ['mails', 'mails', () => client.listMails({ limit: ADMIN_MAIL_PAGE_LIMIT, offset: 0 })],
-        ['addresses', 'addresses', () => client.listAddresses()],
-        ['auditEvents', 'audit events', () => client.listAuditEvents()],
-        ['accessEvents', 'access events', () => client.listAccessEvents()],
-        ['users', 'users', () => client.listUsers()],
-        ['workerConfig', 'worker configs', () => client.getWorkerConfig()],
-        ['dbVersion', 'db version', () => client.getDbVersion()],
-        ['mailWebhook', 'mail webhook', () => client.getMailWebhook()],
-        ['globalWebhook', 'global webhook', () => client.getGlobalWebhook()],
-        ['telegram', 'telegram', () => client.getTelegramStatus(), false],
-        ['aiSettings', 'ai extract', () => client.getAiSettings()],
-        ['senderAccess', 'sender access', () => client.listSenderAccess()],
-        ['sendBox', 'sendbox', () => client.listSendBox()],
-    ]
-    const entries = await Promise.all(
-        reads.map(([key, label, loader, shouldRecord]) => safeRead(key, label, loader, shouldRecord)),
-    )
-    return normalizeAdminSnapshot(Object.fromEntries(entries), errors)
-}
-
 export const VIEW_SNAPSHOT_KEYS = {
-    overview: ['overview', 'statistics', 'domains', 'domainAutomation', 'mailDomains', 'mails', 'mailTotalCount', 'mailUnreadCount', 'auditEvents', 'accessEvents', 'workerConfig', 'dbVersion'],
+    overview: ['overview', 'statistics', 'domains', 'domainAutomation', 'mailDomains', 'mails', 'mailTotalCount', 'mailUnreadCount', 'workerConfig', 'dbVersion'],
     flow: ['workerConfig', 'dbVersion', 'domains', 'domainAutomation', 'mailDomains', 'mailAddresses', 'mails', 'mailTotalCount', 'mailUnreadCount'],
     identity: ['workerConfig', 'dbVersion', 'domains', 'domainAutomation', 'addresses', 'users', 'userTotalCount'],
     routing: ['overview', 'workerConfig', 'dbVersion', 'domains', 'domainAutomation', 'mailDomains'],
-    delivery: ['workerConfig', 'dbVersion', 'mailWebhook', 'globalWebhook', 'telegram', 'aiSettings', 'senderAccess', 'sendBox'],
+    delivery: ['workerConfig', 'dbVersion', 'mailWebhook', 'telegram', 'aiSettings', 'senderAccess', 'sendBox'],
     users: ['workerConfig', 'dbVersion', 'users', 'userTotalCount', 'addresses'],
-    ops: ['workerConfig', 'dbVersion', 'mailWebhook', 'globalWebhook', 'telegram', 'aiSettings'],
+    ops: ['workerConfig', 'dbVersion', 'mailWebhook', 'telegram', 'aiSettings'],
     authenticators: ['workerConfig', 'dbVersion'],
 }
 
@@ -261,8 +215,6 @@ const VIEW_READS = {
         ['domains', 'domains', 'listDomains'],
         ['mailDomains', 'mail domains', 'listMailDomains'],
         ['mails', 'mails', 'listMails'],
-        ['auditEvents', 'audit events', 'listAuditEvents'],
-        ['accessEvents', 'access events', 'listAccessEvents'],
     ],
     flow: [
         ...SHARED_STATUS_READS,
@@ -286,7 +238,6 @@ const VIEW_READS = {
     delivery: [
         ...SHARED_STATUS_READS,
         ['mailWebhook', 'mail webhook', 'getMailWebhook'],
-        ['globalWebhook', 'global webhook', 'getGlobalWebhook'],
         ['telegram', 'telegram', 'getTelegramStatus', false],
         ['aiSettings', 'ai extract', 'getAiSettings'],
         ['senderAccess', 'sender access', 'listSenderAccess'],
@@ -300,7 +251,6 @@ const VIEW_READS = {
     ops: [
         ...SHARED_STATUS_READS,
         ['mailWebhook', 'mail webhook', 'getMailWebhook'],
-        ['globalWebhook', 'global webhook', 'getGlobalWebhook'],
         ['telegram', 'telegram', 'getTelegramStatus', false],
         ['aiSettings', 'ai extract', 'getAiSettings'],
     ],

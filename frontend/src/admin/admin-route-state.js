@@ -3,7 +3,7 @@ import { watch } from 'vue'
 import { queryValue } from './admin-formatters'
 import {
     FLOW_STATUS_OPTIONS,
-    VIEW_META,
+    VIEW_IDS,
 } from './admin-view-config'
 
 const VIEW_STORAGE_KEY = 'ets-admin-next-view'
@@ -16,20 +16,19 @@ export const statusOptionsForView = (view) => {
 export const createInitialAdminRouteState = (query = {}, storage) => {
     const queryView = queryValue(query.view)
     const storedView = storage?.getItem?.(VIEW_STORAGE_KEY) || ''
-    const initialView = VIEW_META[queryView]
+    const initialView = VIEW_IDS.includes(queryView)
         ? queryView
-        : (queryView ? 'overview' : (VIEW_META[storedView] ? storedView : 'overview'))
+        : (queryView ? 'overview' : (VIEW_IDS.includes(storedView) ? storedView : 'overview'))
     return {
         view: initialView,
         query: queryValue(query.q),
         domain: queryValue(query.domain, 'all'),
         address: queryValue(query.address, 'all'),
-        status: queryValue(query.status, initialView === 'access' ? 'active' : 'all'),
+        status: queryValue(query.status, 'all'),
         flowMode: queryValue(query.mode, 'list'),
         detailKind: '',
         selected: {
             flow: queryValue(query.mailId || query.item),
-            exception: '',
         },
     }
 }
@@ -55,7 +54,7 @@ export const useAdminRouteState = ({ route, router, ui, detailOpen, storage }) =
     }
 
     const applyView = (view) => {
-        if (!VIEW_META[view]) return false
+        if (!VIEW_IDS.includes(view)) return false
         ui.view = view
         ui.detailKind = ''
         detailOpen.value = false
@@ -93,15 +92,11 @@ export const useAdminRouteState = ({ route, router, ui, detailOpen, storage }) =
             return
         }
         const item = queryValue(route.query.item)
-        if (item.startsWith('unknown-')) {
-            ui.selected.exception = item
-            ui.detailKind = 'exception'
-        } else if (item.startsWith('mail-')) {
+        if (item.startsWith('mail-')) {
             ui.selected.flow = item
             ui.detailKind = 'flow'
         } else {
             ui.selected.flow = ''
-            ui.selected.exception = ''
             ui.detailKind = ''
             ui.flowMode = queryValue(route.query.mode, 'list')
         }
@@ -109,7 +104,7 @@ export const useAdminRouteState = ({ route, router, ui, detailOpen, storage }) =
 
     watch(() => route.query.view, (value) => {
         const nextView = queryValue(value)
-        if (!VIEW_META[nextView]) {
+        if (!VIEW_IDS.includes(nextView)) {
             applyView('overview')
             persistView('overview')
             replaceRouteQuery({ view: 'overview' }, ['mailId', 'item', 'mode'])
@@ -127,12 +122,9 @@ export const useAdminRouteState = ({ route, router, ui, detailOpen, storage }) =
     })
     watch(() => route.query.mode, (value) => { ui.flowMode = queryValue(value, 'list') })
     watch(() => [route.query.mailId, route.query.item], syncSelectionFromRoute, { immediate: true })
-    watch(() => route.query.demo, (value) => {
-        if (value !== undefined) replaceRouteQuery({}, ['demo'])
-    }, { immediate: true })
 
     const initialQueryView = queryValue(route.query.view)
-    if (initialQueryView && !VIEW_META[initialQueryView]) {
+    if (initialQueryView && !VIEW_IDS.includes(initialQueryView)) {
         replaceRouteQuery({ view: 'overview' }, ['mailId', 'item', 'mode'])
     }
 

@@ -22,15 +22,15 @@ describe('user-facing API errors', () => {
 
     it('maps error codes and raw English text to plain language', () => {
         i18n.global.locale.value = 'zh'
-        expect(userErrorMessage(409, { error: 'credential_version_conflict' })).toBe('内容已变化，请刷新后重试')
-        expect(userErrorMessage(429, 'IP=1.2.3.4 Rate limit exceeded for /api/x')).toBe('操作太频繁，请稍后再试')
-        expect(userErrorMessage(401, 'Unauthorized')).toBe('登录已失效或凭证无效')
-        expect(userErrorMessage(500, 'Internal server error')).toBe('服务暂时不可用，请稍后再试')
+        expect(userErrorMessage(409, { error: 'credential_version_conflict' })).toBe('内容有变化，请刷新后再试')
+        expect(userErrorMessage(429, 'IP=1.2.3.4 Rate limit exceeded for /api/x')).toBe('操作太频繁，过一会儿再试')
+        expect(userErrorMessage(401, 'Unauthorized')).toBe('登录已过期，请重新登录')
+        expect(userErrorMessage(500, 'Internal server error')).toBe('服务暂时不可用，过一会儿再试')
     })
 
     it('falls back to a generic message', () => {
         i18n.global.locale.value = 'zh'
-        expect(errorMessage(null)).toBe('操作失败，请稍后再试')
+        expect(errorMessage(null)).toBe('没有成功，请再试一次')
         expect(errorMessage('已有文字')).toBe('已有文字')
     })
 })

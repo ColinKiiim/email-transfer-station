@@ -21,32 +21,20 @@ import { buildAdminMailHierarchy, buildAdminMailRail, useAdminMailFlow } from '.
 import {
     buildAdminAddressRail,
     buildAdminAddressRows,
-    buildAdminAuditRows,
-    buildAdminExceptionRail,
-    buildAdminProcessingRows,
     buildAdminUserRail,
     buildAdminUserRows,
 } from '../admin/admin-identity-access'
 import {
-    buildAdminNotificationRail,
     buildAdminNotificationRows,
-    buildAdminOpsBoundaryItems,
-    buildAdminOpsRail,
     buildAdminOpsRows,
     buildAdminSendBoxRows,
     buildAdminSenderAccessRows,
-    buildAdminStateCards,
 } from '../admin/admin-operations-delivery'
 import {
     createInitialAdminRouteState,
     useAdminRouteState,
 } from '../admin/admin-route-state'
-import {
-    buildAdminDomainRail,
-    buildAdminDomainRows,
-    buildAdminRouteRows,
-    buildRoutingActivationRows,
-} from '../admin/admin-routing-domain'
+import { buildAdminDomainRail, buildAdminDomainRows } from '../admin/admin-routing-domain'
 import { useAdminSession } from '../admin/admin-session'
 import {
     clampNumber,
@@ -55,7 +43,7 @@ import {
 import {
     SIDEBAR_COLLAPSED_KEY,
     TABLE_SPECS as tableSpecs,
-    VIEW_META as viewMeta,
+    VIEW_IDS,
 } from '../admin/admin-view-config'
 
 const route = useRoute()
@@ -89,13 +77,9 @@ const ui = reactive({
     },
     selected: {
         ...initialRouteState.selected,
-        identity: 'addr-ops',
-        routing: 'domain-cloudflare',
-        delivery: 'notify-mailhook',
-        ops: 'worker',
-        logs: '',
+        identity: '',
+        routing: '',
         users: '',
-        audit: '',
     },
 })
 
@@ -141,15 +125,11 @@ const live = reactive({
     mails: [],
     mailTotalCount: null,
     mailUnreadCount: null,
-    unknownMails: [],
     addresses: [],
-    auditEvents: [],
-    accessEvents: [],
     users: [],
     workerConfig: null,
     dbVersion: null,
     mailWebhook: null,
-    globalWebhook: null,
     telegram: null,
     aiSettings: null,
     senderAccess: [],
@@ -168,8 +148,7 @@ const sidebarCollapsed = ref(
         : localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'
 )
 
-const activeView = computed(() => viewMeta[ui.view] ? ui.view : 'overview')
-const activeMeta = computed(() => viewMeta[activeView.value])
+const activeView = computed(() => VIEW_IDS.includes(ui.view) ? ui.view : 'overview')
 const pageTitle = computed(() => `${tNav(activeView.value)} · Email Transfer Station`)
 const detailContext = computed(() => ui.detailKind || activeView.value)
 const workerStatusLabel = computed(() => {
@@ -179,11 +158,9 @@ const workerStatusLabel = computed(() => {
     if (!live.workerConfig) return t('needsInspection')
     return database?.ok === false ? t('needsInspection') : t('available')
 })
-const dbVersionLabel = computed(() => {
-    if (!showAdminPage.value) return t('signInRequired')
-    if (ui.syncing || !live.fetchedAdmin) return t('pendingSync')
-    return live.dbVersion?.code_db_version || live.workerConfig?.DIAGNOSTICS?.database?.code_version || t('needsInspection')
-})
+const dbVersionLabel = computed(() => (
+    live.dbVersion?.code_db_version || live.workerConfig?.DIAGNOSTICS?.database?.code_version || ''
+))
 const workerStatusTone = computed(() => {
     if (!showAdminPage.value || ui.syncing || !live.fetchedAdmin) return 'neutral'
     const hasStatusError = live.errors.some((error) => /worker configs|db version/i.test(String(error)))
@@ -194,7 +171,7 @@ const workerStatusTone = computed(() => {
 })
 const syncLabel = computed(() => {
     if (ui.syncing) return t('syncing')
-    if (!showAdminPage.value) return t('publicSettings')
+    if (!showAdminPage.value) return t('signInRequired')
     if (blockingLoadErrors.value.length) return t('syncPartiallyFailed')
     return live.lastSynced ? t('syncedAt', { time: live.lastSynced }) : t('pendingSync')
 })
@@ -218,15 +195,11 @@ const clearAdminSessionState = () => {
     live.mails = []
     live.mailTotalCount = null
     live.mailUnreadCount = null
-    live.unknownMails = []
     live.addresses = []
-    live.auditEvents = []
-    live.accessEvents = []
     live.users = []
     live.workerConfig = null
     live.dbVersion = null
     live.mailWebhook = null
-    live.globalWebhook = null
     live.telegram = null
     live.aiSettings = null
     live.senderAccess = []
@@ -307,7 +280,7 @@ const fetchAdminData = async (view = activeView.value) => {
 }
 
 const setView = async (targetView) => {
-    if (!viewMeta[targetView]) return
+    if (!VIEW_IDS.includes(targetView)) return
     if (targetView === activeView.value) {
         if (live.fetchedAdmin && showAdminPage.value && !showAdminAuth.value) {
             await refreshAll()
@@ -466,7 +439,6 @@ const {
     currentRendererMail,
     filterRows,
     filteredMailRows,
-    filteredUnknownRows,
     isAllVisibleSelected,
     isDetailParsing,
     isMailSelected,
@@ -492,12 +464,10 @@ const {
     toggleMailSelection,
     toggleMailViewMode,
     totalMailPages,
-    unknownRows,
     updateMailSearch,
     visibleMailRows,
 } = useAdminMailFlow({
     getMails: () => live.mails,
-    getUnknownMails: () => live.unknownMails,
     ui,
     activeView,
     parseItem: processItem,
@@ -521,12 +491,6 @@ const {
     },
 })
 
-const routeRows = computed(() => buildAdminRouteRows(domainRows.value, live.mailWebhook))
-const routingActivationRows = computed(() => buildRoutingActivationRows(
-    domainRows.value,
-    live.domainAutomation,
-))
-
 const senderAccessRows = computed(() => buildAdminSenderAccessRows(live.senderAccess))
 const sendBoxRows = computed(() => buildAdminSendBoxRows(live.sendBox))
 const userRows = computed(() => buildAdminUserRows(live.users))
@@ -536,14 +500,11 @@ const notificationRows = computed(() => buildAdminNotificationRows({
     aiSettings: live.aiSettings,
     enableSendMail: openSettings.value.enableSendMail,
 }))
-const auditRows = computed(() => buildAdminAuditRows(live.auditEvents, live.accessEvents))
-const processingRows = computed(() => buildAdminProcessingRows(auditRows.value))
 const opsRows = computed(() => buildAdminOpsRows({
     workerConfig: live.workerConfig,
     dbVersion: live.dbVersion,
     showAdminPage: showAdminPage.value,
 }))
-const opsBoundaryItems = computed(() => buildAdminOpsBoundaryItems(opsRows.value))
 
 const explicitUnreadMailCount = computed(() => {
     if (Number.isFinite(Number(live.mailUnreadCount))) return Number(live.mailUnreadCount)
@@ -558,7 +519,7 @@ const pageLoadErrors = computed(() => {
     const errors = blockingLoadErrors.value
     const pick = (patterns) => errors.filter((item) => patterns.some((pattern) => pattern.test(String(item))))
     if (activeView.value === 'flow') {
-        return pick([/^mails:/, /^mail domains:/, /^mail addresses:/, /^unknown mails:/])
+        return pick([/^mails:/, /^mail domains:/, /^mail addresses:/])
     }
     if (activeView.value === 'routing') {
         return pick([/^overview:/, /^domains:/, /^mail domains:/, /^worker configs:/])
@@ -567,7 +528,7 @@ const pageLoadErrors = computed(() => {
         return pick([/^addresses:/, /^users:/])
     }
     if (activeView.value === 'delivery') {
-        return pick([/^mail webhook:/, /^global webhook:/, /^ai extract:/, /^sender access:/, /^sendbox:/])
+        return pick([/^mail webhook:/, /^ai extract:/, /^sender access:/, /^sendbox:/])
     }
     if (activeView.value === 'ops') return errors
     return []
@@ -607,29 +568,8 @@ const mailHierarchy = computed(() => buildAdminMailHierarchy({
     totalCount: live.mailTotalCount,
 }))
 
-const stateCards = computed(() => buildAdminStateCards({
-    workerConfig: live.workerConfig,
-    workerStatusLabel: workerStatusLabel.value,
-    showAdminPage: showAdminPage.value,
-    mailTotalCount: live.mailTotalCount,
-    mailRowCount: mailRows.value.length,
-    mailWebhook: live.mailWebhook,
-}))
-
 const activePanels = computed(() => {
     const view = activeView.value
-    if (view === 'overview') {
-        return [
-            { id: 'domains', title: t('panelEntryStatus'), columns: tableSpecs.domains, rows: filterRows(domainRows.value), kind: 'routing', layout: 'split' },
-            { id: 'logs', title: t('panelRecentProcessing'), columns: tableSpecs.logs, rows: filterRows(processingRows.value), kind: 'logs' },
-        ]
-    }
-    if (view === 'flow') {
-        return [
-            { id: 'mails', title: t('panelMailRecords'), columns: tableSpecs.mails, rows: filterRows(mailRows.value), kind: 'flow' },
-            { id: 'logs', title: t('panelProcessingLogs'), columns: tableSpecs.logs, rows: filterRows(processingRows.value), kind: 'logs' },
-        ]
-    }
     if (view === 'identity') {
         return [
             { id: 'addresses', title: t('panelAddressLedger'), columns: tableSpecs.addresses, rows: filterRows(addressRows.value), kind: 'identity' },
@@ -643,14 +583,13 @@ const activePanels = computed(() => {
     if (view === 'routing') {
         return [
             { id: 'domains', title: t('panelDomainsAndReceiveModes'), columns: tableSpecs.routing, rows: filterRows(domainRows.value), kind: 'routing' },
-            { id: 'destinations', title: t('panelForwardDestinations'), columns: tableSpecs.destinations, rows: filterRows(routeRows.value), kind: 'routing', layout: 'split' },
         ]
     }
     if (view === 'delivery') {
         return [
             { id: 'channels', title: t('panelOutboundChannels'), columns: tableSpecs.notifications, rows: filterRows(notificationRows.value), kind: 'delivery' },
-            { id: 'sender', title: t('panelAddressLevelSending'), columns: tableSpecs.sender, rows: filterRows(senderAccessRows.value), kind: 'delivery', layout: 'split' },
-            { id: 'sendbox', title: t('panelSendBox'), columns: tableSpecs.mails, rows: filterRows(sendBoxRows.value), kind: 'delivery', layout: 'split' },
+            { id: 'sender', title: t('panelAddressLevelSending'), columns: tableSpecs.sender, rows: filterRows(senderAccessRows.value), kind: 'sender' },
+            { id: 'sendbox', title: t('panelSendBox'), columns: tableSpecs.sent, rows: filterRows(sendBoxRows.value), kind: 'sent' },
         ]
     }
     if (view === 'ops') {
@@ -665,7 +604,7 @@ const selectRow = (kind, id) => {
     if (ui.selected[kind] !== undefined) {
         ui.selected[kind] = id
     }
-    if ((kind === 'flow' || kind === 'exception') && activeView.value !== 'flow') {
+    if (kind === 'flow' && activeView.value !== 'flow') {
         ui.view = 'flow'
         ui.detailKind = kind
         ui.flowMode = 'detail'
@@ -673,35 +612,18 @@ const selectRow = (kind, id) => {
         persistView('flow')
         replaceRouteQuery({
             view: 'flow',
-            mailId: kind === 'flow' ? id : undefined,
-            item: kind === 'exception' ? id : undefined,
+            mailId: id,
             mode: 'detail',
-        }, kind === 'flow' ? ['item'] : ['mailId'])
-        if (kind === 'flow') {
-            const row = mailRows.value.find((item) => item.id === id)
-            markAdminMailRead(row)
-        }
+        }, ['item'])
+        markAdminMailRead(mailRows.value.find((item) => item.id === id))
         return
     }
-    if (activeView.value === 'flow' && (kind === 'flow' || kind === 'exception')) {
-        ui.detailKind = kind
-        detailOpen.value = false
-    } else if (['flow', 'exception', 'identity', 'users', 'routing', 'delivery', 'ops'].includes(kind)) {
-        ui.detailKind = kind
-        detailOpen.value = true
-    }
-    if (kind === 'flow' || kind === 'exception') {
-        ui.flowMode = 'detail'
-        replaceRouteQuery({
-            view: activeView.value,
-            mailId: kind === 'flow' ? id : undefined,
-            item: kind === 'exception' ? id : undefined,
-            mode: 'detail',
-        }, kind === 'flow' ? ['item'] : ['mailId'])
-    }
+    ui.detailKind = kind
+    detailOpen.value = kind !== 'flow'
     if (kind === 'flow') {
-        const row = mailRows.value.find((item) => item.id === id)
-        markAdminMailRead(row)
+        ui.flowMode = 'detail'
+        replaceRouteQuery({ view: 'flow', mailId: id, mode: 'detail' }, ['item'])
+        markAdminMailRead(mailRows.value.find((item) => item.id === id))
     }
 }
 
@@ -735,11 +657,9 @@ const markAdminMailRead = async (row) => {
     }
 }
 
-const currentException = computed(() => unknownRows.value.find((row) => row.id === ui.selected.exception) || unknownRows.value[0])
 const currentAddress = computed(() => addressRows.value.find((row) => row.id === ui.selected.identity) || addressRows.value[0])
 const currentUser = computed(() => userRows.value.find((row) => row.id === ui.selected.users) || userRows.value[0])
 const currentDomain = computed(() => domainRows.value.find((row) => row.id === ui.selected.routing) || domainRows.value[0])
-const currentNotification = computed(() => notificationRows.value.find((row) => row.id === ui.selected.delivery) || notificationRows.value[0])
 
 const {
     actionBusy,
@@ -787,12 +707,10 @@ const {
     currentUser,
     currentDomain,
     currentMail,
-    dbVersionLabel,
     domainRows,
     filteredMailRows,
     live,
     openSettings,
-    opsRows,
     refreshAll,
     refreshUsers,
     replaceRouteQuery,
@@ -800,7 +718,6 @@ const {
     showToast,
     syncMailQueryToRoute,
     ui,
-    workerStatusLabel,
 })
 
 const modalTitle = computed(() => {
@@ -828,7 +745,7 @@ const submitActionModal = async () => {
         await createSharePackage()
         return
     }
-    if (actionModal.value === 'new-address' || actionModal.value === 'quick-create') {
+    if (actionModal.value === 'new-address') {
         await createAddressIdentity()
         return
     }
@@ -849,22 +766,9 @@ const submitActionModal = async () => {
 const currentRail = computed(() => {
     const context = detailContext.value
     if (context === 'flow') return buildAdminMailRail(currentDisplayMail.value || currentMail.value)
-    if (context === 'exception') return buildAdminExceptionRail(currentException.value) || {
-        title: t('railEmptyTitle'),
-        subtitle: t('railEmptySubtitle'),
-        empty: true,
-    }
     if (context === 'identity') return buildAdminAddressRail(currentAddress.value)
     if (context === 'users') return buildAdminUserRail(currentUser.value)
-    if (context === 'routing') return buildAdminDomainRail(currentDomain.value)
-    if (context === 'delivery') return buildAdminNotificationRail(currentNotification.value)
-    if (context === 'ops') return buildAdminOpsRail(opsRows.value)
-    // No row selected yet: an empty state, not a fabricated alert list.
-    return {
-        title: t('railEmptyTitle'),
-        subtitle: t('railEmptySubtitle'),
-        empty: true,
-    }
+    return buildAdminDomainRail(currentDomain.value)
 })
 
 const runRailAction = (action) => (
@@ -873,7 +777,6 @@ const runRailAction = (action) => (
 
 const shellModel = computed(() => ({
     activeView: activeView.value,
-    activeMeta: activeMeta.value,
     sidebarCollapsed: sidebarCollapsed.value,
     domainOptions: domainOptions.value,
     ui,
@@ -889,13 +792,11 @@ const shellModel = computed(() => ({
 const workspaceModel = computed(() => ({
     activeView: activeView.value,
     ui,
-    stateCards: stateCards.value,
     actionBusy: actionBusy.value,
     hasActiveFilters: hasActiveFilters.value,
     pageLoadErrors: pageLoadErrors.value,
     showAdminPage: showAdminPage.value,
     isLoaded: live.fetchedAdmin,
-    opsBoundaryItems: opsBoundaryItems.value,
     mailHierarchy: mailHierarchy.value,
     mailGridStyle: mailGridStyle.value,
     filteredMailRows: filteredMailRows.value,
@@ -906,8 +807,6 @@ const workspaceModel = computed(() => ({
     canPrevPage: canPrevMailPage.value,
     canNextPage: canNextMailPage.value,
     mailTotalCount: live.mailTotalCount,
-    mailRowCount: mailRows.value.length,
-    filteredUnknownRows: filteredUnknownRows.value,
     mailRows: mailRows.value,
     isAllVisibleSelected: isAllVisibleSelected.value,
     isSomeVisibleSelected: isSomeVisibleSelected.value,
@@ -928,7 +827,6 @@ const workspaceModel = computed(() => ({
     workerStatusTone: workerStatusTone.value,
     dbVersionLabel: dbVersionLabel.value,
     activePanels: activePanels.value,
-    routingActivationRows: routingActivationRows.value,
 }))
 
 const overlayModel = computed(() => ({

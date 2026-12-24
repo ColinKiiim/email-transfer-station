@@ -123,7 +123,7 @@ describe('admin session state', () => {
         expect(dependencies.adminAuth.value).toBe('')
         expect(session.tmpAdminAuth.value).toBe('')
         expect(dependencies.refreshAdminData).not.toHaveBeenCalled()
-        expect(dependencies.notify).toHaveBeenCalledWith('管理员登录未返回有效会话', 'error')
+        expect(dependencies.notify).toHaveBeenCalledWith('没能登录，请再试一次', 'error')
     })
 
     it('clears data on logout or a renewed challenge and refreshes on authorization', async () => {

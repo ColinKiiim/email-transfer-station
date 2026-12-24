@@ -333,7 +333,7 @@ test.describe('Send Mail Limit', () => {
     });
     expect(res.ok()).toBe(false);
     const text = await res.text();
-    expect(text).toContain('服务器今日发信次数已达上限');
+    expect(text).toContain('今天的发信数量已达上限');
 
     await deleteAddress(request, jwt);
   });

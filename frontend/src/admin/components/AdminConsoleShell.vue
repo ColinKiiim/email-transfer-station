@@ -107,12 +107,11 @@ defineExpose({
         </template>
 
         <template #sidebar-footer>
-            <div class="admin-health"
-                :title="`${t('serviceStatus', { status: model.workerStatusLabel })} · ${t('versionLabel', { version: model.dbVersionLabel })}`">
+            <div class="admin-health">
                 <span class="health-dot" :class="`health-dot--${model.workerStatusTone || 'neutral'}`">
                     {{ t('serviceStatus', { status: model.workerStatusLabel }) }}
                 </span>
-                <span class="mono">{{ t('versionLabel', { version: model.dbVersionLabel }) }}</span>
+                <span v-if="model.dbVersionLabel">{{ t('versionLabel', { version: model.dbVersionLabel }) }}</span>
             </div>
         </template>
 

@@ -9,7 +9,6 @@ import {
     buildAdminRendererMail,
     filterAdminRows,
     normalizeAdminMailRows,
-    normalizeUnknownMailRows,
     useAdminMailFlow,
 } from '../admin-mail-flow'
 
@@ -31,14 +30,8 @@ const rawMail = (id = 7, overrides = {}) => ({
 })
 
 describe('admin mail-flow model', () => {
-    it('normalizes canonical and unknown mail rows without view state', () => {
+    it('normalizes canonical mail rows without view state', () => {
         const [row] = normalizeAdminMailRows([rawMail()])
-        const [unknown] = normalizeUnknownMailRows([{
-            id: 9,
-            original_recipient: 'missing@example.test',
-            raw: 'Subject: Unknown fixture\r\n\r\nUnknown body',
-        }])
-
         expect(row).toMatchObject({
             id: 'mail-7',
             sourceId: 7,
@@ -50,16 +43,6 @@ describe('admin mail-flow model', () => {
             unread: true,
             attachmentCount: 1,
             attachmentLabel: '1 个附件',
-        })
-        expect(unknown).toMatchObject({
-            id: 'unknown-9',
-            title: 'Unknown fixture',
-            owner: 'missing@example.test',
-            ownerDisplay: 'missing@example.test',
-            domain: 'example.test',
-            status: '未知地址',
-            statusKey: 'unknown',
-            statusTone: 'danger',
         })
     })
 
@@ -137,7 +120,7 @@ describe('admin mail-flow model', () => {
         }, 'flow')).toEqual([rows[1]])
     })
 
-    it('builds mail and domain counts from normalized rows', () => {
+    it('keeps the stored totals, not the loaded page', () => {
         const mails = normalizeAdminMailRows([
             rawMail(1),
             rawMail(2, { address: 'team@example.test', attachments: [] }),
@@ -149,7 +132,7 @@ describe('admin mail-flow model', () => {
         })
 
         expect(hierarchy.allCount).toBe(12)
-        expect(hierarchy.domains[0]).toMatchObject({ domain: 'example.test', mails: 2 })
+        expect(hierarchy.domains[0]).toMatchObject({ domain: 'example.test', mails: 99 })
     })
 
     it('separates parsed display data from renderer input', () => {
@@ -179,7 +162,6 @@ describe('admin mail-flow model', () => {
         expect(buildAdminMailRail(display)).toMatchObject({
             title: '邮件详情',
             subtitle: 'Parsed invoice',
-            tags: expect.arrayContaining(['HTML 已隔离渲染', '1 个附件']),
             mail: display,
         })
         expect(buildAdminMailRail(null)).toMatchObject({ empty: true, title: '选择一封邮件' })
@@ -216,7 +198,6 @@ describe('admin mail-flow model', () => {
         scopes.push(scope)
         const flow = scope.run(() => useAdminMailFlow({
             getMails: () => source.value,
-            getUnknownMails: () => [],
             ui,
             activeView: ref('flow'),
             parseItem,
@@ -283,7 +264,6 @@ describe('admin mail-flow model', () => {
         scopes.push(scope)
         const flow = scope.run(() => useAdminMailFlow({
             getMails: () => source.value,
-            getUnknownMails: () => [],
             ui,
             activeView: ref('flow'),
             parseItem: vi.fn(),
@@ -401,7 +381,6 @@ describe('admin mail-flow model', () => {
         scopes.push(scope)
         const flow = scope.run(() => useAdminMailFlow({
             getMails: () => source.value,
-            getUnknownMails: () => [],
             ui,
             activeView: ref('flow'),
             parseItem: vi.fn(),
@@ -508,7 +487,6 @@ describe('admin mail-flow model', () => {
         scopes.push(scope)
         const flow = scope.run(() => useAdminMailFlow({
             getMails: () => source.value,
-            getUnknownMails: () => [],
             ui,
             activeView: ref('flow'),
             parseItem: vi.fn(),
@@ -592,7 +570,6 @@ describe('admin mail-flow model', () => {
         scopes.push(scope)
         const flow = scope.run(() => useAdminMailFlow({
             getMails: () => [],
-            getUnknownMails: () => [],
             ui,
             activeView: ref('flow'),
             parseItem: vi.fn(),
@@ -654,7 +631,6 @@ describe('admin mail-flow model', () => {
         scopes.push(scope)
         const flow = scope.run(() => useAdminMailFlow({
             getMails: () => source.value,
-            getUnknownMails: () => [],
             ui,
             activeView: ref('flow'),
             parseItem,
@@ -763,7 +739,6 @@ describe('admin mail-flow model', () => {
         scopes.push(scope)
         const flow = scope.run(() => useAdminMailFlow({
             getMails: () => source.value,
-            getUnknownMails: () => [],
             ui,
             activeView: ref('flow'),
             parseItem: vi.fn(),

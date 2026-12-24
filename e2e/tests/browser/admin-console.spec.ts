@@ -81,7 +81,7 @@ test.describe('Admin console', () => {
       await addressRow.click();
       const addressDetails = page.getByRole('dialog', { name: '地址详情' });
       await expect(addressDetails).toBeVisible();
-      await addressDetails.getByRole('button', { name: '显示凭证', exact: true }).click();
+      await addressDetails.getByRole('button', { name: '登录凭证', exact: true }).click();
       const credentialResult = page.getByTestId('credential-result');
       await expect(credentialResult).toBeVisible();
       await expect(credentialResult).toContainText('/?jwt=');

@@ -3,7 +3,6 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { useScopedI18n } from '@/i18n/app'
 
-import { statusClass } from '../admin-formatters'
 import { useConfirmTap } from '@/utils/confirm-dialog'
 import ApplePasswordInput from '../../components/ApplePasswordInput.vue'
 import AppleSegmentedControl from '../../components/AppleSegmentedControl.vue'
@@ -133,29 +132,17 @@ onBeforeUnmount(() => {
                     <template v-for="item in model.currentRail.kv" :key="item[0]">
                         <dt>{{ item[0] }}</dt>
                         <dd>
-                            <span v-if="item[2] === 'status'" class="status"
-                                :class="statusClass(item[1])">{{ item[1] }}</span>
+                            <span v-if="item[2]" class="status" :class="item[2]">{{ item[1] }}</span>
                             <span v-else>{{ item[1] }}</span>
                         </dd>
                     </template>
                 </dl>
-                <p v-if="model.currentRail.body" class="quoted">{{ model.currentRail.body }}</p>
                 <div v-if="model.currentRail.actions" class="tag-row rail-actions">
                     <button v-for="action in model.currentRail.actions" :key="action.label" type="button" class="btn"
                         :class="{ primary: action.primary, danger: action.danger }"
                         :disabled="!!model.actionBusy" @click="actions.runRailAction(action)">
                         {{ action.label }}
                     </button>
-                </div>
-                <div v-if="model.currentRail.alerts" class="timeline">
-                    <div v-for="risk in model.currentRail.alerts" :key="risk.id" class="timeline-row">
-                        <span class="mono">{{ risk.level }}</span>
-                        <div>
-                            <strong>{{ risk.title }}</strong>
-                            <div class="cell-sub">{{ risk.detail }}</div>
-                        </div>
-                        <span class="status" :class="statusClass(risk.status)">{{ risk.status }}</span>
-                    </div>
                 </div>
             </div>
         </aside>
@@ -170,10 +157,7 @@ onBeforeUnmount(() => {
             <div class="sheet-grabber" aria-hidden="true"
                 @pointerdown="dragSheetToClose($event, actions.closeDomainActivation)"></div>
             <div class="modal-head" @pointerdown="dragSheetToClose($event, actions.closeDomainActivation)">
-                <div>
-                    <h2 id="domain-activation-title">{{ t('domainActivationTitle') }}</h2>
-                    <p>{{ model.domainActivationForm.receiveMode === 'cloudflare_email' ? t('cloudflareSubtitle') : t('improvmxSubtitle') }}</p>
-                </div>
+                <h2 id="domain-activation-title">{{ t('domainActivationTitle') }}</h2>
                 <button class="icon-btn" type="button" :aria-label="tCommon('close')" @click="actions.closeDomainActivation">
                     <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
@@ -208,13 +192,7 @@ onBeforeUnmount(() => {
                     <span>{{ t('allowRandomSubdomain') }}</span>
                 </label>
                 <div id="domain-activation-description" class="notice modal-notice">
-                    <strong>{{ model.domainActivationForm.receiveMode === 'cloudflare_email' ? t('cloudflareScopeTitle') : t('improvmxScopeTitle') }}</strong>
-                    <span v-if="model.domainActivationForm.receiveMode === 'cloudflare_email'">
-                        {{ t('cloudflareScopeNote') }}
-                    </span>
-                    <span v-else>
-                        {{ t('improvmxScopeNote') }}
-                    </span>
+                    {{ model.domainActivationForm.receiveMode === 'cloudflare_email' ? t('cloudflareScopeNote') : t('improvmxScopeNote') }}
                 </div>
             </div>
             <div class="modal-actions">
@@ -260,7 +238,7 @@ onBeforeUnmount(() => {
                         </div>
                     </dl>
                 </template>
-                <template v-else-if="model.actionModal === 'new-address' || model.actionModal === 'quick-create'">
+                <template v-else-if="model.actionModal === 'new-address'">
                     <div class="form-grid">
                         <label class="form-field">
                             <span>{{ t('addressName') }}</span>

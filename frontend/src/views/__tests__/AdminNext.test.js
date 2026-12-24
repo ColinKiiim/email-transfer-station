@@ -258,11 +258,11 @@ describe('AdminNext behavior baseline', () => {
         runtime.overviewPromise = new Promise((resolve) => { resolveOverview = resolve })
         const pending = await mountAdmin({ path: '/admin?view=flow', waitForData: false })
         await nextTick()
-        expect(pending.wrapper.get('.sync-state').text()).toBe('同步中')
-        expect(pending.wrapper.text()).toContain('正在同步')
+        expect(pending.wrapper.get('.sync-state').text()).toBe('正在刷新')
+        expect(pending.wrapper.text()).toContain('正在刷新')
         resolveOverview({ totals: {}, domains: [] })
         await settle()
-        expect(pending.wrapper.text()).toContain('没有匹配结果')
+        expect(pending.wrapper.text()).toContain('没有找到')
         expect(pending.wrapper.find('.mail-row').exists()).toBe(false)
         pending.wrapper.unmount()
 
@@ -273,10 +273,10 @@ describe('AdminNext behavior baseline', () => {
         const failed = await mountAdmin({ path: '/admin?view=flow' })
         expect(failed.wrapper.text()).toContain('加载失败')
         expect(failed.wrapper.text()).toContain('邮件接口不可用')
-        expect(failed.wrapper.get('.sync-state').text()).toBe('同步部分失败')
-        expect(failed.wrapper.get('.sync-state').text()).not.toContain('已同步')
+        expect(failed.wrapper.get('.sync-state').text()).toBe('有些内容没加载出来')
+        expect(failed.wrapper.get('.sync-state').text()).not.toContain('更新')
         expect(failed.wrapper.get('.notice[role="alert"]').text()).toContain('邮件接口不可用')
-        expect(failed.wrapper.get('.notice[role="alert"] button').text()).toBe('重新同步')
+        expect(failed.wrapper.get('.notice[role="alert"] button').text()).toBe('重试')
 
         state.showAdminAuth.value = true
         await nextTick()
@@ -386,7 +386,7 @@ describe('AdminNext behavior baseline', () => {
         const { wrapper } = await mountAdmin({ path: '/admin?view=identity' })
 
         const revealButton = wrapper.findAll('.cell-actions button')
-            .find((button) => button.text().includes('凭证'))
+            .find((button) => button.text().includes('登录凭证'))
         expect(revealButton).toBeTruthy()
         await revealButton.trigger('click')
         await settle()

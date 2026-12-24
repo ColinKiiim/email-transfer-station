@@ -198,7 +198,8 @@ const listAddresses = async (c: Context<HonoCustomType>) => {
         + ` WHERE al.address_id = a.id), '[]') AS labels_json,`
         + ` (SELECT COUNT(*) FROM raw_mails WHERE address = a.name) AS mail_count,`
         + ` (SELECT COUNT(*) FROM sendbox WHERE address = a.name) AS send_count,`
-        + ` (SELECT COUNT(*) FROM address_share_tokens WHERE address_id = a.id AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > datetime('now'))) AS active_share_token_count`
+        + ` (SELECT COUNT(*) FROM address_share_tokens WHERE address_id = a.id AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > datetime('now'))) AS active_share_token_count,`
+        + ` (SELECT u.user_email FROM users_address ua JOIN users u ON u.id = ua.user_id WHERE ua.address_id = a.id) AS user_email`
         + ` FROM address a`
         + whereSql;
     const { results } = await c.env.DB.prepare(

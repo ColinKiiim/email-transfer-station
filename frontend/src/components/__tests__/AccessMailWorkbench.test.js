@@ -182,8 +182,8 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         await checkboxes[0].trigger('click')
         await checkboxes[2].trigger('click')
 
-        // Click "标记已读"
-        const markReadBtn = wrapper.findAll('button').find((b) => b.text().includes('标记已读'))
+        // Click "标为已读"
+        const markReadBtn = wrapper.findAll('button').find((b) => b.text().includes('标为已读'))
         expect(markReadBtn).toBeDefined()
         await markReadBtn.trigger('click')
 
@@ -198,7 +198,7 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         expect(rows[0].classes()).not.toContain('is-unread')
         expect(rows[1].classes()).toContain('is-unread')
         expect(rows[2].classes()).not.toContain('is-unread')
-        expect(message.success).toHaveBeenCalledWith('成功')
+        expect(message.success).toHaveBeenCalledWith('已完成')
 
         wrapper.unmount()
     })
@@ -239,8 +239,8 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         const selectAllBtn = wrapper.findAll('button').find((b) => b.text().includes('全选'))
         await selectAllBtn.trigger('click')
 
-        // Click "标记未读"
-        const markUnreadBtn = wrapper.findAll('button').find((b) => b.text().includes('标记未读'))
+        // Click "标为未读"
+        const markUnreadBtn = wrapper.findAll('button').find((b) => b.text().includes('标为未读'))
         await markUnreadBtn.trigger('click')
 
         await vi.waitFor(() => {
@@ -251,7 +251,7 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         const rows = wrapper.findAll('.mail-row')
         expect(rows[0].classes()).toContain('is-unread')
         expect(rows[1].classes()).toContain('is-unread')
-        expect(message.success).toHaveBeenCalledWith('成功')
+        expect(message.success).toHaveBeenCalledWith('已完成')
 
         wrapper.unmount()
     })
@@ -291,13 +291,13 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         const selectAllBtn = wrapper.findAll('button').find((b) => b.text().includes('全选'))
         await selectAllBtn.trigger('click')
 
-        const markReadBtn = wrapper.findAll('button').find((b) => b.text().includes('标记已读'))
+        const markReadBtn = wrapper.findAll('button').find((b) => b.text().includes('标为已读'))
         await markReadBtn.trigger('click')
 
         await vi.waitFor(() => {
             expect(updateMailReadState).toHaveBeenCalledWith(1, true)
             expect(updateMailReadState).toHaveBeenCalledWith(2, true)
-            expect(message.warning).toHaveBeenCalledWith('无法更新已读状态')
+            expect(message.warning).toHaveBeenCalledWith('没能更新已读状态')
         })
 
         // Mail 1 must retain its successfully updated read state
@@ -343,7 +343,7 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
 
         await vi.waitFor(() => {
             expect(updateMailReadState).toHaveBeenCalledWith(1, true)
-            expect(message.warning).toHaveBeenCalledWith('无法更新已读状态')
+            expect(message.warning).toHaveBeenCalledWith('没能更新已读状态')
         })
 
         // Mail 1 local state must remain unchanged
@@ -357,12 +357,12 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         await checkboxes[0].trigger('click')
         await checkboxes[1].trigger('click')
 
-        const markUnreadBtn = wrapper.findAll('button').find((b) => b.text().includes('标记未读'))
+        const markUnreadBtn = wrapper.findAll('button').find((b) => b.text().includes('标为未读'))
         await markUnreadBtn.trigger('click')
 
         await vi.waitFor(() => {
             expect(updateMailReadState).toHaveBeenCalledWith(2, false)
-            expect(message.warning).toHaveBeenCalledWith('无法更新已读状态')
+            expect(message.warning).toHaveBeenCalledWith('没能更新已读状态')
         })
 
         // Mail 2 local state must remain unchanged
@@ -522,17 +522,17 @@ describe('AccessMailWorkbench - Row quick actions and isolation', () => {
 
         const rows = wrapper.findAll('.mail-row')
 
-        // Row 0 (unread): quick action button is "标记已读"
+        // Row 0 (unread): quick action button is "标为已读"
         const row0ActionBtn = rows[0].find('.mail-row-action-btn')
         expect(row0ActionBtn.exists()).toBe(true)
-        expect(row0ActionBtn.attributes('aria-label')).toBe('标记已读')
-        expect(row0ActionBtn.attributes('title')).toBe('标记已读')
+        expect(row0ActionBtn.attributes('aria-label')).toBe('标为已读')
+        expect(row0ActionBtn.attributes('title')).toBe('标为已读')
 
-        // Row 1 (read): quick action button is "标记未读"
+        // Row 1 (read): quick action button is "标为未读"
         const row1ActionBtn = rows[1].find('.mail-row-action-btn')
         expect(row1ActionBtn.exists()).toBe(true)
-        expect(row1ActionBtn.attributes('aria-label')).toBe('标记未读')
-        expect(row1ActionBtn.attributes('title')).toBe('标记未读')
+        expect(row1ActionBtn.attributes('aria-label')).toBe('标为未读')
+        expect(row1ActionBtn.attributes('title')).toBe('标为未读')
 
         // Clicking Row 0's quick action button marks it as read without opening detail on it if another is open
         await row0ActionBtn.trigger('click')

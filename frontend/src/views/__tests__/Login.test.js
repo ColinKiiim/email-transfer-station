@@ -112,7 +112,7 @@ describe('Login component anonymous address creation cue', () => {
         const alerts = wrapper.findAll('.n-alert-stub')
         expect(alerts.length).toBe(0)
         expect(wrapper.text()).not.toContain('当前系统未开放匿名创建地址')
-        expect(wrapper.text()).not.toContain('新建邮箱')
+        expect(wrapper.text()).not.toContain('新建地址')
     })
 
     it('does not render nag alert in English locale either', async () => {
@@ -142,7 +142,7 @@ describe('Login component anonymous address creation cue', () => {
 
         const alerts = wrapper.findAll('.n-alert-stub')
         expect(alerts.length).toBe(0)
-        expect(wrapper.text()).toContain('新建邮箱')
+        expect(wrapper.text()).toContain('新建地址')
     })
 
     it('keeps form clean without nag alert for signed-in users', async () => {

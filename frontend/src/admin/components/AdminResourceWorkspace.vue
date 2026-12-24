@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
-import { cellText, formatNumber, statusClass } from '../admin-formatters'
+import { cellText, formatNumber } from '../admin-formatters'
 import AdminEmptyState from './AdminEmptyState.vue'
 import AdminDomainDropdown from './AdminDomainDropdown.vue'
 import AdminRefreshButton from './AdminRefreshButton.vue'
@@ -16,6 +16,7 @@ const props = defineProps({
 
 const { t: tCol } = useScopedI18n('admin.column')
 const { t } = useScopedI18n('admin.resource')
+const { t: tNav } = useScopedI18n('admin.nav')
 const { t: tCommon } = useScopedI18n('common')
 
 // Items for the "More" menu at the end of each row.
@@ -37,11 +38,13 @@ const addressMenuItems = (row) => [
 
 const domainMenuItems = (row) => [
     ...(row.receiveMode === 'cloudflare_email'
-        ? [{ label: t('autoSetup'), disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'cloudflare-setup') }]
+        ? [
+            { label: t('autoSetup'), disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'cloudflare-setup') },
+            { label: t('checkRouting'), disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'verify') },
+        ]
         : []),
     { label: t('startVerify'), disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'verify-start') },
     { label: t('checkVerify'), disabled: rowLocked(row) || !row.verificationAddress, run: () => props.actions.handleDomainRowAction(row, 'verify-check') },
-    { label: t('checkRouting'), disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'verify') },
     ...(row.isEnabled
         ? [{ label: t('disable'), danger: true, disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'domain-disable') }]
         : []),
@@ -65,187 +68,91 @@ const addressDomainStats = computed(() => {
     }))
 })
 
-const scrollToChannels = (event) => {
-    const el = document.getElementById('delivery-channels')
-    if (el) {
-        event?.preventDefault?.()
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-}
-
 // Lists you can add to end with a grey "New …" row; empty, that row is all they show.
 const newRowFor = (panel) => {
-    if (props.model.activeView === 'overview') return null
     if (panel.id === 'addresses') return { label: t('newAddressRow'), run: () => props.actions.openActionModal('new-address') }
     if (panel.id === 'domains') return { label: t('newDomainRow'), run: () => props.actions.handleAction('new-domain') }
     if (panel.id === 'users') return { label: t('newUserRow'), run: () => props.actions.openActionModal('new-user') }
     return null
 }
 
-const isPrimaryPanel = (panel) => (
-    panel.id === 'addresses' ||
-    panel.id === 'domains' ||
-    panel.id === 'channels' ||
-    panel.id === 'users' ||
-    panel.id === 'ops'
-)
+const isPrimaryPanel = (panel) => ['addresses', 'domains', 'channels', 'users', 'ops'].includes(panel.id)
+
+const EMPTY_KEYS = { sender: 'emptySenderDesc', sendbox: 'emptySendboxDesc' }
+const COUNT_KEYS = { addresses: 'countAddresses', domains: 'countDomains', users: 'countUsers' }
+const countLabel = (panel) => COUNT_KEYS[panel.id] && t(COUNT_KEYS[panel.id], { count: panel.rows.length })
+
+// Only these rows open a detail panel; the others hold everything they have to say.
+const opensDetail = (panel) => ['identity', 'users', 'routing'].includes(panel.kind)
+const isTextRight = (column) => column.type === 'number' || column.type?.endsWith('Actions')
+const columnClass = (column) => [
+    `col-${column.key || column.main || column.type}`,
+    { num: column.type === 'number', 'text-right': isTextRight(column), 'text-center': column.type === 'status' },
+]
+
+const overviewCards = computed(() => [
+    {
+        view: 'flow',
+        value: formatNumber(props.model.mailTotalCount ?? props.model.mailRows.length),
+        note: t('unreadCount', { count: formatNumber(props.model.explicitUnreadMailCount) }),
+    },
+    { view: 'identity', value: formatNumber(props.model.addressTotal) },
+    { view: 'routing', value: formatNumber(props.model.domainRows.length) },
+    {
+        view: 'ops',
+        value: props.model.workerStatusLabel,
+        note: props.model.dbVersionLabel && t('version', { version: props.model.dbVersionLabel }),
+        warn: props.model.workerStatusTone === 'warn' || props.model.blockingLoadErrors.length > 0,
+    },
+])
 </script>
 
 <template>
     <div v-if="model.activeView === 'overview'" class="overview-dashboard" :aria-label="t('overviewAria')">
-        <!-- 4 High Impact KPI & Navigation Cards -->
         <div class="overview-grid">
-            <button type="button" class="overview-card card-flow" @click="actions.setView('flow')">
-                <div class="card-top">
-                    <span class="card-kicker">{{ t('flowKicker') }}</span>
-                    <span class="card-badge" :class="{ 'is-unread': model.explicitUnreadMailCount > 0 }">
-                        {{ t('unreadCount', { count: formatNumber(model.explicitUnreadMailCount) }) }}
-                    </span>
-                </div>
-                <div class="card-main">
-                    <strong class="card-value">{{ formatNumber(model.mailRows.length) }}</strong>
-                    <span class="card-unit">{{ t('mailUnit') }}</span>
-                </div>
-                <div class="card-action">
-                    <span>{{ t('openFlow') }} &rarr;</span>
-                </div>
-            </button>
-
-            <button type="button" class="overview-card" @click="actions.setView('routing')">
-                <div class="card-top">
-                    <span class="card-kicker">{{ t('routingKicker') }}</span>
-                </div>
-                <div class="card-main">
-                    <strong class="card-value">{{ formatNumber(model.domainRows.length) }}</strong>
-                    <span class="card-unit">{{ t('domainUnit') }}</span>
-                </div>
-                <div class="card-action">
-                    <span>{{ t('manageDomains') }} &rarr;</span>
-                </div>
-            </button>
-
-            <button type="button" class="overview-card" @click="actions.setView('identity')">
-                <div class="card-top">
-                    <span class="card-kicker">{{ t('identityKicker') }}</span>
-                </div>
-                <div class="card-main">
-                    <strong class="card-value">{{ formatNumber(model.addressTotal) }}</strong>
-                    <span class="card-unit">{{ t('addressUnit') }}</span>
-                </div>
-                <div class="card-action">
-                    <span>{{ t('manageAddressesOverview') }} &rarr;</span>
-                </div>
-            </button>
-
-            <button type="button" class="overview-card" @click="actions.setView('ops')">
-                <div class="card-top">
-                    <span class="card-kicker">{{ t('opsKicker') }}</span>
-                    <span class="badge" :class="model.blockingLoadErrors.length ? 'badge-danger' : 'badge-ok'">
-                        <span class="badge-dot" />
-                        <span>{{ model.blockingLoadErrors.length ? t('needsReview') : model.workerStatusLabel }}</span>
-                    </span>
-                </div>
-                <div class="card-main">
-                    <strong class="card-value mono">{{ model.dbVersionLabel }}</strong>
-                    <span class="card-unit">{{ t('dbVersionUnit') }}</span>
-                </div>
-                <div class="card-action">
-                    <span>{{ t('viewOps') }} &rarr;</span>
-                </div>
+            <button v-for="card in overviewCards" :key="card.view" type="button" class="overview-card"
+                :class="{ warn: card.warn }" @click="actions.setView(card.view)">
+                <span class="card-label">{{ tNav(card.view) }}</span>
+                <strong class="card-value">{{ card.value }}</strong>
+                <span v-if="card.note" class="card-note">{{ card.note }}</span>
             </button>
         </div>
-
-        <!-- Lower Section: Recent Inbound Stream & Runtime Health -->
-        <div class="overview-sections">
-            <section class="panel overview-stream-panel">
-                <div class="panel-head">
-                    <div>
-                        <h2>{{ t('recentActivity') }}</h2>
-                    </div>
+        <section class="panel overview-stream-panel">
+            <div class="panel-head">
+                <div>
+                    <h2>{{ t('recentActivity') }}</h2>
                 </div>
-                <div class="table-wrap">
-                    <table v-if="recentMails.length">
-                        <thead>
-                            <tr>
-                                <th>{{ t('tableTime') }}</th>
-                                <th>{{ t('tableSender') }}</th>
-                                <th>{{ t('tableRecipient') }}</th>
-                                <th>{{ t('tableSubject') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="mail in recentMails" :key="mail.id" tabindex="0"
-                                @click="actions.selectRow('flow', mail.id)">
-                                <td class="time-text">{{ mail.time }}</td>
-                                <td class="mono cell-truncate" :title="mail.sender">{{ mail.sender || '-' }}</td>
-                                <td class="cell-truncate" :title="mail.to"><strong>{{ mail.to || '-' }}</strong></td>
-                                <td class="cell-truncate">{{ mail.subject || t('noSubject') }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div v-else-if="model.isLoaded" class="empty-pad">
-                        <p class="text-muted">{{ t('noRecentLogs') }}</p>
-                    </div>
+            </div>
+            <div class="table-wrap">
+                <table v-if="recentMails.length" class="overview-table">
+                    <thead>
+                        <tr>
+                            <th>{{ t('tableTime') }}</th>
+                            <th>{{ t('tableSender') }}</th>
+                            <th>{{ t('tableRecipient') }}</th>
+                            <th>{{ t('tableSubject') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="mail in recentMails" :key="mail.id" tabindex="0"
+                            @click="actions.selectRow('flow', mail.id)">
+                            <td class="time-text">{{ mail.time }}</td>
+                            <td class="cell-truncate" :title="mail.sender">{{ mail.sender || '-' }}</td>
+                            <td class="cell-truncate" :title="mail.to"><strong>{{ mail.to || '-' }}</strong></td>
+                            <td class="cell-truncate">{{ mail.subject || t('noSubject') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div v-else-if="model.isLoaded" class="empty-pad">
+                    <p class="text-muted">{{ t('noRecentLogs') }}</p>
                 </div>
-            </section>
-
-            <section class="panel overview-health-panel">
-                <div class="panel-head">
-                    <div>
-                        <h2>{{ t('systemHealth') }}</h2>
-                        <p>{{ t('systemHealthDesc') }}</p>
-                    </div>
-                </div>
-                <div class="inner-pad">
-                    <dl class="kv-grid">
-                        <div class="kv-item">
-                            <dt>{{ t('workerStatus') }}</dt>
-                            <dd>
-                                <span class="badge badge-ok">
-                                    <span class="badge-dot" />
-                                    <span>{{ model.workerStatusLabel }}</span>
-                                </span>
-                            </dd>
-                        </div>
-                        <div class="kv-item">
-                            <dt>{{ t('d1Database') }}</dt>
-                            <dd>
-                                <span class="badge mono badge-ok">
-                                    <span>{{ model.dbVersionLabel }}</span>
-                                </span>
-                            </dd>
-                        </div>
-                        <div class="kv-item">
-                            <dt>{{ t('totalDomains') }}</dt>
-                            <dd><strong>{{ model.domainRows.length }} {{ t('domainUnit') }}</strong></dd>
-                        </div>
-                        <div class="kv-item">
-                            <dt>{{ t('totalAddresses') }}</dt>
-                            <dd><strong>{{ model.addressTotal }} {{ t('addressUnit') }}</strong></dd>
-                        </div>
-                        <div class="kv-item">
-                            <dt>{{ t('inboundNotify') }}</dt>
-                            <dd>
-                                <span class="badge" :class="model.mailWebhook?.enabled ? 'badge-ok' : 'badge-neutral'">
-                                    <span>{{ model.mailWebhook?.enabled ? t('statusEnabled') : t('statusDisabled') }}</span>
-                                </span>
-                            </dd>
-                        </div>
-                        <div class="kv-item">
-                            <dt>{{ t('lastSyncTime') }}</dt>
-                            <dd class="mono text-muted">{{ model.lastSynced || t('realtimeSync') }}</dd>
-                        </div>
-                    </dl>
-                </div>
-            </section>
-        </div>
+            </div>
+        </section>
     </div>
 
     <!-- Regular Resource View Grid -->
     <div v-else class="view-grid">
-        <section v-for="panel in model.activePanels" :key="panel.id" class="panel"
-            :id="model.activeView === 'delivery' && panel.id === 'channels' ? 'delivery-channels' : undefined"
-            :class="[panel.layout, `panel-${panel.id}`]">
+        <section v-for="panel in model.activePanels" :key="panel.id" class="panel" :class="`panel-${panel.id}`">
             <!-- Primary Panel Toolbar: Standard 48px height across all views -->
             <div v-if="isPrimaryPanel(panel)" class="workspace-toolbar">
                 <div class="toolbar-left">
@@ -264,42 +171,12 @@ const isPrimaryPanel = (panel) => (
                 </div>
 
                 <div class="panel-head-actions">
-                    <span v-if="panel.id === 'addresses'" class="toolbar-range-indicator">
-                        {{ t('countAddresses', { count: panel.rows ? panel.rows.length : model.addressRows.length }) }}
-                    </span>
-                    <span v-else-if="panel.id === 'domains'" class="toolbar-range-indicator">
-                        {{ t('countDomains', { count: panel.rows ? panel.rows.length : 0 }) }}
-                    </span>
-                    <span v-else-if="panel.id === 'users'" class="toolbar-range-indicator">
-                        {{ t('countUsers', { count: panel.rows ? panel.rows.length : 0 }) }}
-                    </span>
-                    <span v-else-if="panel.id === 'channels'" class="toolbar-range-indicator">
-                        {{ t('countChannels', { count: panel.rows ? panel.rows.length : 0 }) }}
-                    </span>
-                    <span v-else-if="panel.id === 'ops'" class="toolbar-range-indicator">
-                        {{ t('countComponents', { count: panel.rows ? panel.rows.length : 0 }) }}
-                    </span>
-
-                    <button v-if="panel.id === 'ops'" class="btn small" type="button"
-                        :disabled="!!model.actionBusy" @click="actions.handleAction('health-check')">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                        </svg>
-                        <span>{{ t('healthCheck') }}</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Ops Runtime Boundary Strip -->
-            <div v-if="panel.id === 'ops' && model.opsBoundaryItems?.length" class="ops-boundary-strip" :aria-label="t('systemHealth')">
-                <div v-for="item in model.opsBoundaryItems" :key="item.label" class="ops-boundary-item">
-                    <span>{{ item.label }}</span>
-                    <strong class="status" :class="statusClass(item.value)">{{ item.value }}</strong>
+                    <span v-if="countLabel(panel)" class="toolbar-range-indicator">{{ countLabel(panel) }}</span>
                 </div>
             </div>
 
             <!-- Secondary section header for subordinate panels -->
-            <div v-else-if="!isPrimaryPanel(panel)" class="panel-section-head">
+            <div v-else class="panel-section-head">
                 <div class="panel-head-title">
                     <h3>{{ panel.title }}</h3>
                     <span v-if="panel.rows && panel.rows.length" class="panel-badge-count">{{ panel.rows.length }}</span>
@@ -308,18 +185,10 @@ const isPrimaryPanel = (panel) => (
 
             <div class="table-wrap">
                 <table :class="['resource-table', `table-${panel.id}`]">
-                    <caption class="sr-only">{{ t('tableCaption', { title: panel.title }) }}</caption>
+                    <caption class="sr-only">{{ panel.title }}</caption>
                     <thead>
                         <tr>
-                            <th v-for="column in panel.columns" :key="column.labelKey"
-                                :class="[
-                                    `col-${column.key || column.main || column.type}`,
-                                    {
-                                        num: column.type === 'number',
-                                        'text-right': column.type === 'number' || column.type === 'domainActions' || column.type === 'userActions' || column.type === 'addressActions' || column.type === 'shareActions',
-                                        'text-center': column.type === 'status'
-                                    }
-                                ]">
+                            <th v-for="column in panel.columns" :key="column.labelKey" :class="columnClass(column)">
                                 <template v-if="column.key === 'actions' || column.type?.endsWith?.('Actions')">
                                     <span class="sr-only">{{ tCol(column.labelKey) }}</span>
                                 </template>
@@ -330,20 +199,13 @@ const isPrimaryPanel = (panel) => (
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="row in panel.rows" :key="row.id" tabindex="0"
-                            :aria-selected="actions.isSelected(panel.kind, row)"
-                            :class="{ 'is-selected': actions.isSelected(panel.kind, row) }"
-                            @click="actions.selectRow(panel.kind, row.id)"
-                            @keydown="actions.handleRowKey($event, panel.kind, row)">
-                            <td v-for="column in panel.columns" :key="column.labelKey"
-                                :class="[
-                                    `col-${column.key || column.main || column.type}`,
-                                    {
-                                        num: column.type === 'number',
-                                        'text-right': column.type === 'number' || column.type === 'domainActions' || column.type === 'userActions' || column.type === 'addressActions' || column.type === 'shareActions',
-                                        'text-center': column.type === 'status'
-                                    }
-                                ]">
+                        <tr v-for="row in panel.rows" :key="row.id"
+                            :tabindex="opensDetail(panel) ? 0 : undefined"
+                            :aria-selected="opensDetail(panel) ? actions.isSelected(panel.kind, row) : undefined"
+                            :class="{ 'is-selected': actions.isSelected(panel.kind, row), 'is-static': !opensDetail(panel) }"
+                            @click="opensDetail(panel) && actions.selectRow(panel.kind, row.id)"
+                            @keydown="opensDetail(panel) && actions.handleRowKey($event, panel.kind, row)">
+                            <td v-for="column in panel.columns" :key="column.labelKey" :class="columnClass(column)">
                                 <template v-if="column.type === 'entity'">
                                     <div class="cell-main">
                                         <strong>
@@ -359,19 +221,15 @@ const isPrimaryPanel = (panel) => (
                                                 </svg>
                                             </button>
                                         </strong>
-                                        <span v-if="row[column.sub]" class="cell-sub">{{ cellText(row, column.sub) }}</span>
+                                        <span v-if="row[column.sub] && row[column.sub] !== row[column.main]" class="cell-sub">{{ cellText(row, column.sub) }}</span>
                                         <span v-if="column.tags && row[column.tags]?.length" class="tag-row">
                                             <span v-for="tag in row[column.tags]" :key="tag" class="tag">{{ tag }}</span>
                                         </span>
                                     </div>
                                 </template>
 
-                                <span v-else-if="column.type === 'status'" class="badge"
-                                    :class="[
-                                        'badge-' + (statusClass(row[`${column.key}Tone`] || row[column.key])),
-                                        { 'badge-dotless': column.key === 'credential' || (column.key === 'password' && (row[`${column.key}Tone`] === 'neutral' || !row[`${column.key}Tone`])) }
-                                    ]">
-                                    <span v-if="!(column.key === 'credential' || (column.key === 'password' && (row[`${column.key}Tone`] === 'neutral' || !row[`${column.key}Tone`])))" class="badge-dot" aria-hidden="true" />
+                                <span v-else-if="column.type === 'status'" class="badge" :class="`badge-${row[`${column.key}Tone`]}`">
+                                    <span class="badge-dot" aria-hidden="true" />
                                     <span>{{ cellText(row, column.key) }}</span>
                                 </span>
 
@@ -391,25 +249,13 @@ const isPrimaryPanel = (panel) => (
                                     <RowActionMenu :items="addressMenuItems(row)" />
                                 </div>
 
-                                <div v-else-if="column.type === 'shareActions'" class="row-actions share-actions cell-actions" @click.stop>
-                                    <button class="btn-action" type="button" @click="actions.copyText(row.path)">
-                                        {{ tCommon('copy') }}
-                                    </button>
-                                </div>
-
                                 <div v-else-if="column.type === 'domainActions'" class="row-actions domain-actions cell-actions" @click.stop>
                                     <RowActionMenu :items="domainMenuItems(row)" />
                                 </div>
 
-                                <strong v-else-if="column.type === 'strong'">{{ cellText(row, column.key) }}</strong>
                                 <span v-else-if="column.type === 'time'" class="time-text mono">{{ cellText(row, column.key) }}</span>
-                                <span v-else-if="column.type === 'mono'" class="mono"
-                                    :title="cellText(row, column.key)">{{ cellText(row, column.key) }}</span>
                                 <span v-else-if="column.type === 'number'">
                                     {{ Number.isFinite(Number(row[column.key])) ? formatNumber(row[column.key]) : '-' }}
-                                </span>
-                                <span v-else-if="panel.kind === 'ops' && column.key === 'action'" class="ops-action-hint">
-                                    {{ cellText(row, column.key) }}
                                 </span>
                                 <span v-else>{{ cellText(row, column.key) }}</span>
                             </td>
@@ -424,65 +270,11 @@ const isPrimaryPanel = (panel) => (
                             <td :colspan="panel.columns.length">
                                 <AdminEmptyState v-if="model.hasActiveFilters" :action-label="t('clearFilters')"
                                     @action="actions.handleAction('reset-filters')" />
-                                <AdminEmptyState v-else-if="model.activeView === 'delivery' && (panel.id === 'sender' || panel.id === 'sendbox')"
-                                    :description="panel.id === 'sender' ? t('emptySenderDesc') : t('emptySendboxDesc')">
-                                    <template #extra>
-                                        <a href="#delivery-channels" class="empty-guide-link" @click="scrollToChannels">
-                                            {{ t('configureChannelsLink') }} &rarr;
-                                        </a>
-                                    </template>
-                                </AdminEmptyState>
-                                <AdminEmptyState v-else />
+                                <AdminEmptyState v-else :title="EMPTY_KEYS[panel.id] && t(EMPTY_KEYS[panel.id])" />
                             </td>
                         </tr>
                     </tbody>
                 </table>
-            </div>
-        </section>
-
-        <section v-if="model.activeView === 'routing'" class="panel split panel-routing-check">
-            <div class="panel-section-head">
-                <div class="panel-head-title">
-                    <h3>{{ t('configCheck') }}</h3>
-                </div>
-            </div>
-            <div class="inner-pad timeline">
-                <div v-for="item in model.routingActivationRows" :key="item.code" class="timeline-row">
-                    <span class="mono">{{ item.code }}</span>
-                    <strong>{{ item.title }}</strong>
-                    <span class="badge" :class="'badge-' + (item.tone || 'neutral')">
-                        <span class="badge-dot" />
-                        <span>{{ item.state }}</span>
-                    </span>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="model.activeView === 'delivery'" class="panel">
-            <div class="panel-section-head">
-                <div class="panel-head-title">
-                    <h3>{{ t('contentProcessing') }}</h3>
-                </div>
-            </div>
-            <div class="inner-pad">
-                <dl class="kv-grid">
-                    <div class="kv-item">
-                        <dt>{{ t('aiExtract') }}</dt>
-                        <dd><span class="badge badge-neutral"><span class="badge-dot" />{{ t('aiExtractValue') }}</span></dd>
-                    </div>
-                    <div class="kv-item">
-                        <dt>{{ t('htmlPreview') }}</dt>
-                        <dd><span class="badge badge-ok"><span class="badge-dot" />{{ t('htmlPreviewValue') }}</span></dd>
-                    </div>
-                    <div class="kv-item">
-                        <dt>{{ t('attachmentTransfer') }}</dt>
-                        <dd><span class="badge badge-neutral"><span class="badge-dot" />{{ t('attachmentTransferValue') }}</span></dd>
-                    </div>
-                    <div class="kv-item">
-                        <dt>{{ t('autoReply') }}</dt>
-                        <dd><span class="badge badge-neutral"><span class="badge-dot" />{{ t('autoReplyValue') }}</span></dd>
-                    </div>
-                </dl>
             </div>
         </section>
     </div>

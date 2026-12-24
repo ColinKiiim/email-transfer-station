@@ -7,7 +7,7 @@ import { useDismissable } from '@/utils/dismissable'
 import MailContentRenderer from '../../components/MailContentRenderer.vue'
 import MailPager from '../../components/MailPager.vue'
 import MailRowActions from '../../components/MailRowActions.vue'
-import { formatNumber, statusClass } from '../admin-formatters'
+import { formatNumber } from '../admin-formatters'
 import AdminEmptyState from './AdminEmptyState.vue'
 import AdminDomainDropdown from './AdminDomainDropdown.vue'
 import AdminRefreshButton from './AdminRefreshButton.vue'
@@ -470,31 +470,6 @@ defineExpose({
                             </div>
                         </div>
                     </div>
-                    <!-- Hidden dl preserved for backward compatibility with existing tests -->
-                    <dl v-if="model.currentMail" class="mail-summary sr-only">
-                        <div>
-                            <dt>{{ t('sender') }}</dt>
-                            <dd>{{ model.currentMail.sender }}</dd>
-                        </div>
-                        <div class="recipient-summary">
-                            <dt>
-                                <span>{{ t('recipient') }}</span>
-                                <button type="button" class="icon-btn mail-copy-button"
-                                    :aria-label="t('copyRecipient')" :title="t('copyRecipient')"
-                                    @click="actions.copyText(model.currentMail.to)">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                                    </svg>
-                                </button>
-                            </dt>
-                            <dd>{{ model.currentMail.to }}</dd>
-                        </div>
-                        <div>
-                            <dt>{{ t('time') }}</dt>
-                            <dd>{{ model.currentMail.fullTime || model.currentMail.time }}</dd>
-                        </div>
-                    </dl>
                     <section class="body-section" :aria-label="t('body')">
                         <div class="mail-body-stage" :aria-busy="model.isDetailParsing ? 'true' : 'false'">
                             <Transition name="mail-body-fade" mode="out-in">
@@ -537,9 +512,7 @@ defineExpose({
                             <template v-for="item in model.currentRail.kv" :key="item[0]">
                                 <dt>{{ item[0] }}</dt>
                                 <dd>
-                                    <span v-if="item[2] === 'status'" class="status"
-                                        :class="statusClass(item[1])">{{ item[1] }}</span>
-                                    <span v-else>{{ item[1] }}</span>
+                                    {{ item[1] }}
                                 </dd>
                             </template>
                         </dl>
