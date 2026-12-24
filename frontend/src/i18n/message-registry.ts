@@ -64,7 +64,6 @@ export const MESSAGE_REGISTRY = {
       "en": "{count} selected",
       "zh": "已选 {count} 项"
     },
-    "success": { "en": "Done", "zh": "已完成" },
     "unselectAll": { "en": "Clear selection", "zh": "取消全选" },
     "unread": {
       "en": "Unread",
@@ -139,7 +138,6 @@ export const MESSAGE_REGISTRY = {
       "zh": "已选 {count} 项"
     },
     "showCode": { "en": "Show raw data", "zh": "显示原始数据" },
-    "success": { "en": "Done", "zh": "已完成" },
     "unselectAll": { "en": "Clear selection", "zh": "取消全选" }
   },
   "components.AddressSelect": {
@@ -372,7 +370,6 @@ export const MESSAGE_REGISTRY = {
     "emptyAssignedAddress": { "en": "No addresses assigned to you yet", "zh": "管理员还没有给你分配地址" },
     "name": { "en": "Address", "zh": "地址" },
     "send_count": { "en": "Sent", "zh": "已发送" },
-    "success": { "en": "done", "zh": "成功" },
     "targetUserEmail": { "en": "Their account email", "zh": "对方账号的邮箱" },
     "transferAddress": { "en": "Transfer", "zh": "转给别人" },
     "transferAddressTip": { "en": "After the transfer, this address leaves your account", "zh": "转出后，这个地址就不在你的账号里了" },
@@ -687,7 +684,7 @@ export const MESSAGE_REGISTRY = {
     "setupDisabled": { "en": "Disabled", "zh": "已停用" },
     "setupUnknown": { "en": "Unknown", "zh": "未知" },
     "attachmentCount": {
-      "en": "{count} attachments",
+      "en": "Attachments: {count}",
       "zh": "{count} 个附件"
     },
     "noAttachment": {
@@ -1389,6 +1386,7 @@ export const MESSAGE_REGISTRY = {
     "deletedCount": { "en": "Deleted {count} messages", "zh": "已删除 {count} 封邮件" }
   },
   "utils.apiError": {
+    "noDomains": { "en": "No domains yet. Contact your administrator", "zh": "还没有可用的域名，请联系管理员" },
     "badRequest": { "en": "Something you entered isn't right. Check it and try again", "zh": "填写的内容有问题，请检查后再试" },
     "unauthorized": { "en": "Your sign-in expired. Sign in again", "zh": "登录已过期，请重新登录" },
     "forbidden": { "en": "You don't have permission to do this", "zh": "你没有权限这样做" },

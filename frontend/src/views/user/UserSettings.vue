@@ -126,11 +126,4 @@ const deleteAccount = async () => {
     color: var(--ets-text-strong, #111827);
     word-break: break-all;
 }
-
-.note-desc {
-    font-size: 13px;
-    color: var(--ets-text-muted, #6b7280);
-    line-height: 1.6;
-    margin: 0;
-}
 </style>

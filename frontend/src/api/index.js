@@ -155,7 +155,7 @@ const getOpenSettings = async (message, notification) => {
             const domains = Array.isArray(res["domains"]) ? res["domains"] : [];
             const domainLabels = res["domainLabels"] || [];
             if (domains.length < 1) {
-                message?.error?.("No domains found, please check your worker settings");
+                message?.error?.(i18n.global.t('utils.apiError.noDomains'));
             }
             Object.assign(openSettings.value, {
                 ...res,

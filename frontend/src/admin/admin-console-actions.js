@@ -532,6 +532,11 @@ export const useAdminConsoleActions = ({
         )
     }
 
+    const showCloudflareReady = ({ verification_address: address }) => showSuccess(address
+        ? t('cloudflareConfiguredSendTest', { address })
+        : t('cloudflareConfiguredStartVerification'))
+
+    // Null when the owner keeps the existing catch-all rule.
     const performCloudflareSetup = async (domainRow) => {
         const check = await adminApi.checkCloudflareDomain(domainRow.sourceId)
         if (!check?.automatic_setup_supported) {
@@ -581,11 +586,7 @@ export const useAdminConsoleActions = ({
             },
             async () => {
                 const verification = await performCloudflareSetup(domainRow)
-                if (verification) {
-                    showSuccess(verification?.verification_address
-                        ? t('cloudflareConfiguredSendTest', { address: verification.verification_address })
-                        : t('cloudflareConfiguredStartVerification'))
-                }
+                if (verification) showCloudflareReady(verification)
             }
         )
     }
@@ -618,9 +619,7 @@ export const useAdminConsoleActions = ({
             }
             if (mode === 'cloudflare_email') {
                 const verification = await performCloudflareSetup(rowRef)
-                showSuccess(verification?.verification_address
-                    ? t('cloudflareConfiguredSendTest', { address: verification.verification_address })
-                    : t('cloudflareConfiguredStartVerification'))
+                if (verification) showCloudflareReady(verification)
             } else if (mode === 'improvmx_forward') {
                 const verification = await startDomainVerification({
                     id: row.id,

@@ -285,15 +285,6 @@ onMounted(async () => {
   max-width: 1080px;
 }
 
-.inline-warning {
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 16px;
-  background: var(--ets-warn-soft);
-  color: var(--ets-warn) !important;
-  font-size: 13px !important;
-}
-
 .login-panel {
   min-width: 0;
   background: transparent;
@@ -305,7 +296,6 @@ onMounted(async () => {
   text-align: left;
 }
 
-.access-card :deep(.n-card),
 .login-panel :deep(.n-card) {
   background: transparent;
 }

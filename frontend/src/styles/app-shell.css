@@ -206,12 +206,6 @@ body:has(.ets-shell),
     cursor: default;
 }
 
-.ets-shell .shell-btn.is-bordered {
-    border-color: var(--ets-border);
-    background: var(--ets-surface);
-    color: var(--ets-text);
-}
-
 @media (hover: hover) and (pointer: fine) {
     .ets-shell .shell-btn.is-destructive:hover:not(:disabled) {
         color: var(--ets-danger);
@@ -460,14 +454,6 @@ body:has(.ets-shell),
     white-space: nowrap;
 }
 
-.ets-shell .shell-toolbar-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: flex-end;
-}
-
 .ets-shell .shell-page {
     flex: 1 1 auto;
     min-width: 0;
@@ -478,13 +464,6 @@ body:has(.ets-shell),
 
 .ets-shell .shell-page-narrow {
     max-width: 680px;
-}
-
-.ets-shell .shell-page-intro {
-    margin: 0 0 16px;
-    color: var(--ets-text-muted);
-    font-size: var(--text-callout);
-    line-height: var(--text-callout-lh);
 }
 
 /* ---------- Narrow screens: sidebar becomes a drawer ---------- */
@@ -512,7 +491,7 @@ body:has(.ets-shell),
     }
 
     /* The top bar already names the page. */
-    .ets-shell .shell-toolbar:not(:has(.shell-toolbar-actions)) {
+    .ets-shell .shell-toolbar {
         display: none;
     }
 

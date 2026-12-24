@@ -153,7 +153,6 @@ const mailItemClass = (row) => {
 const deleteMail = async () => {
   try {
     await props.deleteMail(curMail.value.id);
-    message.success(t("success"));
     await closeMail();
     curMail.value = null;
     await refresh();
@@ -208,7 +207,6 @@ const multiActionDeleteMail = async () => {
         tip: `${index + 1}/${selectedMails.length}`
       };
     }
-    message.success(t("success"));
     await refresh();
   } catch (error) {
     message.error(errorMessage(error));

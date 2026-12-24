@@ -186,12 +186,6 @@ onMounted(async () => {
     margin: 0 0 2px 0;
 }
 
-.attachment-subtitle {
-    font-size: 12.5px;
-    color: var(--ets-text-muted, #6b7280);
-    margin: 0;
-}
-
 .attachment-table-wrapper {
     padding: 6px 14px 14px 14px;
 }

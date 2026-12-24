@@ -361,7 +361,6 @@ const deleteSingleMail = async (row) => {
   try {
     isRowActionBusy.value = true
     await props.deleteMail(row.id)
-    message.success(t('success'))
     if (curMail.value?.id === row.id) {
       curMail.value = null
     }
@@ -377,7 +376,6 @@ const deleteCurrentMail = async () => {
   if (!props.enableUserDeleteEmail || !curMail.value) return
   try {
     await props.deleteMail(curMail.value.id)
-    message.success(t('success'))
     curMail.value = null
     await refresh()
   } catch (error) {
@@ -415,24 +413,18 @@ const multiActionMarkRead = async (read = true) => {
 
   isBatchOperating.value = true
   isRefreshing.value = true
-  let failCount = 0
-  let successCount = 0
+  let failed = false
 
   try {
     for (const mail of selectedMails) {
       try {
         await updateSingleMailReadState(mail, read)
-        successCount++
       } catch (err) {
         console.error(err)
-        failCount++
+        failed = true
       }
     }
-    if (failCount > 0) {
-      message.warning(t('markReadFailed'))
-    } else {
-      message.success(t('success'))
-    }
+    if (failed) message.warning(t('markReadFailed'))
   } finally {
     isBatchOperating.value = false
     isRefreshing.value = false

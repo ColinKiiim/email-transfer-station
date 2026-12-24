@@ -55,11 +55,6 @@ const canCreateOrBindAddress = computed(() =>
 const changeMailAddress = async (address_id) => {
     try {
         const res = await api.fetch(`/user_api/bind_address_jwt/${address_id}`);
-        message.success(t('changeMailAddress') + " " + t('success'));
-        if (!res.jwt) {
-            message.error("jwt not found");
-            return;
-        }
         jwt.value = res.jwt;
         await router.push(getRouterPathWithLang("/", locale.value))
         location.reload();
@@ -71,11 +66,10 @@ const changeMailAddress = async (address_id) => {
 
 const unbindAddress = async (address_id) => {
     try {
-        const res = await api.fetch(`/user_api/unbind_address`, {
+        await api.fetch(`/user_api/unbind_address`, {
             method: 'POST',
             body: JSON.stringify({ address_id })
         });
-        message.success(t('unbindAddress') + " " + t('success'));
         await fetchData();
     } catch (error) {
         console.log(error)
@@ -93,14 +87,13 @@ const transferAddress = async () => {
         return;
     }
     try {
-        const res = await api.fetch(`/user_api/transfer_address`, {
+        await api.fetch(`/user_api/transfer_address`, {
             method: 'POST',
             body: JSON.stringify({
                 address_id: currentAddressId.value,
                 target_user_email: targetUserEmail.value
             })
         });
-        message.success(t('transferAddress') + " " + t('success'));
         await fetchData();
         showTranferAddress.value = false;
         currentAddressId.value = 0;
@@ -263,10 +256,6 @@ onMounted(async () => {
     border-radius: 8px;
     border: 1px solid var(--ets-border);
     -webkit-overflow-scrolling: touch;
-}
-
-.portal-tip {
-    margin-bottom: 12px;
 }
 
 .new-item-btn {

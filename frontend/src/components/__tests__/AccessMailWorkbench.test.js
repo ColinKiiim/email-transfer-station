@@ -198,7 +198,7 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         expect(rows[0].classes()).not.toContain('is-unread')
         expect(rows[1].classes()).toContain('is-unread')
         expect(rows[2].classes()).not.toContain('is-unread')
-        expect(message.success).toHaveBeenCalledWith('已完成')
+        expect(message.success).not.toHaveBeenCalled()
 
         wrapper.unmount()
     })
@@ -251,7 +251,7 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         const rows = wrapper.findAll('.mail-row')
         expect(rows[0].classes()).toContain('is-unread')
         expect(rows[1].classes()).toContain('is-unread')
-        expect(message.success).toHaveBeenCalledWith('已完成')
+        expect(message.success).not.toHaveBeenCalled()
 
         wrapper.unmount()
     })

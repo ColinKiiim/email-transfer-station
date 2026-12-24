@@ -227,12 +227,6 @@ const copyText = useCopyText()
   text-align: left;
 }
 
-.credential-tip {
-  margin: 0;
-  color: var(--n-text-color-2);
-  line-height: 1.6;
-}
-
 .credential-section-top {
   display: flex;
   align-items: center;
@@ -296,13 +290,6 @@ const copyText = useCopyText()
   margin: 0 0 4px;
   font-size: 14px;
   font-weight: 600;
-}
-
-.credential-security-tip {
-  margin: 0;
-  color: var(--ets-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
 }
 
 .credential-actions {
