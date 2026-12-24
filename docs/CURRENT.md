@@ -1,6 +1,34 @@
 # Current project state
 
-Updated: 2026-12-16 (Asia/Singapore)
+Updated: 2026-12-25 (Asia/Singapore)
+
+## Wording, layout and cleanup pass — 2026-12-25
+
+- Wording (ce2f916): interface and Worker messages rewritten in Chinese and
+  English, one name per thing. The admin console lost panels that repeated each
+  other or showed invented states; the address list shows the account an
+  address is bound to (a read-only `user_email` in `address_api.ts`).
+- Layout (3a693e8): page name in the top bar at 900px and below, area links and
+  sign-out in the drawer; the collapsed desktop sidebar floats out on hover or
+  keyboard focus; glass on touch only (`styles/glass.css`); visible dark fields.
+- Cleanup (c0891d5, 1eb8bdf): about 300 lines of unused CSS, toasts that
+  repeated what the page shows, a second "more details" in the admin reader.
+  Adding a domain no longer reports Cloudflare as set up when the owner keeps
+  the existing catch-all rule.
+
+Deploys: Pages runs 51651545183, 51652653563, 51653429059 and 51653885507 (last,
+1eb8bdf), all successful; the live stylesheet contains the new glass rules.
+Actions skipped the Worker each time (no `WORKER_WRANGLER_TOML` secret), so it
+was deployed from this machine: version `95899081-020f-42a2-b75b-2429e35b581a`,
+100% of traffic, `worker/` unchanged since. Live checks: `/health_check` 200;
+`/api/settings`, `/user_api/bind_address` and `/api/admin/domains` answer 401
+with the new messages. No D1 migration.
+
+Checked against a local Worker at 390, 820 and 1360 px; not every page was seen
+in every width and theme. Not checked: the signed-in production console, E2E
+(pull-request only), Telegram pages, real devices. Once, locally,
+`/api/admin/domains` and `/api/admin/db_version` took 30 s together and the
+inbox stayed on "Loading"; it did not recur and the cause is unknown.
 
 ## Owner decisions on the 12-15 audit — 2026-12-16
 
