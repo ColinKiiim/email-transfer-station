@@ -676,7 +676,6 @@ html.dark .admin-next-host .gmail-loading-pill {
     border-radius: var(--radius);
     padding: 4px;
     background: var(--surface);
-    backdrop-filter: blur(20px);
     border: 1px solid var(--border-strong);
     box-shadow: var(--shadow-pop);
     display: flex;
@@ -1248,7 +1247,6 @@ html.dark .admin-next-host .gmail-loading-pill {
     z-index: 1000;
     min-width: 120px;
     background: var(--surface);
-    backdrop-filter: blur(20px);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius);
     box-shadow: var(--shadow-pop);
@@ -2437,8 +2435,6 @@ html.dark .admin-next-host .gmail-loading-pill {
     place-items: center;
     padding: 18px;
     background: var(--scrim);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
 }
 
 .admin-next-host .modal {
@@ -2805,7 +2801,7 @@ html.dark .admin-next-host .gmail-loading-pill {
     }
 
     .admin-next-host .table-wrap table {
-        min-width: 840px;
+        min-width: 760px;
     }
 
     .admin-next-host .mail-workbench {
@@ -3194,7 +3190,7 @@ html.dark .admin-next-host .gmail-loading-pill {
 /* Apple HIG Resource Table Architecture */
 .admin-next-host .resource-table {
     width: 100%;
-    min-width: 860px;
+    min-width: 760px;
     table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;

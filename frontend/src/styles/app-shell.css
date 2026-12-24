@@ -356,16 +356,28 @@ body:has(.ets-shell),
     line-height: var(--text-footnote-lh);
 }
 
+/* The rail's column stays narrow; floated out, the sidebar lies over the page. */
+.ets-shell.is-sidebar-collapsed .shell-sidebar {
+    width: var(--shell-rail-width);
+}
+
+.ets-shell.is-sidebar-collapsed:not(.is-rail) .shell-sidebar {
+    z-index: 25;
+    width: var(--shell-sidebar-width);
+    border-radius: 0 var(--ets-radius-xl) var(--ets-radius-xl) 0;
+    box-shadow: 0.5px 0 0 var(--ets-border), 10px 0 32px rgba(0, 0, 0, 0.16);
+}
+
 /* Collapsed rail: only text hides, so every icon keeps its position. */
-.ets-shell.is-sidebar-collapsed .shell-nav-group-title {
+.ets-shell.is-rail .shell-nav-group-title {
     visibility: hidden;
 }
 
-.ets-shell.is-sidebar-collapsed .shell-nav-link {
+.ets-shell.is-rail .shell-nav-link {
     width: 52px;
 }
 
-.ets-shell.is-sidebar-collapsed .shell-nav-text {
+.ets-shell.is-rail .shell-nav-text {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -374,14 +386,14 @@ body:has(.ets-shell),
     white-space: nowrap;
 }
 
-.ets-shell.is-sidebar-collapsed .shell-nav-badge,
-.ets-shell.is-sidebar-collapsed .shell-nav-dot {
+.ets-shell.is-rail .shell-nav-badge,
+.ets-shell.is-rail .shell-nav-dot {
     position: absolute;
     top: 2px;
     right: 2px;
 }
 
-.ets-shell.is-sidebar-collapsed .shell-nav-badge {
+.ets-shell.is-rail .shell-nav-badge {
     min-width: 16px;
     height: 16px;
     border-radius: 999px;
@@ -393,7 +405,7 @@ body:has(.ets-shell),
     text-align: center;
 }
 
-.ets-shell.is-sidebar-collapsed .shell-sidebar-foot {
+.ets-shell.is-rail .shell-sidebar-foot {
     display: none;
 }
 
@@ -465,7 +477,7 @@ body:has(.ets-shell),
 }
 
 .ets-shell .shell-page-narrow {
-    max-width: 760px;
+    max-width: 680px;
 }
 
 .ets-shell .shell-page-intro {
@@ -491,8 +503,52 @@ body:has(.ets-shell),
         padding-right: 4px;
     }
 
-    .ets-shell .shell-product-brand .product-brand-copy span {
+    .ets-shell .shell-page-title {
+        overflow: hidden;
+        font-size: var(--text-title3);
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* The top bar already names the page. */
+    .ets-shell .shell-toolbar:not(:has(.shell-toolbar-actions)) {
         display: none;
+    }
+
+    .ets-shell .shell-drawer-links {
+        border-top: 1px solid var(--ets-divider);
+        padding-top: 12px;
+    }
+
+    .ets-shell .shell-drawer-links .surface-links {
+        display: grid;
+        gap: 2px;
+    }
+
+    .ets-shell .shell-drawer-links .surface-link {
+        gap: 10px;
+        height: 44px;
+        padding: 0 12px;
+        color: var(--ets-text);
+        font-size: var(--text-body);
+    }
+
+    .ets-shell .shell-drawer-links .surface-link span {
+        position: static;
+        width: auto;
+        height: auto;
+        clip: auto;
+    }
+
+    .ets-shell .shell-drawer-links .surface-link svg {
+        width: 20px;
+        color: var(--ets-text-muted);
+    }
+
+    .ets-shell .shell-nav-link.is-armed,
+    .ets-shell .shell-nav-link.is-armed svg {
+        color: var(--ets-danger);
     }
 
     .ets-shell .shell-topbar {
@@ -510,12 +566,12 @@ body:has(.ets-shell),
         padding-top: calc(12px + env(safe-area-inset-top));
         padding-bottom: calc(12px + env(safe-area-inset-bottom));
         background: var(--ets-surface);
-        box-shadow: var(--ets-shadow-overlay);
         transform: translateX(-105%);
         transition: transform var(--ets-motion-base) var(--ets-motion-ease);
     }
 
     .ets-shell.is-drawer-open .shell-sidebar {
+        box-shadow: var(--ets-shadow-overlay);
         transform: none;
     }
 
@@ -557,20 +613,6 @@ body:has(.ets-shell),
         padding: 6px 12px;
     }
 
-    /* Labels collapse to icons; each button keeps its accessible name. */
-    .ets-shell .shell-actions .shell-btn .shell-btn-label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-    }
-
-    .ets-shell .shell-actions .shell-btn {
-        width: var(--ets-control);
-        padding: 0;
-    }
 }
 
 /* Phones: the search field moves to its own row under the top bar. */
@@ -604,9 +646,5 @@ body:has(.ets-shell),
         grid-row: 2;
         grid-column: 1 / -1;
         padding: 0 12px 10px;
-    }
-
-    .ets-shell .shell-product-brand .product-brand-copy {
-        display: none;
     }
 }

@@ -13,7 +13,6 @@ import { putBlobToSignedUrl } from '../utils/s3-upload'
 import AddressBar from './index/AddressBar.vue';
 import AppShell from '../components/AppShell.vue';
 import AppUtilityMenu from '../components/AppUtilityMenu.vue';
-import ProductSurfaceLinks from '../components/ProductSurfaceLinks.vue';
 import AccessMailWorkbench from '../components/AccessMailWorkbench.vue';
 import SendBox from '../components/SendBox.vue';
 import AutoReply from './index/AutoReply.vue';
@@ -142,6 +141,7 @@ watch(
     :brand-context="t('brandContext')"
     :nav-label="t('mainNav')"
     :toggle-label="t('toggleSidebar')"
+    surface="home"
     @select="indexTab = $event"
     @toggle-sidebar="sidebarCollapsed = !sidebarCollapsed"
   >
@@ -150,7 +150,6 @@ watch(
     </template>
 
     <template #actions>
-      <ProductSurfaceLinks current="home" />
       <AppUtilityMenu mail-options />
     </template>
 

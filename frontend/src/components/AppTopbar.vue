@@ -104,9 +104,7 @@ const onLogoClick = async () => {
   min-height: var(--ets-header-height, 56px);
   flex-shrink: 0;
   padding: 0 16px;
-  background: var(--ets-glass-bg, var(--ets-surface));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--ets-surface);
   border-bottom: 1px solid var(--ets-border);
   box-sizing: border-box;
   transition: background-color var(--ets-motion-base), border-color var(--ets-motion-base);

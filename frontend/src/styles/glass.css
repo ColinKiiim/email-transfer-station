@@ -1,0 +1,41 @@
+/*
+ * Glass for the layers that float over content on touch devices: menus,
+ * dialogs and toasts. Pointer layouts, cards, lists and the full-height
+ * drawer stay opaque, and so does everything when the system asks for less
+ * transparency. Sizes and positions stay with each component.
+ */
+@media (pointer: coarse) and (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+    :root {
+        --ets-glass-menu: blur(6px) contrast(0.333) brightness(1.47) saturate(2.3);
+        --ets-glass-fill: rgba(249, 249, 249, 0.72);
+        --ets-glass-rim: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14), inset 0 0 8px rgba(255, 255, 255, 0.35),
+            0 16px 40px -12px rgba(0, 0, 0, 0.22);
+    }
+
+    html.dark {
+        --ets-glass-menu: blur(6px) contrast(0.69) brightness(0.7) saturate(2);
+        --ets-glass-fill: rgba(38, 38, 38, 0.72);
+        --ets-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18), inset 0 0 8px rgba(255, 255, 255, 0.06),
+            0 16px 40px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    @supports (backdrop-filter: blur(1px)) {
+        :is(.utility-panel, .action-dropdown-menu, .domain-dropdown-menu, .mail-select-menu, .n-dropdown-menu, .n-base-select-menu) {
+            border-color: transparent !important;
+            border-radius: 14px !important;
+            background: color-mix(in srgb, var(--ets-glass-fill) 40%, transparent) !important;
+            backdrop-filter: var(--ets-glass-menu);
+            box-shadow: var(--ets-glass-rim) !important;
+        }
+
+        :is(.modal, .confirm-dialog, .n-dialog, .n-modal.n-card, .n-message:not(.n-message--error-type)) {
+            background: var(--ets-glass-fill) !important;
+            backdrop-filter: blur(28px) saturate(1.8);
+            box-shadow: var(--ets-glass-rim) !important;
+        }
+
+        :is(.confirm-dialog, .n-dialog, .n-modal.n-card) {
+            border-radius: 20px;
+        }
+    }
+}

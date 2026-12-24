@@ -12,7 +12,6 @@ import { useStorage } from '@vueuse/core'
 import AppShell from '../components/AppShell.vue'
 import AppUtilityMenu from '../components/AppUtilityMenu.vue'
 import AccessMailWorkbench from '../components/AccessMailWorkbench.vue'
-import ProductSurfaceLinks from '../components/ProductSurfaceLinks.vue'
 import AddressMangement from './user/AddressManagement.vue'
 import UserSettingsPage from './user/UserSettings.vue'
 import UserAuthenticators from './user/UserAuthenticators.vue'
@@ -40,7 +39,6 @@ const { t: tc } = useScopedI18n('utils.confirm')
 const logoutTap = useConfirmTap()
 
 const isSignedIn = computed(() => !!userSettings.value.user_email)
-const roleLabel = computed(() => userSettings.value.user_role?.role || t('noRole'))
 const canCreateOrBindAddress = computed(() =>
   userSettings.value.is_admin
   || userSettings.value.can_bind_address === true
@@ -81,9 +79,9 @@ const showBindAddress = ref(false)
 const pageTitle = computed(() => t(userTab.value))
 const identityMeta = computed(() => {
   if (!isSignedIn.value) return t('identityMetaGuest')
-  if (userSettings.value.is_admin) return t('identityMetaAdmin', { role: roleLabel.value })
-  if (userSettings.value.can_create_address) return t('identityMetaCanCreate', { role: roleLabel.value })
-  return t('identityMetaAssigned', { role: roleLabel.value })
+  const access = userSettings.value.is_admin ? 'identityMetaAdmin'
+    : userSettings.value.can_create_address ? 'identityMetaCanCreate' : 'identityMetaAssigned'
+  return [userSettings.value.user_role?.role, t(access)].filter(Boolean).join(' · ')
 })
 
 const fetchAddressOptions = async () => {
@@ -202,24 +200,14 @@ onMounted(async () => {
     :brand-context="t('brandContext')"
     :nav-label="t('mainNav')"
     :toggle-label="t('toggleSidebar')"
+    surface="user"
+    can-sign-out
+    @sign-out="logout"
     @select="userTab = $event"
     @toggle-sidebar="sidebarCollapsed = !sidebarCollapsed"
   >
     <template #actions>
-      <ProductSurfaceLinks current="user" />
       <AppUtilityMenu mail-options />
-      <div class="shell-divider" role="separator"></div>
-      <button class="shell-btn is-destructive" type="button"
-        :class="{ 'is-armed': logoutTap.isArmed('logout') }"
-        :data-confirm-armed="logoutTap.isArmed('logout')"
-        :aria-label="logoutTap.isArmed('logout') ? tc('confirmLogout') : t('signOut')"
-        @click="logoutTap.tap('logout', logout)">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
-          <path d="M10 17l-5-5 5-5M5 12h11" />
-        </svg>
-        <span class="shell-btn-label">{{ logoutTap.isArmed('logout') ? tc('confirmLogout') : t('signOut') }}</span>
-      </button>
     </template>
 
     <template #sidebar-footer>

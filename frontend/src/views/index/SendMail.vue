@@ -178,23 +178,17 @@ onMounted(async () => {
         <div class="sendmail-container">
             <div class="sendmail-card">
                 <div v-if="!settings.send_balance || settings.send_balance <= 0">
-                    <div class="sendmail-header">
-                        <h3 class="sendmail-title">{{ t('sendmail') }}</h3>
-                    </div>
                     <n-alert type="warning" :show-icon="false" :bordered="false" class="sendmail-alert">
-                        <span>{{ t('send_balance') }}: 0</span>
+                        <span>{{ t('noBalance') }}</span>
                         <n-button type="primary" tertiary @click="requestAccess" size="small">{{ t('requestAccess') }}</n-button>
                     </n-alert>
                     <AdminContact />
                 </div>
                 <div v-else>
                     <div class="sendmail-header">
-                        <div class="header-title-row">
-                            <h3 class="sendmail-title">{{ t('sendmail') }}</h3>
-                            <n-tag type="info" size="small" round :bordered="false" class="balance-tag">
-                                {{ t('send_balance') }}: {{ settings.send_balance }}
-                            </n-tag>
-                        </div>
+                        <n-tag type="info" size="small" round :bordered="false" class="balance-tag">
+                            {{ t('send_balance', { count: settings.send_balance }) }}
+                        </n-tag>
                     </div>
                     <div class="sendmail-form-wrap">
                         <n-form :model="sendMailModel">
@@ -276,20 +270,6 @@ onMounted(async () => {
     margin-bottom: 18px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--ets-border);
-}
-
-.header-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.sendmail-title {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ets-text-strong);
 }
 
 .sendmail-alert {

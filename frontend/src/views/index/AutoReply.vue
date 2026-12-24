@@ -61,7 +61,7 @@ onMounted(async () => {
 <template>
     <div class="settings-page-wrapper" v-if="settings.address">
         <div class="settings-container">
-            <SettingsCardShell :title="t('settings')">
+            <SettingsCardShell>
                 <div class="settings-form">
                     <n-form-item :label="t('enableAutoReply')">
                         <n-switch v-model:value="enableAutoReply" :round="false" />

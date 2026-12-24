@@ -8,7 +8,6 @@ import { errorMessage } from '../utils/api-error'
 import AppShell from '../components/AppShell.vue'
 import AppUtilityMenu from '../components/AppUtilityMenu.vue'
 import AccessMailWorkbench from '../components/AccessMailWorkbench.vue'
-import ProductSurfaceLinks from '../components/ProductSurfaceLinks.vue'
 import { getRouterPathWithLang } from '../utils'
 
 const route = useRoute()
@@ -82,7 +81,6 @@ onMounted(resolveToken)
 <template>
   <AppShell class="token-shell" :brand-context="t('brandContext')">
     <template #actions>
-      <ProductSurfaceLinks />
       <AppUtilityMenu mail-options />
     </template>
 

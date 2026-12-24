@@ -25,7 +25,10 @@ export const MESSAGE_REGISTRY = {
       "zh": "测试"
     },
     "urlMissing": { "en": "Enter a URL", "zh": "请填写 URL" },
-    "viewDoc": { "en": "View setup guide", "zh": "查看配置说明" }
+    "viewDoc": { "en": "View setup guide", "zh": "查看配置说明" },
+    "method": { "en": "Method", "zh": "请求方法" },
+    "headers": { "en": "Headers (JSON)", "zh": "请求头（JSON）" },
+    "body": { "en": "Body", "zh": "请求内容" }
   },
   "components.MailBox": {
     "autoRefresh": {
@@ -319,19 +322,14 @@ export const MESSAGE_REGISTRY = {
     "bind_address": { "en": "New address", "zh": "新建地址" },
     "user_mail_box_tab": { "en": "Inbox", "zh": "收件箱" },
     "user_settings": { "en": "Account settings", "zh": "账号设置" },
-    "noRole": {
-      "en": "No role",
-      "zh": "无角色"
-    },
     "identityMetaGuest": { "en": "Sign in to see your addresses and mail", "zh": "登录后查看你的地址和邮件" },
-    "identityMetaAdmin": { "en": "{role} · Administrator", "zh": "{role} · 管理员" },
-    "identityMetaCanCreate": { "en": "{role} · Can create addresses", "zh": "{role} · 可以新建地址" },
-    "identityMetaAssigned": { "en": "{role} · Addresses assigned by an administrator", "zh": "{role} · 地址由管理员分配" },
+    "identityMetaAdmin": { "en": "Administrator", "zh": "管理员" },
+    "identityMetaCanCreate": { "en": "Can create addresses", "zh": "可以新建地址" },
+    "identityMetaAssigned": { "en": "Addresses assigned by an administrator", "zh": "地址由管理员分配" },
     "loginHeading": {
       "en": "Sign in to ETS Mail",
       "zh": "登录 ETS Mail"
-    },
-    "signOut": { "en": "Sign out", "zh": "退出登录" }
+    }
   },
   "views.user.UserLogin": {
     "email": {
@@ -357,16 +355,6 @@ export const MESSAGE_REGISTRY = {
     "verifyCode": { "en": "Verification code", "zh": "验证码" },
     "verifyCodeSent": { "en": "We sent a code to your email", "zh": "验证码已发到你的邮箱" },
     "waitforVerifyCode": { "en": "Resend in {timeout}s", "zh": "{timeout} 秒后可重发" }
-  },
-  "views.user.UserBar": {
-    "assignedOnly": { "en": "Addresses assigned by an administrator", "zh": "地址由管理员分配" },
-    "canCreateAddress": { "en": "Can create addresses", "zh": "可以新建地址" },
-    "currentUser": { "en": "Signed in as", "zh": "当前账号" },
-    "fetchUserSettingsError": { "en": "Your sign-in expired or the network is down. Try signing in again", "zh": "登录已过期，或者网络不通，请重新登录试试" },
-    "noRole": {
-      "en": "No role",
-      "zh": "无角色"
-    }
   },
   "views.user.AddressManagement": {
     "newAddressRow": { "en": "New Address…", "zh": "新地址…" },
@@ -447,18 +435,11 @@ export const MESSAGE_REGISTRY = {
     "title": { "en": "Attachments", "zh": "附件" }
   },
   "views.index.AutoReply": {
-    "autoReply": { "en": "Auto reply", "zh": "自动回复" },
+    "autoReply": { "en": "Reply", "zh": "回复内容" },
     "enableAutoReply": { "en": "Turn on auto reply", "zh": "开启自动回复" },
-    "name": {
-      "en": "Name",
-      "zh": "名称"
-    },
-    "settings": {
-      "en": "Settings",
-      "zh": "设置"
-    },
+    "name": { "en": "Sender name", "zh": "发件人名称" },
     "sourcePrefix": { "en": "Only reply to", "zh": "只回复这些发件人" },
-    "sourcePrefixPlaceholder": { "en": "Blank replies to everyone; use the start of an address or /regex/", "zh": "不填就回复所有人；可以填地址开头，或 /正则/" },
+    "sourcePrefixPlaceholder": { "en": "Start of address or /regex/; blank for all", "zh": "地址开头或 /正则/，留空回复所有人" },
     "subject": {
       "en": "Subject",
       "zh": "主题"
@@ -490,8 +471,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Send",
       "zh": "发送"
     },
-    "sendmail": { "en": "Compose", "zh": "写邮件" },
-    "send_balance": { "en": "Messages left", "zh": "还可以发送的封数" },
+    "send_balance": { "en": "{count} messages left", "zh": "还能发 {count} 封" },
     "subject": {
       "en": "Subject",
       "zh": "主题"
@@ -501,7 +481,8 @@ export const MESSAGE_REGISTRY = {
     "text": { "en": "Plain text", "zh": "纯文本" },
     "toMailEmpty": { "en": "Enter a recipient", "zh": "请填写收件人" },
     "tooLarge": { "en": "Files must be under 1 MB", "zh": "文件不能超过 1 MB" },
-    "success": { "en": "Requested", "zh": "已申请" }
+    "success": { "en": "Requested", "zh": "已申请" },
+    "noBalance": { "en": "You can't send mail yet", "zh": "还不能发信" }
   },
   "views.index.TelegramAddress": {
     "actions": {
@@ -651,7 +632,6 @@ export const MESSAGE_REGISTRY = {
     "expandSidebar": { "en": "Expand sidebar", "zh": "展开侧栏" },
     "collapseSidebar": { "en": "Collapse sidebar", "zh": "收起侧栏" },
     "searchPlaceholder": { "en": "Search mail, addresses, domains, users", "zh": "搜索邮件、地址、域名、用户" },
-    "signOut": { "en": "Sign out", "zh": "退出登录" },
     "loading": {
       "en": "Loading…",
       "zh": "正在加载…"
@@ -1031,7 +1011,6 @@ export const MESSAGE_REGISTRY = {
     "secret": { "en": "Secret or otpauth link", "zh": "密钥或 otpauth 链接" },
     "secretPlaceholder": { "en": "Paste the secret or link", "zh": "粘贴密钥或链接" },
     "create": { "en": "New", "zh": "新建" },
-    "noIssuer": { "en": "No issuer", "zh": "没有注明来源" },
     "copyCode": { "en": "Copy code", "zh": "复制验证码" },
     "shared": { "en": "{count} share links", "zh": "{count} 个分享链接" },
     "viewLinks": { "en": "View links", "zh": "查看链接" },
@@ -1343,7 +1322,6 @@ export const MESSAGE_REGISTRY = {
   "views.user.UserAuthenticators": {
     "label": { "en": "Name", "zh": "名称" },
     "empty": { "en": "No authenticators yet", "zh": "还没有验证器" },
-    "noIssuer": { "en": "No issuer", "zh": "没有注明来源" },
     "copyCode": { "en": "Copy code", "zh": "复制验证码" },
     "deleteConfirm": { "en": "Delete this authenticator?", "zh": "删除这个验证器？" }
   },

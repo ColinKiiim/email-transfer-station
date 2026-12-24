@@ -243,7 +243,14 @@ onMounted(async () => {
 
 <style scoped>
 .n-data-table {
-    min-width: 640px;
+    min-width: max-content;
+}
+
+@media (max-width: 640px) {
+    .address-table-scroll :deep(.n-data-table-th),
+    .address-table-scroll :deep(.n-data-table-td) {
+        padding-inline: 8px;
+    }
 }
 
 .address-table-scroll :deep(.count-cell) {

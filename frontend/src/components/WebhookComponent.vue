@@ -218,10 +218,7 @@ onMounted(async () => {
     <div class="settings-page-wrapper">
         <div class="settings-container">
             <div class="settings-card" v-if="enableWebhook">
-                <div class="settings-card-header">
-                    <div class="header-main">
-                        <h3 class="settings-card-title">{{ t('presets') }} / Webhook</h3>
-                    </div>
+                <div v-if="webhookSettings.enabled" class="settings-card-header">
                     <div class="header-actions">
                         <n-a
                             v-if="selectedPreset?.doc"
@@ -248,15 +245,15 @@ onMounted(async () => {
                         <n-form-item label="URL">
                             <n-input v-model:value="webhookSettings.url" placeholder="https://..." />
                         </n-form-item>
-                        <n-form-item label="METHOD">
+                        <n-form-item :label="t('method')">
                             <n-select v-model:value="webhookSettings.method" :options='[
                                 { label: "POST", value: "POST" }
                             ]' />
                         </n-form-item>
-                        <n-form-item label="HEADERS (JSON)">
+                        <n-form-item :label="t('headers')">
                             <n-input v-model:value="webhookSettings.headers" type="textarea" class="code-textarea" :autosize="{ minRows: 3 }" />
                         </n-form-item>
-                        <n-form-item label="BODY (Template)">
+                        <n-form-item :label="t('body')">
                             <n-input v-model:value="webhookSettings.body" type="textarea" class="code-textarea" :autosize="{ minRows: 4 }" />
                         </n-form-item>
                     </div>
@@ -312,17 +309,10 @@ onMounted(async () => {
 .settings-card-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     margin-bottom: 16px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--ets-border, #f3f4f6);
-}
-
-.settings-card-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ets-text-strong, #111827);
-    margin: 0;
 }
 
 .header-actions {

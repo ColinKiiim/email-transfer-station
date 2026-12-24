@@ -189,7 +189,7 @@ onBeforeUnmount(() => {
             <li v-for="row in rows" :key="row.id" class="item">
                 <div class="identity">
                     <strong>{{ row.label }}</strong>
-                    <span>{{ row.issuer || t('noIssuer') }}</span>
+                    <span v-if="row.issuer">{{ row.issuer }}</span>
                 </div>
                 <button class="code" type="button" :aria-label="t('copyCode')" @click="props.copyText(row.code)">
                     {{ row.code.slice(0, 3) }} {{ row.code.slice(3) }}

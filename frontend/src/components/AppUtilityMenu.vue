@@ -243,4 +243,21 @@ const switchLanguage = async (value) => {
     font-size: 11px;
     font-weight: 700;
 }
+
+@media (pointer: coarse) {
+    .utility-panel {
+        min-width: 264px;
+        padding: 8px;
+    }
+
+    .utility-item,
+    .utility-choice {
+        min-height: 44px;
+        font-size: 15px;
+    }
+
+    .utility-label {
+        font-size: 13px;
+    }
+}
 </style>

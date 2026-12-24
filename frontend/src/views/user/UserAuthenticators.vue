@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
       <li v-for="row in rows" :key="row.id" class="item">
         <div class="item-meta">
           <strong>{{ row.label }}</strong>
-          <small>{{ row.issuer || t('noIssuer') }}</small>
+          <small v-if="row.issuer">{{ row.issuer }}</small>
         </div>
         <n-tooltip trigger="hover">
           <template #trigger>

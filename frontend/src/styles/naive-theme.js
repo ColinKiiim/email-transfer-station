@@ -27,6 +27,7 @@ const LIGHT = {
     border: '#e3e3e8',
     surface: '#ffffff',
     surfaceAlt: '#f9f9fb',
+    input: '#ffffff',
     hover: '#f0f0f3',
 }
 
@@ -45,6 +46,8 @@ const DARK = {
     border: '#333336',
     surface: '#1c1c1e',
     surfaceAlt: '#232325',
+    // Dark fields have no border, so the fill has to set them off from the card.
+    input: '#2c2c2f',
     hover: '#2a2a2d',
 }
 
@@ -88,7 +91,7 @@ const build = (p) => ({
         modalColor: p.surface,
         popoverColor: p.surface,
         tableColor: p.surface,
-        inputColor: p.surface,
+        inputColor: p.input,
         actionColor: p.surfaceAlt,
         hoverColor: p.hover,
         borderRadius: '8px',
@@ -110,6 +113,11 @@ const build = (p) => ({
         textColorError: '#ffffff',
         iconColorError: '#ffffff',
         closeIconColorError: '#ffffff',
+    },
+    Radio: {
+        buttonColorActive: FILL,
+        buttonBorderColorActive: FILL,
+        buttonTextColorActive: '#ffffff',
     },
     Button: {
         colorPrimary: FILL,

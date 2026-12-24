@@ -136,8 +136,6 @@
     --ets-sidebar-width: 240px;
     --ets-sidebar-collapsed-width: 72px;
     --ets-content-max-width: 1400px;
-    --ets-glass-bg: rgba(255, 255, 255, 0.82);
-    --ets-glass-border: rgba(0, 0, 0, 0.08);
 
     /* Type — system font first, CJK system fonts next, then Windows/Linux. */
     --ets-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Noto Sans CJK SC", system-ui, sans-serif;
@@ -234,8 +232,6 @@ html.dark {
     --ets-mail-canvas: #ececee;
     --ets-mail-text: #1d1d1f;
 
-    --ets-glass-bg: rgba(28, 28, 30, 0.82);
-    --ets-glass-border: rgba(255, 255, 255, 0.08);
 
     --ets-shadow-hairline: 0 0 0 1px var(--ets-border);
     --ets-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
