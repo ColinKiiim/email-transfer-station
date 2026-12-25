@@ -5,13 +5,14 @@ import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
 import { errorMessage } from '../../utils/api-error'
 import { confirmAction } from '../../utils/confirm-dialog'
+import { signOut } from '../../utils/sign-out'
 import { useToast } from '../../utils/toast'
 import { useGlobalState } from '../../store'
 import SettingsCardShell from '../../components/SettingsCardShell.vue'
 import SettingsItemRow from '../../components/SettingsItemRow.vue'
 import ConfirmTapButton from '../../components/ConfirmTapButton.vue'
 
-const { userJwt, userSettings } = useGlobalState()
+const { userSettings } = useGlobalState()
 
 const { t } = useScopedI18n('views.user.UserSettings')
 const { t: tc } = useScopedI18n('utils.confirm')
@@ -19,8 +20,12 @@ const { t: tc } = useScopedI18n('utils.confirm')
 const message = useToast()
 
 const logout = async () => {
-    userJwt.value = '';
-    location.reload()
+    try {
+        await signOut()
+        location.reload()
+    } catch (error) {
+        message.error(errorMessage(error))
+    }
 }
 
 const deleting = ref(false)
@@ -28,8 +33,8 @@ const deleteAccount = async () => {
     if (!await confirmAction({ message: t('deleteAccountConfirm'), confirmText: t('deleteAccount') })) return
     deleting.value = true
     try {
-        await api.fetch('/user_api/delete_account', { method: 'POST' })
-        await logout()
+        await signOut(() => api.fetch('/user_api/delete_account', { method: 'POST' }))
+        location.reload()
     } catch (error) {
         message.error(errorMessage(error))
         deleting.value = false

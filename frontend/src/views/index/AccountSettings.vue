@@ -6,7 +6,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 
 import { useGlobalState } from '../../store'
-import { clearSessionStorageKeys } from '../../utils/session'
+import { signOut } from '../../utils/sign-out'
 import { api } from '../../api'
 import { getRouterPathWithLang } from '../../utils'
 import SettingsCardShell from '../../components/SettingsCardShell.vue'
@@ -31,34 +31,18 @@ const confirmThen = async (message, confirmText, run) => {
     if (await confirmAction({ message, confirmText })) await run()
 }
 
-const logout = async () => {
+// removeAddress deletes the address itself on the way out.
+const logout = async (removeAddress) => {
     try {
-        await api.logoutAdminSession()
-    } catch (error) {
-        message.error(errorMessage(error))
-        return
-    }
-    // Shared teardown: clears every credential, not only this address's JWT.
-    clearSessionStorageKeys()
-    jwt.value = '';
-    await router.push(getRouterPathWithLang("/", locale.value))
-    location.reload()
-}
-
-const deleteAccount = async () => {
-    try {
-        await api.logoutAdminSession()
-        await api.fetch(`/api/delete_address`, {
-            method: 'DELETE'
-        });
-        clearSessionStorageKeys()
-        jwt.value = '';
+        await signOut(removeAddress)
         await router.push(getRouterPathWithLang("/", locale.value))
         location.reload()
     } catch (error) {
-        message.error(errorMessage(error));
+        message.error(errorMessage(error))
     }
-};
+}
+
+const deleteAccount = () => logout(() => api.fetch(`/api/delete_address`, { method: 'DELETE' }))
 
 const clearInbox = async () => {
     try {

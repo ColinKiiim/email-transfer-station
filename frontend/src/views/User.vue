@@ -3,10 +3,9 @@ import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { useConfirmTap } from '@/utils/confirm-dialog'
 
 import { api } from '../api'
-import { clearSessionStorageKeys } from '../utils/session'
+import { signOut } from '../utils/sign-out'
 import { useGlobalState } from '../store'
 import { useStorage } from '@vueuse/core'
 import AppShell from '../components/AppShell.vue'
@@ -34,9 +33,6 @@ const addressFilter = ref('')
 const addressFilterOptions = ref([])
 const addressesLoaded = ref(false)
 const userOpenSettingsWarning = ref('')
-const { t: tc } = useScopedI18n('utils.confirm')
-// Signing out is easy to undo, so it asks in place: the first press arms the button.
-const logoutTap = useConfirmTap()
 
 const isSignedIn = computed(() => !!userSettings.value.user_email)
 const canCreateOrBindAddress = computed(() =>
@@ -121,27 +117,11 @@ const updateMailReadState = async (curMailId, read = true) => {
 
 const logout = async () => {
   try {
-    await api.logoutAdminSession()
+    await signOut()
+    location.reload()
   } catch (error) {
     message.error(errorMessage(error))
-    return
   }
-  // Clear every credential, not just this surface's. The address JWT lives in
-  // localStorage and used to survive a user-portal sign-out, leaving the next
-  // person on a shared browser able to open the previous user's mailbox.
-  clearSessionStorageKeys()
-  userJwt.value = ''
-  userSettings.value = {
-    ...userSettings.value,
-    fetched: true,
-    user_email: '',
-    user_id: 0,
-    is_admin: false,
-    access_token: null,
-    new_user_token: null,
-    user_role: null,
-  }
-  location.reload()
 }
 
 watch(canCreateOrBindAddress, (allowed) => {
