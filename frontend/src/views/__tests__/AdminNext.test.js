@@ -94,10 +94,10 @@ const fixtureResponse = async (path, options = {}) => {
         return { results: runtime.mails, count: runtime.mails.length, unread_count: 0 }
     }
     if (path === '/api/admin/mails_unknow?limit=100&offset=0&include_raw=false') return { results: [] }
-    if (path === '/api/admin/address?limit=50&offset=0') return { results: runtime.addresses }
+    if (path === '/api/admin/address?limit=100&offset=0') return { results: runtime.addresses }
     if (path === '/api/admin/audit_events?limit=20&offset=0') return { results: [] }
     if (path === '/api/admin/access_events?limit=20&offset=0') return { results: [] }
-    if (path === '/api/admin/users?limit=20&offset=0') return { results: [] }
+    if (path === '/api/admin/users?limit=100&offset=0') return { results: [] }
     if (path === '/api/admin/worker/configs') return { DIAGNOSTICS: { bindings: {}, database: {} } }
     if (path === '/api/admin/db_version') return { code_db_version: 'fixture', need_migration: false }
     if (path === '/api/admin/mail_webhook/settings') return { enabled: false }
@@ -495,7 +495,8 @@ describe('AdminNext behavior baseline', () => {
             return fixtureResponse(path, options)
         })
 
-        const { wrapper } = await mountAdmin({ path: '/admin?view=flow' })
+        // The search made in the inbox must not hide the addresses.
+        const { wrapper } = await mountAdmin({ path: '/admin?view=flow&q=invoice&domain=example.test' })
         expect(wrapper.text()).toContain('收件')
         expect(wrapper.find('.mail-row').exists()).toBe(true)
 
@@ -514,6 +515,7 @@ describe('AdminNext behavior baseline', () => {
 
         expect(wrapper.find('.gmail-loading-pill').exists()).toBe(false)
         expect(wrapper.text()).toContain('deferred@example.test')
+        expect(wrapper.find('.searchbox input').element.value).toBe('')
         wrapper.unmount()
     })
 });

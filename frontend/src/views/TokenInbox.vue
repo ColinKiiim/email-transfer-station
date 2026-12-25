@@ -102,6 +102,7 @@ onMounted(resolveToken)
     <AccessMailWorkbench
       v-else-if="shareJwt"
       :key="mailBoxKey"
+      route-key="mail_id"
       :title="title"
       :badge="t('readOnlyBadge')"
       :show-e-mail-to="false"

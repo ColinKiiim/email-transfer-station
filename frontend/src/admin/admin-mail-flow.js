@@ -119,6 +119,12 @@ export const matchesAdminRow = (row, filters, view) => {
         row.originalDomain,
         row.body,
         row.text,
+        row.user,
+        row.userEmail,
+        row.username,
+        row.owner,
+        row.note,
+        ...(row.tags || []),
     ].filter(Boolean).join(' ').toLowerCase()
     const inQuery = tokens.every((token) => {
         const operatorResult = matchesMailOperator(row, token)

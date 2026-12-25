@@ -63,15 +63,6 @@ export const useAdminRouteState = ({ route, router, ui, detailOpen, storage }) =
         return true
     }
 
-    const setView = async (view) => {
-        if (!applyView(view)) return
-        persistView(view)
-        await replaceRouteQuery({
-            view,
-            status: ui.status === 'all' ? undefined : ui.status,
-        }, view === 'flow' ? [] : ['mailId', 'item', 'mode'])
-    }
-
     const syncMailQueryToRoute = (extra = {}) => replaceRouteQuery({
         view: 'flow',
         q: ui.query || undefined,
@@ -132,7 +123,6 @@ export const useAdminRouteState = ({ route, router, ui, detailOpen, storage }) =
         applyView,
         persistView,
         replaceRouteQuery,
-        setView,
         syncMailQueryToRoute,
         syncSelectionFromRoute,
     }

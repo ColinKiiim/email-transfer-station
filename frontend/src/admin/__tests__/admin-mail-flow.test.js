@@ -1,6 +1,7 @@
 import { effectScope, nextTick, reactive, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { buildAdminAddressRows, buildAdminUserRows } from '../admin-identity-access'
 import {
     adminQueryTokens,
     buildAdminDisplayMail,
@@ -84,6 +85,21 @@ describe('admin mail-flow model', () => {
 
         expect(row.body).toBe('Hello world !')
         expect(htmlRow.body).toBe('Welcome & enjoy today!')
+    })
+
+    it('finds users by email or name, and addresses by owner', () => {
+        const users = buildAdminUserRows([
+            { id: 1, user_email: 'mei@example.test', display_name: '小梅' },
+            { id: 2, user_email: 'colin@example.test', username: 'colin' },
+        ])
+        const search = (rows, query, view) => filterAdminRows(rows, { query, domain: 'all', address: 'all', status: 'all' }, view)
+        expect(search(users, 'mei@', 'users')).toEqual([users[0]])
+        expect(search(users, '小梅', 'users')).toEqual([users[0]])
+        const addresses = buildAdminAddressRows([
+            { id: 1, name: 'ops@example.test', user_email: 'mei@example.test' },
+            { id: 2, name: 'hi@example.test' },
+        ])
+        expect(search(addresses, 'mei', 'identity')).toEqual([addresses[0]])
     })
 
     it('applies structured query, scope, and status filters', () => {

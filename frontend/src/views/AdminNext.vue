@@ -291,6 +291,9 @@ const setView = async (targetView) => {
     pendingView.value = targetView
     isNavigating.value = true
     const generation = ++adminLoadGeneration
+    // A search or filter belongs to the page it was made on.
+    const { query, domain, address, status } = ui
+    Object.assign(ui, { query: '', domain: 'all', address: 'all', status: 'all' })
 
     try {
         const snapshot = keepInboxUnreadCount(
@@ -305,12 +308,13 @@ const setView = async (targetView) => {
 
         applyView(targetView)
         persistView(targetView)
-        await replaceRouteQuery({
-            view: targetView,
-            status: ui.status === 'all' ? undefined : ui.status,
-        }, targetView === 'flow' ? [] : ['mailId', 'item', 'mode'])
+        await replaceRouteQuery(
+            { view: targetView },
+            ['q', 'domain', 'address', 'status', 'mailId', 'item', 'mode'],
+        )
     } catch (error) {
         if (generation === adminLoadGeneration) {
+            Object.assign(ui, { query, domain, address, status })
             recordLoadError(targetView, error)
             showToast(errorMessage(error), 'error')
         }
@@ -354,7 +358,7 @@ const refreshAll = async () => {
 
 const refreshUsers = async () => {
     try {
-        const users = await adminApi.listUsers({ limit: 100 })
+        const users = await adminApi.listUsers()
         live.users = Array.isArray(users?.results) ? users.results : (Array.isArray(users) ? users : [])
     } catch (error) {
         recordLoadError('users', error)

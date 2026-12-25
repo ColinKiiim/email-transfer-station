@@ -204,6 +204,7 @@ onMounted(async () => {
 
     <AccessMailWorkbench
       v-else-if="userTab === 'user_mail_box_tab'"
+      route-key="mail_id"
       v-model:address-filter="addressFilter"
       :address-options="addressFilterOptions"
       :show-address-filter="true"

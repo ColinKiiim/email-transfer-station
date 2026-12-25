@@ -3,6 +3,8 @@ import { api } from '../api'
 import { createAdminRequestId } from '../security/admin-request'
 
 const ADMIN_MAIL_PAGE_LIMIT = 25
+// The most rows the Worker returns at once.
+const LIST_PAGE_LIMIT = 100
 
 const pathId = (value) => encodeURIComponent(String(value))
 const jsonOptions = (method, body) => ({
@@ -15,6 +17,16 @@ export const createAdminApi = (fetcher, { requestIdFactory = createAdminRequestI
         ...jsonOptions(method, body),
         headers: { 'x-admin-request-id': requestIdFactory() },
     })
+    // The console searches and counts in the browser, so it needs every row.
+    const listAll = async (path) => {
+        const page = (offset) => fetcher(`${path}?limit=${LIST_PAGE_LIMIT}&offset=${offset}`)
+        const first = await page(0)
+        const offsets = []
+        for (let offset = LIST_PAGE_LIMIT; offset < Number(first?.count || 0); offset += LIST_PAGE_LIMIT) offsets.push(offset)
+        if (!offsets.length) return first
+        const rest = await Promise.all(offsets.map(page))
+        return { ...first, results: [first, ...rest].flatMap((response) => response?.results || []) }
+    }
     return {
     getLoginSettings: () => fetcher('/open_api/admin_login_settings'),
     restoreSession: () => fetcher('/open_api/admin_session', jsonOptions('POST', {})),
@@ -41,15 +53,8 @@ export const createAdminApi = (fetcher, { requestIdFactory = createAdminRequestI
     },
     getMail: (id) => fetcher(`/api/admin/mails/${pathId(id)}`),
     listUnknownMails: () => fetcher('/api/admin/mails_unknow?limit=100&offset=0&include_raw=false'),
-    listAddresses: () => fetcher('/api/admin/address?limit=50&offset=0'),
-    listUsers: ({ limit = 20, offset = 0, query } = {}) => {
-        const params = new URLSearchParams()
-        params.set('limit', String(limit))
-        params.set('offset', String(offset))
-        const trimmed = typeof query === 'string' ? query.trim() : ''
-        if (trimmed) params.set('query', trimmed)
-        return fetcher(`/api/admin/users?${params.toString()}`)
-    },
+    listAddresses: () => listAll('/api/admin/address'),
+    listUsers: () => listAll('/api/admin/users'),
     listUserRoles: () => fetcher('/api/admin/user_roles'),
     listUserBoundAddresses: (userId) => fetcher(`/api/admin/users/bind_address/${pathId(userId)}`),
     getWorkerConfig: () => fetcher('/api/admin/worker/configs'),

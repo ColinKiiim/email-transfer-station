@@ -17,6 +17,19 @@ const write = (method, body) => ({
 })
 
 describe('admin API adapter', () => {
+    it('reads every page of a long list', async () => {
+        const total = 230
+        const fetcher = vi.fn(async (path) => {
+            const offset = Number(new URLSearchParams(path.split('?')[1]).get('offset'))
+            const length = Math.min(100, total - offset)
+            // Only the first page carries the count, as the Worker does.
+            return { results: Array.from({ length }, (_, index) => ({ id: offset + index })), count: offset ? 0 : total }
+        })
+        const { results, count } = await createAdminApi(fetcher).listAddresses()
+        expect(count).toBe(total)
+        expect(results.map((row) => row.id)).toEqual(Array.from({ length: total }, (_, id) => id))
+    })
+
     it('owns login and canonical read request construction', async () => {
         const fetcher = vi.fn().mockResolvedValue({ ok: true })
         const client = createAdminApi(fetcher, requestIdOptions)
@@ -26,7 +39,7 @@ describe('admin API adapter', () => {
         await client.listMails({ limit: 25, offset: 50 })
         await client.getMail('mail/7')
         await client.listAddresses()
-        await client.listUsers({ limit: 10, offset: 20, query: ' alice@example.test ' })
+        await client.listUsers()
         await client.listUserRoles()
         await client.listUserBoundAddresses(12)
 
@@ -42,8 +55,8 @@ describe('admin API adapter', () => {
             }],
             ['/api/admin/mails?limit=25&offset=50&include_raw=false'],
             ['/api/admin/mails/mail%2F7'],
-            ['/api/admin/address?limit=50&offset=0'],
-            ['/api/admin/users?limit=10&offset=20&query=alice%40example.test'],
+            ['/api/admin/address?limit=100&offset=0'],
+            ['/api/admin/users?limit=100&offset=0'],
             ['/api/admin/user_roles'],
             ['/api/admin/users/bind_address/12'],
         ])
@@ -163,8 +176,8 @@ describe('admin snapshot DTO', () => {
             '/api/admin/worker/configs',
             '/api/admin/db_version',
             '/api/admin/domains',
-            '/api/admin/address?limit=50&offset=0',
-            '/api/admin/users?limit=20&offset=0',
+            '/api/admin/address?limit=100&offset=0',
+            '/api/admin/users?limit=100&offset=0',
         ])
     })
 })
