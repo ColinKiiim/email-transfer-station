@@ -26,13 +26,14 @@ const router = useRouter()
 
 const { locale, t } = useScopedI18n('views.user.AddressManagement')
 const { t: tc } = useScopedI18n('utils.confirm')
+const { t: tCommon } = useScopedI18n('common')
 
 const data = ref([])
 const isLoaded = ref(false)
 const showTranferAddress = ref(false)
-const currentAddress = ref("")
 const currentAddressId = ref(0)
 const targetUserEmail = ref('')
+const currentAddress = computed(() => data.value.find((row) => row.id === currentAddressId.value))
 
 const canManageAssignedAddress = computed(() =>
     userSettings.value.is_admin
@@ -78,27 +79,16 @@ const unbindAddress = async (address_id) => {
 }
 
 const transferAddress = async () => {
-    if (!targetUserEmail.value) {
-        message.error("targetUserEmail is required");
-        return;
-    }
-    if (!currentAddressId.value) {
-        message.error("currentAddressId is required");
-        return;
-    }
     try {
         await api.fetch(`/user_api/transfer_address`, {
             method: 'POST',
             body: JSON.stringify({
                 address_id: currentAddressId.value,
-                target_user_email: targetUserEmail.value
+                target_user_email: targetUserEmail.value.trim()
             })
         });
-        await fetchData();
         showTranferAddress.value = false;
-        currentAddressId.value = 0;
-        currentAddress.value = "";
-        targetUserEmail.value = "";
+        await fetchData();
     } catch (error) {
         console.log(error)
         message.error(errorMessage(error));
@@ -161,7 +151,7 @@ const columns = computed(() => [
                             type: "primary",
                             onClick: () => {
                                 currentAddressId.value = row.id;
-                                currentAddress.value = row.name;
+                                targetUserEmail.value = '';
                                 showTranferAddress.value = true;
                             }
                         },
@@ -198,14 +188,15 @@ onMounted(async () => {
 
 <template>
     <div>
-        <n-modal v-model:show="showTranferAddress" preset="dialog" :title="t('transferAddress')">
-            <span>
-                <p>{{ t("transferAddressTip") }}</p>
-                <p>{{ t('transferAddress') + ": " + currentAddress }}</p>
-                <n-input v-model:value="targetUserEmail" :placeholder="t('targetUserEmail')" />
-            </span>
+        <n-modal v-model:show="showTranferAddress" preset="dialog" :show-icon="false"
+            :title="t('transferTitle', { address: currentAddress?.name })">
+            <p>{{ t('transferKeepsMail') }}</p>
+            <n-input v-model:value="targetUserEmail" :placeholder="t('targetUserEmail')"
+                :input-props="{ type: 'email', autocomplete: 'off', 'aria-label': t('targetUserEmail') }" />
             <template #action>
-                <n-button :loading="loading" @click="transferAddress" size="small" tertiary type="error">
+                <n-button @click="showTranferAddress = false">{{ tCommon('cancel') }}</n-button>
+                <n-button type="primary" :loading="loading" :disabled="!targetUserEmail.trim() || loading"
+                    @click="transferAddress">
                     {{ t('transferAddress') }}
                 </n-button>
             </template>

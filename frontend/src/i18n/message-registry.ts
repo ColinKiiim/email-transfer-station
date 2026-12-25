@@ -372,7 +372,8 @@ export const MESSAGE_REGISTRY = {
     "send_count": { "en": "Sent", "zh": "已发送" },
     "targetUserEmail": { "en": "Their account email", "zh": "对方账号的邮箱" },
     "transferAddress": { "en": "Transfer", "zh": "转给别人" },
-    "transferAddressTip": { "en": "After the transfer, this address leaves your account", "zh": "转出后，这个地址就不在你的账号里了" },
+    "transferTitle": { "en": "Transfer {address}?", "zh": "把 {address} 转给别人？" },
+    "transferKeepsMail": { "en": "Its mail goes with it. After that, neither you nor its old share links can open it.", "zh": "里面的信会一起过去。转走后，你和以前的分享链接都打不开它了。" },
     "unbindAddress": { "en": "Unbind", "zh": "解绑" }
   },
   "views.index.AccountSettings": {

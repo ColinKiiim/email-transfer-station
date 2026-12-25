@@ -2,8 +2,10 @@ import { Context } from 'hono';
 
 import { isAddressCountLimitReached } from "../utils"
 import i18n from '../i18n';
-import { deleteAddressLifecycle, commonGetUserRole, hideObjectFields, issueAddressJwt } from '../common';
+import { commonGetUserRole, hideObjectFields, issueAddressJwt } from '../common';
 import { recordAuditEvent } from '../audit';
+import { CONSTANTS } from '../constants';
+import { unbindTelegramByAddress } from '../telegram_api/common';
 
 const canManageAssignedAddress = async (
     c: Context<HonoCustomType>,
@@ -236,19 +238,38 @@ const UserBindAddressModule = {
             `SELECT user_id FROM users_address where user_id = ? and address_id = ?`
         ).bind(user_id, address_id).first("user_id");
         if (!db_user_address_id) return c.text(msgs.AddressNotBindedMsg, 400)
+        // The mailbox changes hands with its mail. Everything that lets the old
+        // owner read it goes: credentials, password, share links, Telegram and
+        // webhook delivery, and the auto-reply written in their name.
         try {
-            await deleteAddressLifecycle(c, address, Number(address_id));
-            const recreated = await c.env.DB.batch([
-                c.env.DB.prepare(`INSERT INTO address(name) VALUES(?)`).bind(address),
+            await unbindTelegramByAddress(c, address);
+            if (c.env.KV) {
+                await c.env.KV.delete(`${CONSTANTS.WEBHOOK_KV_USER_SETTINGS_KEY}:${address}`);
+            }
+            await c.env.DB.batch([
                 c.env.DB.prepare(
-                    `INSERT INTO users_address (user_id, address_id)`
-                    + ` SELECT ?, id FROM address WHERE name = ?`
-                ).bind(target_user_id, address),
+                    `UPDATE users_address SET user_id = ? WHERE user_id = ? AND address_id = ?`
+                ).bind(target_user_id, user_id, address_id),
+                c.env.DB.prepare(
+                    `UPDATE address SET password = NULL, credential_version = COALESCE(credential_version, 1) + 1,`
+                    + ` updated_at = datetime('now') WHERE id = ?`
+                ).bind(address_id),
+                c.env.DB.prepare(`DELETE FROM address_share_tokens WHERE address_id = ?`).bind(address_id),
+                c.env.DB.prepare(`DELETE FROM auto_reply_mails WHERE address = ?`).bind(address),
             ]);
-            if (!recreated.every((result) => result.success)) throw new Error("recreate failed");
-        } catch {
+        } catch (error) {
+            console.error("transfer address failed", error);
             return c.text(msgs.OperationFailedMsg, 500)
         }
+        await recordAuditEvent(c, {
+            action: "user_address.transfer",
+            actor_type: "user",
+            actor_id: user_id,
+            resource_type: "user_address",
+            resource_id: address_id,
+            status: "success",
+            metadata: { from_user_id: user_id, to_user_id: target_user_id, address_id },
+        });
         return c.json({ success: true })
     }
 }
