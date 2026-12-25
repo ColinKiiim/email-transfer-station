@@ -13,7 +13,7 @@ const messages: LocaleMessages = {
     WebhookNotEnabledMsg: "Webhook is not enabled, please contact the administrator",
     DomainsNotSetMsg: "Domains are not set, please contact the administrator",
 
-    TurnstileCheckFailedMsg: "The human check didn't pass. Try again",
+    TurnstileCheckFailedMsg: "Verification failed. Try again",
     NewAddressDisabledMsg: "New addresses are turned off. Contact your administrator",
     NewAddressAnonymousDisabledMsg: "Sign in to create an address",
     FailedCreateAddressMsg: "Failed to create address",
@@ -27,7 +27,7 @@ const messages: LocaleMessages = {
     UserRegistrationDisabledMsg: "User registration is disabled, please contact the administrator",
     UserMailDomainMustInMsg: "This email's domain isn't allowed",
     UserEmailNotMatchRegexMsg: "This email can't be used to sign up",
-    InvalidVerifyCodeMsg: "The code is wrong or expired",
+    InvalidVerifyCodeMsg: "Incorrect or expired code",
     InvalidEmailOrPasswordMsg: "Email or password is incorrect",
     VerifyMailSenderNotSetMsg: "Verify mail sender address is not set, please contact the administrator",
     CodeAlreadySentMsg: "Code already sent, please wait",

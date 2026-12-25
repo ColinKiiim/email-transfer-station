@@ -40,7 +40,7 @@ export const getUserMailReadActor = (payload: UserPayload): MailReadActor => ({
 // The home page and the user center became one inbox at this time. Until then the
 // home page recorded reads under the address credential, so an account still
 // counts those; reads made with the credential later belong to its holder only.
-const ONE_INBOX_SINCE = "2026-12-25 16:00:00";
+const ONE_INBOX_SINCE = "2026-12-25 19:00:00";
 
 /** Joins the read state that counts for this actor as `mrs`, at most one row per mail. */
 export const readStateJoin = (actor: MailReadActor): { sql: string, params: string[] } => {
