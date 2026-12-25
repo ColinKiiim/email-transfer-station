@@ -69,10 +69,12 @@ test.describe('Admin console', () => {
       await expect(page).toHaveURL(/view=flow/);
       await expect(page.locator('.mail-row[aria-current="true"]', { hasText: subject })).toBeVisible();
 
-      await page.locator('.mail-detail-panel .panel-head .detail-delete-btn').click();
-      await expect(page.getByTestId('confirm-dialog-backdrop')).toBeVisible();
-      await page.getByTestId('confirm-submit').click();
-      await expect(page.locator('.toast')).toContainText('已删除 1 封邮件');
+      // One message: the button itself asks, the second press deletes.
+      const deleteButton = page.locator('.mail-detail-panel .panel-head .detail-delete-btn');
+      await deleteButton.click();
+      await expect(deleteButton).toHaveText('确认删除');
+      await expect(page.locator('.mail-row', { hasText: subject })).toHaveCount(1);
+      await deleteButton.click();
       await expect(page.locator('.mail-row', { hasText: subject })).toHaveCount(0);
 
       await page.goto('/zh/admin?view=identity');
