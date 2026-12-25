@@ -1014,6 +1014,7 @@ export const MESSAGE_REGISTRY = {
     "shared": { "en": "{count} share links", "zh": "{count} 个分享链接" },
     "viewLinks": { "en": "View links", "zh": "查看链接" },
     "noLinks": { "en": "No active links", "zh": "没有可用的链接" },
+    "shareReplacesOld": { "en": "The old link stops working right away", "zh": "旧链接会马上失效" },
     "noExpiry": { "en": "Never expires", "zh": "一直有效" },
     "revoke": { "en": "Revoke", "zh": "作废" },
     "share": { "en": "Share", "zh": "分享" },
@@ -1125,6 +1126,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "地址"
     },
     "label": { "en": "Note", "zh": "备注" },
+    "shareReplacesOld": { "en": "The old link stops working right away", "zh": "旧链接会马上失效" },
     "labelPlaceholder": { "en": "e.g. for a colleague", "zh": "比如“给同事看”" },
     "email": {
       "en": "Email",
@@ -1329,7 +1331,9 @@ export const MESSAGE_REGISTRY = {
     "save": { "en": "Add to my account", "zh": "添加到我的账号" },
     "expires": { "en": "Expires:", "zh": "有效期到：" },
     "invalid": { "en": "This link is invalid or expired", "zh": "链接无效或已过期" },
-    "copied": { "en": "Copied", "zh": "已复制" },
+    "invalidHint": { "en": "Ask the person who shared it for a new link", "zh": "找分享给你的人要一个新链接" },
+    "retry": { "en": "Try again", "zh": "重试" },
+    "copyCode": { "en": "Copy code", "zh": "复制验证码" },
     "saved": { "en": "Added to your account", "zh": "已添加到你的账号" }
   },
   "components.AppUtilityMenu": {
@@ -1378,6 +1382,8 @@ export const MESSAGE_REGISTRY = {
     "copyFailed": { "en": "Couldn't copy. Select the text and copy it yourself", "zh": "没能复制，请选中后手动复制" }
   },
   "utils.confirm": {
+    "discardDraft": { "en": "Discard the message you were writing?", "zh": "放弃写了一半的邮件？" },
+    "discard": { "en": "Discard", "zh": "放弃" },
     "clear": { "en": "Clear", "zh": "清空" },
     "deleteMail": { "en": "Delete this message?", "zh": "删除这封邮件？" },
     "deleteMails": { "en": "Delete {count} selected messages?", "zh": "删除选中的 {count} 封邮件？" },

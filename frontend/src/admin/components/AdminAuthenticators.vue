@@ -197,6 +197,7 @@ onBeforeUnmount(() => {
                 <span class="meta">{{ t('shared', { count: row.share_count }) }}</span>
                 <div class="actions">
                     <template v-if="sharingId === row.id">
+                        <span v-if="row.share_count" class="meta">{{ t('shareReplacesOld') }}</span>
                         <button class="btn-action primary" type="button" :disabled="!!busy"
                             @click="share(row)">
                             {{ t('create') }}

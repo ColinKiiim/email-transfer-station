@@ -26,6 +26,27 @@ function sanitizeContent(mail) {
   return '';
 }
 
+const hasWriting = (draft) => Boolean(
+  draft.toMail?.trim()
+  || draft.subject?.trim()
+  || draft.content?.replace(/<(?!img)[^>]*>|&nbsp;/gi, '').trim()
+);
+
+let lastPrefill = '';
+
+/**
+ * Put a reply or a forward on the compose page. If the user has a message of
+ * their own there, `confirmDiscard` decides whether it may be replaced; an
+ * untouched prefill is replaced without asking.
+ * @returns {Promise<boolean>} Whether the compose page now holds `fields`
+ */
+export async function prefillDraft(draft, fields, confirmDiscard) {
+  if (hasWriting(draft) && JSON.stringify(draft) !== lastPrefill && !await confirmDiscard()) return false;
+  Object.assign(draft, { toName: '', toMail: '' }, fields);
+  lastPrefill = JSON.stringify(draft);
+  return true;
+}
+
 /**
  * Build the send-mail model for replying to an email.
  * @param {Object} mail - The mail object (curMail)

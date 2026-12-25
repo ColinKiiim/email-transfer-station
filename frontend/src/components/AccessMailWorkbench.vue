@@ -5,13 +5,13 @@ import { errorMessage } from '../utils/api-error'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
-import { deleteMailAfterConfirm, useConfirmTap } from '@/utils/confirm-dialog'
+import { confirmAction, deleteMailAfterConfirm, useConfirmTap } from '@/utils/confirm-dialog'
 import { downloadMailsZip } from '@/utils/download'
 import { useRouteSelection } from '@/utils/route-selection'
 
 import { useGlobalState } from '../store'
 import { formatMailListTime, formatMailReaderTime } from '../admin/admin-formatters'
-import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
+import { buildReplyModel, buildForwardModel, prefillDraft } from '../utils/mail-actions'
 import { formatSenderDisplay, processItem, revokeMailObjectUrls, stripHtmlForPreview } from '../utils/email-parser'
 import MailContentRenderer from './MailContentRenderer.vue'
 import MailPager from './MailPager.vue'
@@ -344,17 +344,15 @@ const handleRowKey = (event, row) => {
 }
 
 // Reply / forward prefill the compose page of the address mailbox.
-const replyMail = () => {
-  if (!curMail.value) return
-  Object.assign(sendMailModel.value, buildReplyModel(curMail.value, t('reply')))
-  indexTab.value = 'sendmail'
+const compose = async (fields) => {
+  const placed = await prefillDraft(sendMailModel.value, fields, () => confirmAction({
+    message: tc('discardDraft'),
+    confirmText: tc('discard'),
+  }))
+  if (placed) indexTab.value = 'sendmail'
 }
-
-const forwardMail = () => {
-  if (!curMail.value) return
-  Object.assign(sendMailModel.value, buildForwardModel(curMail.value, t('forwardMail')))
-  indexTab.value = 'sendmail'
-}
+const replyMail = () => curMail.value && compose(buildReplyModel(curMail.value, t('reply')))
+const forwardMail = () => curMail.value && compose(buildForwardModel(curMail.value, t('forwardMail')))
 
 const deleteSingleMail = async (row) => {
   if (!props.enableUserDeleteEmail || !row || isBusy.value) return

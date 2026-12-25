@@ -1,8 +1,32 @@
 /** @vitest-environment jsdom */
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { buildForwardModel, buildReplyModel } from '../mail-actions'
+import { buildForwardModel, buildReplyModel, prefillDraft } from '../mail-actions'
+
+describe('prefillDraft', () => {
+    const empty = () => ({ fromName: '', toName: '', toMail: '', subject: '', contentType: 'text', content: '' })
+    const reply = { toMail: 'mei@example.test', subject: 'Re: hi', contentType: 'rich', content: '<p><br></p>' }
+
+    it('asks before replacing what the user wrote, and keeps it on no', async () => {
+        const draft = { ...empty(), content: 'half a message' }
+        const ask = vi.fn().mockResolvedValue(false)
+        expect(await prefillDraft(draft, reply, ask)).toBe(false)
+        expect(draft.content).toBe('half a message')
+        ask.mockResolvedValue(true)
+        expect(await prefillDraft(draft, reply, ask)).toBe(true)
+        expect(draft).toMatchObject(reply)
+    })
+
+    it('does not ask for an empty page or an untouched prefill', async () => {
+        const ask = vi.fn()
+        const draft = { ...empty(), content: '<p><br></p>' }
+        await prefillDraft(draft, reply, ask)
+        await prefillDraft(draft, { ...reply, subject: 'Re: other' }, ask)
+        expect(ask).not.toHaveBeenCalled()
+        expect(draft.subject).toBe('Re: other')
+    })
+})
 
 describe('reply and forward mail HTML boundary', () => {
     const maliciousMail = {

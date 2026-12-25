@@ -11,6 +11,8 @@ const route = useRoute()
 const { t } = useScopedI18n('views.AuthenticatorShare')
 const message = useToast()
 const item = ref(null)
+// Why there is no code to show. A dead link cannot be retried; anything else can.
+const failure = ref(null)
 const expiresAt = ref('')
 const now = ref(Date.now())
 let timer = null
@@ -36,6 +38,7 @@ const load = () => {
     }).then((data) => {
         if (disposed) return
         item.value = data.item
+        failure.value = null
         expiresAt.value = data.expires_at || ''
     }).finally(() => { refreshRequest = null })
     return refreshRequest
@@ -44,8 +47,15 @@ const load = () => {
 const refresh = () => load().catch((error) => {
     if (disposed) return
     item.value = null
-    message.error(errorMessage(error))
+    failure.value = error?.status === 404
+        ? { title: t('invalid'), canRetry: false }
+        : { title: errorMessage(error), canRetry: true }
 })
+
+const retry = () => {
+    failure.value = null
+    refresh()
+}
 
 const copyText = useCopyText()
 const copy = () => copyText(item.value?.code)
@@ -81,7 +91,7 @@ onBeforeUnmount(() => {
             <p class="share-kicker">{{ t('kicker') }}</p>
             <h1 class="share-title">{{ item.label }}</h1>
             <span class="share-issuer" v-if="item.issuer">{{ item.issuer }}</span>
-            <div class="code-box" role="button" tabindex="0" @click="copy" @keydown.enter="copy" :title="t('copied') ? 'Click to copy' : 'Copy'">
+            <div class="code-box" role="button" tabindex="0" @click="copy" @keydown.enter="copy" :title="t('copyCode')" :aria-label="t('copyCode')">
                 <div class="code-row">
                     <span class="code-digits">{{ item.code.slice(0, 3) }} {{ item.code.slice(3) }}</span>
                     <svg class="copy-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -98,8 +108,15 @@ onBeforeUnmount(() => {
             </div>
             <em v-if="expiresAt" class="share-expiry">{{ t('expires') }} {{ expiresAt }}</em>
         </section>
-        <section v-else class="share-card error-card">
-            <n-result status="warning" :title="t('invalid')" />
+        <section v-else-if="failure" class="share-card" role="alert">
+            <h1 class="share-title">{{ failure.title }}</h1>
+            <n-button v-if="failure.canRetry" type="primary" @click="retry">{{ t('retry') }}</n-button>
+            <span v-else class="share-issuer">{{ t('invalidHint') }}</span>
+        </section>
+        <section v-else class="share-card" aria-busy="true">
+            <n-skeleton text width="40%" />
+            <n-skeleton :height="90" :sharp="false" />
+            <n-skeleton :height="34" :sharp="false" />
         </section>
     </main>
 </template>

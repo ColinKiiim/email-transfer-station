@@ -269,6 +269,9 @@ onBeforeUnmount(() => {
                     </div>
                 </template>
                 <template v-else-if="model.actionModal === 'share-package'">
+                    <div v-if="model.currentAddress?.packages > 0" class="notice warn" data-testid="share-replaces">
+                        <span>{{ t('shareReplacesOld') }}</span>
+                    </div>
                     <div class="form-grid">
                         <label class="form-field full">
                             <span>{{ t('address') }}</span>
