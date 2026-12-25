@@ -5,7 +5,16 @@ import i18n from '../i18n';
 import { commonGetUserRole, hideObjectFields, issueAddressJwt } from '../common';
 import { recordAuditEvent } from '../audit';
 import { CONSTANTS } from '../constants';
+import { getUserMailReadActor, readStateJoin } from '../mail_read_state';
 import { unbindTelegramByAddress } from '../telegram_api/common';
+
+/**
+ * The addresses an account owns, as a subquery taking the user id. Every
+ * account-wide mail query filters by it, so the scope is decided here and not
+ * by what the client asks for.
+ */
+export const OWNED_ADDRESSES = `SELECT a.name FROM address a`
+    + ` JOIN users_address ua ON ua.address_id = a.id WHERE ua.user_id = ?`;
 
 const canManageAssignedAddress = async (
     c: Context<HonoCustomType>,
@@ -128,17 +137,17 @@ const UserBindAddressModule = {
         return c.json({ success: true })
     },
     getBindedAddresses: async (c: Context<HonoCustomType>) => {
-        const { user_id } = c.get("userPayload");
-        const results = await UserBindAddressModule.getBindedAddressesById(c, user_id);
+        const userPayload = c.get("userPayload");
+        const results = await UserBindAddressModule.getBindedAddressesById(c, userPayload.user_id);
+        const readJoin = readStateJoin(getUserMailReadActor(userPayload));
+        const { results: unread } = await c.env.DB.prepare(
+            `SELECT r.address, COUNT(*) AS count FROM raw_mails r ${readJoin.sql}`
+            + ` WHERE r.address IN (${OWNED_ADDRESSES}) AND mrs.id IS NULL GROUP BY r.address`
+        ).bind(...readJoin.params, userPayload.user_id).all<{ address: string, count: number }>();
+        const unreadByAddress = new Map(unread.map((row) => [row.address, row.count]));
         return c.json({
-            results: results,
+            results: results.map((row) => ({ ...row, unread_count: unreadByAddress.get(row.name) ?? 0 })),
         });
-    },
-    getBindedAddressListById: async (
-        c: Context<HonoCustomType>, user_id: number | string
-    ): Promise<string[]> => {
-        const bindedAddressList = await UserBindAddressModule.getBindedAddressesById(c, user_id);
-        return bindedAddressList.map((item) => item.name);
     },
     getBindedAddressesById: async (
         c: Context<HonoCustomType>, user_id: number | string

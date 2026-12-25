@@ -1,7 +1,7 @@
 import { Context } from "hono";
 
 import i18n from "./i18n";
-import { resolveRawEmailList } from "./gzip";
+import { resolveRawEmailList, resolveRawEmailRow } from "./gzip";
 import { RawMailRow } from "./models";
 
 type MailReadParam = string | number | null;
@@ -37,6 +37,24 @@ export const getUserMailReadActor = (payload: UserPayload): MailReadActor => ({
     actorId: String(payload.user_id),
 });
 
+// The home page and the user center became one inbox at this time. Until then the
+// home page recorded reads under the address credential, so an account still
+// counts those; reads made with the credential later belong to its holder only.
+const ONE_INBOX_SINCE = "2026-12-25 16:00:00";
+
+/** Joins the read state that counts for this actor as `mrs`, at most one row per mail. */
+export const readStateJoin = (actor: MailReadActor): { sql: string, params: string[] } => {
+    const own = `actor_type = ? AND actor_id = ?`;
+    const counted = actor.actorType === "user"
+        ? `((${own}) OR (actor_type = 'address' AND read_at < '${ONE_INBOX_SINCE}'))`
+        : own;
+    return {
+        sql: ` LEFT JOIN mail_read_states mrs ON mrs.id = (`
+            + `SELECT id FROM mail_read_states WHERE mail_id = r.id AND ${counted} LIMIT 1)`,
+        params: [actor.actorType, actor.actorId],
+    };
+};
+
 const normalizeLimitOffset = (
     c: Context<HonoCustomType>,
     limit: string | number | undefined | null,
@@ -70,11 +88,7 @@ export const listRawMailsWithReadState = async (
 ): Promise<Response> => {
     const pagination = normalizeLimitOffset(c, limit, offset);
     if (pagination.error) return pagination.error;
-    const actorParams = [actor.actorType, actor.actorId];
-    const readJoin = `LEFT JOIN mail_read_states mrs`
-        + ` ON mrs.mail_id = r.id`
-        + ` AND mrs.actor_type = ?`
-        + ` AND mrs.actor_id = ?`;
+    const { sql: readJoin, params: actorParams } = readStateJoin(actor);
     const { results } = await c.env.DB.prepare(
         `SELECT r.*,`
         + ` mrs.read_at AS read_at,`
@@ -99,6 +113,23 @@ export const listRawMailsWithReadState = async (
         count: count || 0,
         unread_count: unreadCount || 0,
     });
+};
+
+export const getRawMailWithReadState = async (
+    c: Context<HonoCustomType>,
+    actor: MailReadActor,
+    whereSql: string,
+    params: MailReadParam[],
+): Promise<Response> => {
+    const readJoin = readStateJoin(actor);
+    const row = await c.env.DB.prepare(
+        `SELECT r.*,`
+        + ` mrs.read_at AS read_at,`
+        + ` CASE WHEN mrs.read_at IS NULL THEN 0 ELSE 1 END AS is_read,`
+        + ` CASE WHEN mrs.read_at IS NULL THEN 1 ELSE 0 END AS unread`
+        + ` FROM raw_mails r ${readJoin.sql} ${whereSql}`
+    ).bind(...readJoin.params, ...params).first<RawMailRow>();
+    return c.json(row ? await resolveRawEmailRow(row) : null);
 };
 
 export const updateRawMailReadState = async (
@@ -137,7 +168,8 @@ export const updateRawMailReadState = async (
     }
     const { success } = await c.env.DB.prepare(
         `DELETE FROM mail_read_states`
-        + ` WHERE mail_id = ? AND actor_type = ? AND actor_id = ?`
+        + ` WHERE mail_id = ? AND ((actor_type = ? AND actor_id = ?)`
+        + (actor.actorType === "user" ? ` OR (actor_type = 'address' AND read_at < '${ONE_INBOX_SINCE}'))` : `)`)
     ).bind(row.id, actor.actorType, actor.actorId).run();
     return c.json({
         success,

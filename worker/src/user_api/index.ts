@@ -14,8 +14,11 @@ api.get('/user_api/settings', settings.settings);
 
 // mail api
 api.get('/user_api/mails', user_mail_api.getMails);
+api.get('/user_api/mails/:id', user_mail_api.getMail);
 api.patch('/user_api/mails/:id/read_state', user_mail_api.updateReadState);
 api.delete('/user_api/mails/:id', user_mail_api.deleteMail);
+api.get('/user_api/sendbox', user_mail_api.getSendbox);
+api.delete('/user_api/sendbox/:id', user_mail_api.deleteSent);
 
 // user api
 api.post('/user_api/login', user.login);

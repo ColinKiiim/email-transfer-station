@@ -3,11 +3,10 @@ import { Context } from 'hono'
 import i18n from '../i18n';
 import { getBooleanValue } from '../utils';
 import { deleteAddressWithData, updateAddressUpdatedAt } from '../common'
-import { resolveRawEmailRow } from '../gzip'
 import { getSendBalanceState } from './send_balance';
-import { RawMailRow } from '../models';
 import {
     getAddressMailReadActor,
+    getRawMailWithReadState,
     listRawMailsWithReadState,
     readStateFromRequest,
     updateRawMailReadState,
@@ -35,21 +34,12 @@ const getMail = async (c: Context<HonoCustomType>) => {
     const jwtPayload = c.get("jwtPayload");
     const { address } = jwtPayload;
     const { mail_id } = c.req.param();
-    const actor = getAddressMailReadActor(jwtPayload);
-    const result = await c.env.DB.prepare(
-        `SELECT r.*,`
-        + ` mrs.read_at AS read_at,`
-        + ` CASE WHEN mrs.read_at IS NULL THEN 0 ELSE 1 END AS is_read,`
-        + ` CASE WHEN mrs.read_at IS NULL THEN 1 ELSE 0 END AS unread`
-        + ` FROM raw_mails r`
-        + ` LEFT JOIN mail_read_states mrs`
-        + ` ON mrs.mail_id = r.id`
-        + ` AND mrs.actor_type = ?`
-        + ` AND mrs.actor_id = ?`
-        + ` WHERE r.id = ? AND r.address = ?`
-    ).bind(actor.actorType, actor.actorId, mail_id, address).first<RawMailRow>();
-    if (!result) return c.json(null);
-    return c.json(await resolveRawEmailRow(result));
+    return getRawMailWithReadState(
+        c,
+        getAddressMailReadActor(jwtPayload),
+        `WHERE r.id = ? AND r.address = ?`,
+        [mail_id, address],
+    );
 };
 
 const updateReadState = async (c: Context<HonoCustomType>) => {

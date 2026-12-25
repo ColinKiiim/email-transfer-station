@@ -1,57 +1,57 @@
 import { Context } from "hono";
 import i18n from "../i18n";
-import UserBindAddressModule from "./bind_address";
+import { handleListQuery } from "../common";
 import { getBooleanValue } from "../utils";
 import {
+    getRawMailWithReadState,
     getUserMailReadActor,
     listRawMailsWithReadState,
     readStateFromRequest,
     updateRawMailReadState,
 } from "../mail_read_state";
+import { OWNED_ADDRESSES } from "./bind_address";
+
+/** Rows of this account's addresses; `address` narrows them to one and can never widen them. */
+const ownedScope = (c: Context<HonoCustomType>, column: string): { sql: string, params: string[] } => {
+    const owned = `${column} IN (${OWNED_ADDRESSES})`;
+    const userId = String(c.get("userPayload").user_id);
+    const { address } = c.req.query();
+    return address
+        ? { sql: `${owned} AND ${column} = ?`, params: [userId, address] }
+        : { sql: owned, params: [userId] };
+};
 
 export default {
     getMails: async (c: Context<HonoCustomType>) => {
-        const userPayload = c.get("userPayload");
-        const { user_id } = userPayload;
-        const { address, limit, offset } = c.req.query();
-        const bindedAddressList = await UserBindAddressModule.getBindedAddressListById(c, user_id);
-        const addressList = address ? bindedAddressList.filter((item) => item == address) : bindedAddressList;
-        const addressQuery = `r.address IN (${addressList.map(() => "?").join(",")})`;
-        const addressParams = addressList;
-
-        // user must have at least one binded address to query mails
-        if (addressList.length <= 0) {
-            return c.json({ results: [], count: 0, unread_count: 0 });
-        }
-
-        const filterQuerys = [addressQuery].filter((item) => item).join(" and ");
-        const finalQuery = filterQuerys.length > 0 ? `WHERE ${filterQuerys}` : "";
-        const filterParams = [...addressParams]
-        return await listRawMailsWithReadState(
+        const { limit, offset } = c.req.query();
+        const scope = ownedScope(c, "r.address");
+        return listRawMailsWithReadState(
             c,
-            getUserMailReadActor(userPayload),
-            finalQuery,
-            filterParams,
+            getUserMailReadActor(c.get("userPayload")),
+            `WHERE ${scope.sql}`,
+            scope.params,
             limit,
             offset,
         );
     },
+    getMail: async (c: Context<HonoCustomType>) => {
+        const scope = ownedScope(c, "r.address");
+        return getRawMailWithReadState(
+            c,
+            getUserMailReadActor(c.get("userPayload")),
+            `WHERE r.id = ? AND ${scope.sql}`,
+            [c.req.param("id") ?? null, ...scope.params],
+        );
+    },
     updateReadState: async (c: Context<HonoCustomType>) => {
-        const userPayload = c.get("userPayload");
-        const { user_id } = userPayload;
-        const { id } = c.req.param();
-        const bindedAddressList = await UserBindAddressModule.getBindedAddressListById(c, user_id);
-        if (bindedAddressList.length <= 0) {
-            return c.json({ success: false, error: "Mail not found" }, 404);
-        }
-        const read = await readStateFromRequest(c);
+        const scope = ownedScope(c, "address");
         return updateRawMailReadState(
             c,
-            getUserMailReadActor(userPayload),
-            id,
-            `AND address IN (${bindedAddressList.map(() => "?").join(",")})`,
-            bindedAddressList,
-            read,
+            getUserMailReadActor(c.get("userPayload")),
+            c.req.param("id") ?? "",
+            `AND ${scope.sql}`,
+            scope.params,
+            await readStateFromRequest(c),
         );
     },
     deleteMail: async (c: Context<HonoCustomType>) => {
@@ -59,23 +59,38 @@ export default {
         if (!getBooleanValue(c.env.ENABLE_USER_DELETE_EMAIL)) {
             return c.text(msgs.UserDeleteEmailDisabledMsg, 403)
         }
-        const { id } = c.req.param();
-        const { user_id } = c.get("userPayload");
-        const bindedAddressList = await UserBindAddressModule.getBindedAddressListById(c, user_id);
-        if (bindedAddressList.length <= 0) {
-            return c.json({ success: false });
-        }
+        const id = c.req.param("id") ?? null;
+        const scope = ownedScope(c, "address");
         await c.env.DB.prepare(
             `DELETE FROM mail_read_states`
-            + ` WHERE mail_id IN (SELECT id FROM raw_mails WHERE id = ?`
-            + ` and address IN (${bindedAddressList.map(() => "?").join(",")}))`
-        ).bind(id, ...bindedAddressList).run();
+            + ` WHERE mail_id IN (SELECT id FROM raw_mails WHERE id = ? AND ${scope.sql})`
+        ).bind(id, ...scope.params).run();
         const { success } = await c.env.DB.prepare(
-            `DELETE FROM raw_mails WHERE id = ?`
-            + ` and address IN (${bindedAddressList.map(() => "?").join(",")})`
-        ).bind(id, ...bindedAddressList).run();
-        return c.json({
-            success: success
-        })
-    }
+            `DELETE FROM raw_mails WHERE id = ? AND ${scope.sql}`
+        ).bind(id, ...scope.params).run();
+        return c.json({ success });
+    },
+    getSendbox: async (c: Context<HonoCustomType>) => {
+        const { limit, offset } = c.req.query();
+        const scope = ownedScope(c, "address");
+        return handleListQuery(
+            c,
+            `SELECT * FROM sendbox WHERE ${scope.sql}`,
+            `SELECT count(*) AS count FROM sendbox WHERE ${scope.sql}`,
+            scope.params,
+            limit,
+            offset,
+        );
+    },
+    deleteSent: async (c: Context<HonoCustomType>) => {
+        const msgs = i18n.getMessagesbyContext(c);
+        if (!getBooleanValue(c.env.ENABLE_USER_DELETE_EMAIL)) {
+            return c.text(msgs.UserDeleteEmailDisabledMsg, 403)
+        }
+        const scope = ownedScope(c, "address");
+        const { success } = await c.env.DB.prepare(
+            `DELETE FROM sendbox WHERE id = ? AND ${scope.sql}`
+        ).bind(c.req.param("id") ?? null, ...scope.params).run();
+        return c.json({ success });
+    },
 }
