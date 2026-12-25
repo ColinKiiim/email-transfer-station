@@ -2,6 +2,35 @@
 
 Updated: 2026-12-25 (Asia/Singapore)
 
+## Mail that got lost, sign-out that leaked — 2026-12-25 (afternoon)
+
+- Sign-out (cdf1470): every sign-out and account deletion goes through
+  `utils/sign-out.js`, which forgets the user session and the address mailbox
+  together. Account settings used to clear only the user session.
+- Transfer (2f1c9af, owner's decision): `transferAddress` changes the owner in
+  `users_address` and keeps received and sent mail. It bumps
+  `credential_version`, clears the address password, and deletes the share
+  links, the auto-reply, and the Telegram and webhook bindings, so the old owner
+  cannot open the mailbox. Send balance, labels and the admin note stay. Not
+  retroactive: mail deleted by earlier transfers is gone. No D1 migration.
+- Lists (8ea73e9): back on a phone returns to the list in `/user` and `/i/…`;
+  the console reads every address and user (100 at a time), searches user names
+  and emails, and drops search and filters when the page changes.
+- Notices (74b261e): a new share link says the old one stops working; reply and
+  forward ask before replacing a draft; `/a/…` shows a skeleton first and a
+  retry on network errors; `apple-mobile-web-app-status-bar-style` is
+  `default` (an installed icon must be removed and added again to pick it up).
+- Console (6e3d8a0, owner's decision): no overview page; the inbox is the
+  default and old `?view=overview` links land there.
+
+Worker deployed from this machine before the frontend push: version
+`c72d6045-9c3f-40ab-b32b-030ffa28b151`, 100% of traffic. Actions still skips
+that step. The transfer was tried only on a local Worker: 8 messages moved, the
+old credential and share link answered 401. Not checked: signed-in production,
+real devices, E2E (pull-request only).
+
+Waiting for the owner: merging `/` and `/user` (sketch first).
+
 ## Wording, layout and cleanup pass — 2026-12-25
 
 - Wording (ce2f916): interface and Worker messages rewritten in Chinese and
