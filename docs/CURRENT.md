@@ -1,6 +1,35 @@
 # Current project state
 
-Updated: 2026-12-25 (Asia/Singapore)
+Updated: 2026-12-26 (Asia/Singapore)
+
+## One inbox, plain white, neutral wording — 2026-12-26
+
+- One inbox (0c5aba8, baa2b6d; sketch approved by the owner): `/` opens on
+  "All mail" for an account and on the one address for people who signed in with
+  its credential. `utils/mailbox.js` decides which address is open and whether
+  mail is read through the account. "All mail" and sent mail are limited to the
+  account's addresses by the Worker (`user_api/user_mail_api.ts`,
+  `__tests__/user_inbox.test.ts`). `/user` leads to `/login`; with `?jwt=` it
+  leads to `/`. The old user center is deleted.
+- Read state (owner's decision): an account counts only its own reads. Reads made
+  on the home page under an address credential before `ONE_INBOX_SINCE`
+  (2026-12-25 19:00 UTC, `mail_read_state.ts`) still count. No D1 migration.
+- Plain white (baa2b6d): `#fff` and `#000` pages with flat lists, neutral greys;
+  grouped settings keep `#f2f2f7` with white cards, `#1c1c1c` in the dark.
+- iOS (baa2b6d): `styles/phone.css` and `utils/keyboard.js` handle the clock strip,
+  the keyboard, overscroll, taps on empty spots and long presses;
+  `viewport-fit=cover` makes the safe areas real. Replacing these with Pebble's
+  own files is a later step.
+- Wording (1ea9238, baa2b6d): neutral system wording ("无法登录",
+  "邮箱或密码错误"), interface and Worker, Chinese and English.
+
+Worker deployed from this machine before the push: version
+`f73995c0-417c-4bbf-950e-afe3c902f2ed`, 100% of traffic. CI run
+51824708154 passed and Deploy run 51824937842 deployed Pages (Worker skipped in
+Actions as before). E2E, started by hand: 101 passed; the one failure was a console
+spec still waiting for the old delete dialog, now updated.
+Not checked: a real iPhone, signed-in production, Telegram, S3 files, third-party
+sign-in, Turnstile.
 
 ## Mail that got lost, sign-out that leaked — 2026-12-25 (afternoon)
 
@@ -28,8 +57,6 @@ Worker deployed from this machine before the frontend push: version
 that step. The transfer was tried only on a local Worker: 8 messages moved, the
 old credential and share link answered 401. Not checked: signed-in production,
 real devices, E2E (pull-request only).
-
-Waiting for the owner: merging `/` and `/user` (sketch first).
 
 ## Wording, layout and cleanup pass — 2026-12-25
 
