@@ -107,6 +107,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+    <Transition name="admin-overlay">
     <div v-if="model.detailOpen" ref="detailDialog" class="detail-drawer-backdrop" role="dialog" aria-modal="true"
         aria-labelledby="detail-drawer-title" aria-describedby="detail-drawer-description" tabindex="-1"
         @click.self="actions.closeDetail"
@@ -147,7 +148,9 @@ onBeforeUnmount(() => {
             </div>
         </aside>
     </div>
+    </Transition>
 
+    <Transition name="admin-overlay">
     <div v-if="model.domainActivationOpen" ref="domainDialog" class="modal-backdrop is-open" role="dialog"
         aria-modal="true" aria-labelledby="domain-activation-title" aria-describedby="domain-activation-description"
         tabindex="-1" @click.self="actions.closeDomainActivation"
@@ -204,7 +207,9 @@ onBeforeUnmount(() => {
             </div>
         </form>
     </div>
+    </Transition>
 
+    <Transition name="admin-overlay">
     <div v-if="model.actionModal" ref="actionDialog" class="modal-backdrop is-open" role="dialog" aria-modal="true"
         aria-labelledby="action-modal-title" aria-describedby="action-modal-description" tabindex="-1"
         @click.self="actions.closeActionModal"
@@ -396,5 +401,5 @@ onBeforeUnmount(() => {
             </div>
         </form>
     </div>
-
+    </Transition>
 </template>

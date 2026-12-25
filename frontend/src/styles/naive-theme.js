@@ -13,7 +13,7 @@
  */
 
 const LIGHT = {
-    bg: '#f5f5f7',
+    bg: '#ffffff',
     brand: '#007aff',
     brandHover: '#0068d9',
     brandPressed: '#0059ba',
@@ -22,17 +22,17 @@ const LIGHT = {
     warning: '#b25000',
     error: '#d70015',
     info: '#007aff',
-    text: '#1d1d1f',
-    textMuted: '#6e6e73',
-    border: '#e3e3e8',
+    text: '#111111',
+    textMuted: '#666666',
+    border: '#e5e5e5',
     surface: '#ffffff',
-    surfaceAlt: '#f9f9fb',
+    surfaceAlt: '#f7f7f7',
     input: '#ffffff',
-    hover: '#f0f0f3',
+    hover: 'rgba(0, 0, 0, 0.045)',
 }
 
 const DARK = {
-    bg: '#161618',
+    bg: '#000000',
     brand: '#0a84ff',
     brandHover: '#409cff',
     brandPressed: '#0071e3',
@@ -41,14 +41,14 @@ const DARK = {
     warning: '#ff9f0a',
     error: '#ff453a',
     info: '#0a84ff',
-    text: '#f5f5f7',
-    textMuted: '#a1a1a6',
-    border: '#333336',
-    surface: '#1c1c1e',
-    surfaceAlt: '#232325',
+    text: '#f5f5f5',
+    textMuted: '#a3a3a3',
+    border: '#333333',
+    surface: '#1c1c1c',
+    surfaceAlt: '#262626',
     // Dark fields have no border, so the fill has to set them off from the card.
-    input: '#2c2c2f',
-    hover: '#2a2a2d',
+    input: '#2c2c2c',
+    hover: 'rgba(255, 255, 255, 0.08)',
 }
 
 // Darker than systemRed so white text on it reaches 4.5:1.

@@ -4,14 +4,16 @@ import { errorMessage } from '../../utils/api-error'
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
-import { onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import AdminContact from '../common/AdminContact.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { sanitizeMailHtml } from '../../security/safe-html'
+import { useMailbox } from '../../utils/mailbox'
 
+const emit = defineEmits(['sent'])
 const message = useToast()
 const isPreview = ref(false)
 const editorRef = shallowRef()
@@ -22,9 +24,35 @@ const validationErrors = ref({
     content: false,
 })
 
-const { settings, sendMailModel, indexTab, userSettings } = useGlobalState()
+const { sendMailModel } = useGlobalState()
+const { addresses, box, jwtFor } = useMailbox()
 
 const { t } = useScopedI18n('views.index.SendMail')
+
+// The sender has its own credential here, so another tab opening another address cannot change it.
+const sender = computed({
+    get: () => [sendMailModel.value.from, box.value, addresses.value[0]?.address]
+        .find((address) => addresses.value.some((row) => row.address === address)) || '',
+    set: (address) => { sendMailModel.value.from = address },
+})
+const senderJwt = ref('')
+// null while the sender's allowance is being asked for.
+const balance = ref(null)
+const loadSender = async () => {
+    const address = sender.value
+    balance.value = null
+    if (!address) return
+    try {
+        const credential = await jwtFor(address)
+        const res = await api.fetch('/api/settings', { jwt: credential })
+        if (sender.value !== address) return
+        senderJwt.value = credential
+        balance.value = Number(res.send_balance) || 0
+    } catch (error) {
+        message.error(errorMessage(error))
+    }
+}
+watch(sender, loadSender, { immediate: true })
 
 const contentTypes = [
     { label: t('text'), value: 'text' },
@@ -105,9 +133,11 @@ const send = async () => {
         await api.fetch(`/api/send_mail`,
             {
                 method: 'POST',
+                jwt: senderJwt.value,
                 body: JSON.stringify(payload)
             })
         sendMailModel.value = {
+            from: "",
             fromName: "",
             toName: "",
             toMail: "",
@@ -117,7 +147,7 @@ const send = async () => {
         }
         isPreview.value = false
         message.success(t("successSend"));
-        indexTab.value = 'sendbox'
+        emit('sent')
     } catch (error) {
         message.error(errorMessage(error));
     } finally {
@@ -130,11 +160,12 @@ const requestAccess = async () => {
         await api.fetch(`/api/request_send_mail_access`,
             {
                 method: 'POST',
+                jwt: senderJwt.value,
                 body: JSON.stringify({})
             }
         )
         message.success(t("success"))
-        await api.getSettings();
+        await loadSender();
     } catch (error) {
         message.error(errorMessage(error));
     }
@@ -166,102 +197,85 @@ const handleCreated = (editor) => {
     editorRef.value = editor;
 }
 
-onMounted(async () => {
-    // make sure user_id is fetched
-    if (!userSettings.value.user_id) await api.getUserSettings(message);
-    await api.getSettings();
-})
 </script>
 
 <template>
-    <div class="sendmail-page-wrapper" v-if="settings.address">
-        <div class="sendmail-container">
-            <div class="sendmail-card">
-                <div v-if="!settings.send_balance || settings.send_balance <= 0">
-                    <n-alert type="warning" :show-icon="false" :bordered="false" class="sendmail-alert">
-                        <span>{{ t('noBalance') }}</span>
-                        <n-button type="primary" tertiary @click="requestAccess" size="small">{{ t('requestAccess') }}</n-button>
-                    </n-alert>
-                    <AdminContact />
-                </div>
-                <div v-else>
-                    <div class="sendmail-header">
-                        <n-tag type="info" size="small" round :bordered="false" class="balance-tag">
-                            {{ t('send_balance', { count: settings.send_balance }) }}
-                        </n-tag>
+    <div class="sendmail-card">
+        <n-form-item v-if="addresses.length > 1" :label="t('from')" label-placement="top">
+            <n-select v-model:value="sender" :input-props="{ 'aria-label': t('from') }"
+                :options="addresses.map((row) => ({ label: row.address, value: row.address }))" />
+        </n-form-item>
+        <n-skeleton v-if="balance === null" text :repeat="6" />
+        <div v-else-if="balance <= 0">
+            <n-alert type="warning" :show-icon="false" :bordered="false" class="sendmail-alert">
+                <span>{{ t('noBalance') }}</span>
+                <n-button type="primary" tertiary @click="requestAccess" size="small">{{ t('requestAccess') }}</n-button>
+            </n-alert>
+            <AdminContact />
+        </div>
+        <div v-else>
+            <div class="sendmail-header">
+                <n-tag type="info" size="small" round :bordered="false" class="balance-tag">
+                    {{ t('send_balance', { count: balance }) }}
+                </n-tag>
+            </div>
+            <div class="sendmail-form-wrap">
+                <n-form :model="sendMailModel">
+                    <n-form-item :label="t('fromName')" label-placement="top">
+                        <n-input-group>
+                            <n-input v-model:value="sendMailModel.fromName" />
+                            <n-input v-if="addresses.length === 1" :value="sender" disabled />
+                        </n-input-group>
+                    </n-form-item>
+                    <div class="recipient-grid">
+                        <n-form-item :label="t('recipientName')" label-placement="top">
+                            <n-input v-model:value="sendMailModel.toName" />
+                        </n-form-item>
+                        <n-form-item :label="t('recipientEmail')" label-placement="top">
+                            <n-input v-model:value="sendMailModel.toMail" :status="validationErrors.toMail ? 'error' : undefined" @update:value="validationErrors.toMail = false" />
+                        </n-form-item>
                     </div>
-                    <div class="sendmail-form-wrap">
-                        <n-form :model="sendMailModel">
-                            <n-form-item :label="t('fromName')" label-placement="top">
-                                <n-input-group>
-                                    <n-input v-model:value="sendMailModel.fromName" />
-                                    <n-input :value="settings.address" disabled />
-                                </n-input-group>
-                            </n-form-item>
-                            <div class="recipient-grid">
-                                <n-form-item :label="t('recipientName')" label-placement="top">
-                                    <n-input v-model:value="sendMailModel.toName" />
-                                </n-form-item>
-                                <n-form-item :label="t('recipientEmail')" label-placement="top">
-                                    <n-input v-model:value="sendMailModel.toMail" :status="validationErrors.toMail ? 'error' : undefined" @update:value="validationErrors.toMail = false" />
-                                </n-form-item>
-                            </div>
-                            <n-form-item :label="t('subject')" label-placement="top">
-                                <n-input v-model:value="sendMailModel.subject" :status="validationErrors.subject ? 'error' : undefined" @update:value="validationErrors.subject = false" />
-                            </n-form-item>
-                            <n-form-item :label="t('options')" label-placement="top">
-                                <n-radio-group v-model:value="sendMailModel.contentType">
-                                    <n-radio-button v-for="option in contentTypes" :key="option.value" :value="option.value"
-                                        :label="option.label" />
-                                </n-radio-group>
-                                <n-button v-if="sendMailModel.contentType != 'text'" @click="isPreview = !isPreview"
-                                    style="margin-left: 10px;">
-                                    {{ isPreview ? t('edit') : t('preview') }}
-                                </n-button>
-                            </n-form-item>
-                            <n-form-item :label="t('content')" label-placement="top">
-                                <div v-if="isPreview" class="sendmail-preview-wrap">
-                                    <ShadowHtmlComponent :htmlContent="sendMailModel.content || ''" />
-                                </div>
-                                <div v-else-if="sendMailModel.contentType == 'rich'" class="wangeditor-container">
-                                    <Toolbar class="wangeditor-toolbar" :defaultConfig="toolbarConfig"
-                                        :editor="editorRef" mode="default" />
-                                    <Editor class="wangeditor-editor" style="height: 500px; overflow-y: hidden;" v-model="sendMailModel.content"
-                                        :defaultConfig="editorConfig" mode="default" @onCreated="handleCreated" />
-                                </div>
-                                <n-input v-else type="textarea" v-model:value="sendMailModel.content" :status="validationErrors.content ? 'error' : undefined" @update:value="validationErrors.content = false" :autosize="{
-                                    minRows: 4
-                                }" />
-                            </n-form-item>
-                            <div class="sendmail-action-row">
-                                <n-button type="primary" size="medium" :loading="sending" :disabled="sending" @click="send">{{ t('send') }}</n-button>
-                            </div>
-                        </n-form>
+                    <n-form-item :label="t('subject')" label-placement="top">
+                        <n-input v-model:value="sendMailModel.subject" :status="validationErrors.subject ? 'error' : undefined" @update:value="validationErrors.subject = false" />
+                    </n-form-item>
+                    <n-form-item :label="t('options')" label-placement="top">
+                        <n-radio-group v-model:value="sendMailModel.contentType">
+                            <n-radio-button v-for="option in contentTypes" :key="option.value" :value="option.value"
+                                :label="option.label" />
+                        </n-radio-group>
+                        <n-button v-if="sendMailModel.contentType != 'text'" @click="isPreview = !isPreview"
+                            style="margin-left: 10px;">
+                            {{ isPreview ? t('edit') : t('preview') }}
+                        </n-button>
+                    </n-form-item>
+                    <n-form-item :label="t('content')" label-placement="top">
+                        <div v-if="isPreview" class="sendmail-preview-wrap">
+                            <ShadowHtmlComponent :htmlContent="sendMailModel.content || ''" />
+                        </div>
+                        <div v-else-if="sendMailModel.contentType == 'rich'" class="wangeditor-container">
+                            <Toolbar class="wangeditor-toolbar" :defaultConfig="toolbarConfig"
+                                :editor="editorRef" mode="default" />
+                            <Editor class="wangeditor-editor" style="height: 500px; overflow-y: hidden;" v-model="sendMailModel.content"
+                                :defaultConfig="editorConfig" mode="default" @onCreated="handleCreated" />
+                        </div>
+                        <n-input v-else type="textarea" v-model:value="sendMailModel.content" :status="validationErrors.content ? 'error' : undefined" @update:value="validationErrors.content = false" :autosize="{
+                            minRows: 4
+                        }" />
+                    </n-form-item>
+                    <div class="sendmail-action-row">
+                        <n-button type="primary" size="medium" :loading="sending" :disabled="sending" @click="send">{{ t('send') }}</n-button>
                     </div>
-                </div>
+                </n-form>
             </div>
         </div>
     </div>
 </template>
 
 <style scoped>
-.sendmail-page-wrapper {
-    display: flex;
-    justify-content: center;
-    padding: 12px 0 24px;
-}
-
-.sendmail-container {
-    max-width: 760px;
-    width: 100%;
-}
-
 .sendmail-card {
     background: var(--ets-surface-card);
-    border: 1px solid var(--ets-border);
     border-radius: var(--ets-radius-lg, 10px);
     padding: 24px;
-    box-shadow: var(--ets-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
     box-sizing: border-box;
     text-align: left;
 }

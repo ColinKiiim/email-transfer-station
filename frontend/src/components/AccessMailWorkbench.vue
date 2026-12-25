@@ -1,21 +1,22 @@
 <script setup>
-import { useCopyText } from '@/utils/clipboard'
 import { useToast } from '@/utils/toast'
 import { errorMessage } from '../utils/api-error'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
-import { confirmAction, deleteMailAfterConfirm, useConfirmTap } from '@/utils/confirm-dialog'
+import { deleteMailAfterConfirm, useConfirmTap } from '@/utils/confirm-dialog'
 import { downloadMailsZip } from '@/utils/download'
 import { useRouteSelection } from '@/utils/route-selection'
 
 import { useGlobalState } from '../store'
 import { formatMailListTime, formatMailReaderTime } from '../admin/admin-formatters'
-import { buildReplyModel, buildForwardModel, prefillDraft } from '../utils/mail-actions'
+import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
 import { formatSenderDisplay, processItem, revokeMailObjectUrls, stripHtmlForPreview } from '../utils/email-parser'
 import MailContentRenderer from './MailContentRenderer.vue'
 import MailPager from './MailPager.vue'
+import CopyAddressButton from './CopyAddressButton.vue'
 import MailRowActions from './MailRowActions.vue'
+import MailSearch from './MailSearch.vue'
 import AiExtractInfo from './AiExtractInfo.vue'
 
 const props = defineProps({
@@ -33,29 +34,19 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  description: {
-    type: String,
-    default: '',
-  },
   badge: {
     type: String,
     default: '',
   },
-  addressOptions: {
-    type: Array,
-    default: () => [],
-  },
-  addressFilter: {
-    type: String,
-    default: '',
-  },
-  showAddressFilter: {
+  // Mail of several addresses: each row and the reader name the one it was sent to.
+  showEMailTo: {
     type: Boolean,
     default: false,
   },
-  showEMailTo: {
+  // The host has its own search field and binds it to v-model:keyword.
+  externalSearch: {
     type: Boolean,
-    default: true,
+    default: false,
   },
   fetchMailData: {
     type: Function,
@@ -87,7 +78,8 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['update:addressFilter'])
+const emit = defineEmits(['compose', 'read-change', 'refreshed'])
+const localFilterKeyword = defineModel('keyword', { type: String, default: '' })
 const message = useToast()
 const { t } = useScopedI18n('components.MailBox')
 const { t: tCommon } = useScopedI18n('common')
@@ -95,14 +87,14 @@ const { t: tCommon } = useScopedI18n('common')
 const deleteTap = useConfirmTap()
 const { t: tw, locale } = useScopedI18n('components.AccessMailWorkbench')
 const { t: tc } = useScopedI18n('utils.confirm')
-const { autoRefresh, configAutoRefreshInterval, loading, sendMailModel, indexTab } = useGlobalState()
+const { autoRefresh, configAutoRefreshInterval, loading } = useGlobalState()
 
 const rawData = ref([])
 const curMail = ref(null)
 const page = ref(1)
 const pageSize = ref(20)
 const count = ref(0)
-const localFilterKeyword = ref('')
+const unreadOnly = ref(false)
 const isRefreshing = ref(false)
 const isLoaded = ref(false)
 const isBatchOperating = ref(false)
@@ -116,19 +108,14 @@ const readerRef = ref(null)
 
 const isBusy = computed(() => isRefreshing.value || isBatchOperating.value || isRowActionBusy.value)
 
-const selectedAddress = computed({
-  // Naive treats '' as a chosen value and hides the placeholder; null means "all addresses".
-  get: () => props.addressFilter || null,
-  set: (value) => emit('update:addressFilter', value || ''),
-})
-
 const data = computed(() => {
   const keyword = localFilterKeyword.value.trim().toLowerCase()
-  if (!keyword) return rawData.value
-  if (keyword === '__unread__') {
-    return rawData.value.filter((mail) => mail.unread)
-  }
-  return rawData.value.filter((mail) => [
+  // The open mail stays in the unread list after it has been read.
+  const rows = unreadOnly.value
+    ? rawData.value.filter((mail) => mail.unread || mail.id === curMail.value?.id)
+    : rawData.value
+  if (!keyword) return rows
+  return rows.filter((mail) => [
     mail.subject || '',
     mail.text || '',
     mail.message || '',
@@ -144,8 +131,6 @@ const compactWhitespace = (value) => String(value || '').replace(/\s+/g, ' ').tr
 const mailPreview = (row) => stripHtmlForPreview(row.message || row.text || '', 180)
 const mailPrimaryAddress = (row) => compactWhitespace(row.source)
 const mailSenderDisplay = (row) => formatSenderDisplay(row.source) || mailPrimaryAddress(row)
-const mailSecondaryAddress = (row) => props.showEMailTo ? compactWhitespace(row.address) : ''
-
 const mailItemClass = (row) => [
   curMail.value && row.id === curMail.value.id ? 'is-selected' : '',
   row.unread ? 'is-unread' : '',
@@ -158,6 +143,7 @@ const updateSingleMailReadState = async (row, read = true) => {
   if (result && typeof result === 'object' && result.success === false) {
     throw new Error('Failed to update mail read state')
   }
+  const changed = row.unread === read
   if (read) {
     row.read_at = result?.read_at || row.read_at || new Date().toISOString()
     row.is_read = true
@@ -167,13 +153,13 @@ const updateSingleMailReadState = async (row, read = true) => {
     row.is_read = false
     row.unread = true
   }
+  if (changed) emit('read-change', row, read)
   return true
 }
 
 const applyMailReadState = async (row, read = true) => {
   if (!row) return false
-  if (read && row.unread === false && row.is_read === true) return true
-  if (!read && row.unread === true && row.is_read === false) return true
+  if (row.unread === !read) return true
   if (isBusy.value) return false
 
   try {
@@ -215,6 +201,7 @@ const refresh = async ({ keepPage = true } = {}) => {
     isRefreshing.value = true
     loading.value = true
     lastSelectedMailId.value = null
+    if (isLoaded.value) emit('refreshed')
     const { results, count: totalCount } = await props.fetchMailData(
       pageSize.value,
       (page.value - 1) * pageSize.value,
@@ -320,7 +307,6 @@ const listTime = (row) => formatMailListTime(row.created_at, locale.value)
 const readerTime = (row) => formatMailReaderTime(row.created_at, locale.value)
 const senderInitial = (row) => (mailSenderDisplay(row) || '?').trim().charAt(0).toUpperCase()
 
-const copyRecipient = useCopyText()
 
 const onWindowKeydown = (event) => {
   if (event.key !== 'Escape' || !curMail.value) return
@@ -343,14 +329,8 @@ const handleRowKey = (event, row) => {
   }
 }
 
-// Reply / forward prefill the compose page of the address mailbox.
-const compose = async (fields) => {
-  const placed = await prefillDraft(sendMailModel.value, fields, () => confirmAction({
-    message: tc('discardDraft'),
-    confirmText: tc('discard'),
-  }))
-  if (placed) indexTab.value = 'sendmail'
-}
+// The host opens the compose page, sending from the address the mail came to.
+const compose = (fields) => emit('compose', { ...fields, from: curMail.value.address })
 const replyMail = () => curMail.value && compose(buildReplyModel(curMail.value, t('reply')))
 const forwardMail = () => curMail.value && compose(buildForwardModel(curMail.value, t('forwardMail')))
 
@@ -383,7 +363,7 @@ const deleteCurrentMail = async () => {
 
 const saveToS3Proxy = async (filename, blob) => {
   if (!curMail.value) return
-  await props.saveToS3(curMail.value.id, filename, blob)
+  await props.saveToS3(curMail.value, filename, blob)
 }
 
 const multiActionModeClick = (enabled) => {
@@ -493,10 +473,6 @@ watch([page, pageSize], async ([newPage, newPageSize], [oldPage, oldPageSize]) =
   if (newPage !== oldPage || newPageSize !== oldPageSize) await refresh()
 })
 
-watch(() => props.addressFilter, async () => {
-  await backFirstPageAndRefresh()
-})
-
 onMounted(async () => {
   window.addEventListener('keydown', onWindowKeydown)
   await refresh()
@@ -519,6 +495,7 @@ onBeforeUnmount(() => {
           <h2 v-if="title" class="mw-title">
             <span>{{ title }}</span>
             <span v-if="badge" class="mw-badge">{{ badge }}</span>
+            <slot name="title-actions" />
           </h2>
           <button type="button" class="mw-btn mw-select-toggle" :disabled="isBusy" @click="multiActionModeClick(true)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>
@@ -528,27 +505,13 @@ onBeforeUnmount(() => {
             :aria-label="tw('refresh')" :title="tw('refresh')" :disabled="isBusy" @click="backFirstPageAndRefresh">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-4M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.9 4M20 20v-4h-4" /></svg>
           </button>
-          <n-select
-            v-if="showAddressFilter"
-            v-model:value="selectedAddress"
-            class="mw-address"
-            :options="addressOptions"
-            clearable
-            filterable
-            size="small"
-            :placeholder="tw('allAddresses')"
-          />
-          <button type="button" class="mw-chip" :class="{ 'is-active': localFilterKeyword === '__unread__' }"
-            :aria-pressed="localFilterKeyword === '__unread__'" :title="tw('unreadFilter')"
-            @click="localFilterKeyword = (localFilterKeyword === '__unread__' ? '' : '__unread__')">
+          <button type="button" class="mw-chip" :class="{ 'is-active': unreadOnly }"
+            :aria-pressed="unreadOnly" :title="tw('unreadFilter')" @click="unreadOnly = !unreadOnly">
             <span class="mw-chip-dot" aria-hidden="true"></span>
             <span>{{ tw('unread') }}</span>
             <span class="mw-chip-count">{{ unreadCount }}</span>
           </button>
-          <label v-if="localFilterKeyword !== '__unread__'" class="mw-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-            <input v-model="localFilterKeyword" type="search" :placeholder="tw('searchCurrentPage')" :aria-label="tw('searchCurrentPage')" />
-          </label>
+          <MailSearch v-if="!externalSearch" v-model="localFilterKeyword" class="mw-search" />
         </div>
       </template>
 
@@ -614,15 +577,16 @@ onBeforeUnmount(() => {
             <strong class="mail-row-subject">{{ row.subject }}</strong>
             <span v-if="mailPreview(row)" class="mail-row-preview">{{ mailPreview(row) }}</span>
           </span>
-          <span v-if="mailSecondaryAddress(row) && !selectedAddress && addressOptions.length > 1" class="mail-row-to">
-            {{ mailSecondaryAddress(row) }}
-          </span>
+          <span v-if="showEMailTo && row.address" class="mail-row-to">{{ tw('sentTo', { address: row.address }) }}</span>
           <time class="mail-row-time" :datetime="row.created_at">{{ listTime(row) }}</time>
           <MailRowActions :unread="!!row.unread" :can-delete="enableUserDeleteEmail" :disabled="isBusy"
             @read="applyMailReadState(row, $event)" @delete="deleteSingleMail(row)" />
         </div>
 
-        <n-empty v-if="isLoaded && !isRefreshing && data.length === 0" class="empty-list" :description="t('emptyInbox')" />
+        <n-empty v-if="isLoaded && !isRefreshing && data.length === 0" class="empty-list"
+          :description="rawData.length ? tw('noMatch') : t('emptyInbox')">
+          <template v-if="!rawData.length && $slots.empty" #extra><slot name="empty" /></template>
+        </n-empty>
         <div v-if="(!isLoaded || isRefreshing) && data.length === 0" class="mw-skeleton">
           <n-skeleton text :repeat="8" />
         </div>
@@ -664,11 +628,8 @@ onBeforeUnmount(() => {
                 <time :datetime="curMail.created_at">{{ readerTime(curMail) }}</time>
               </div>
               <div v-if="showEMailTo && curMail.address" class="mw-recipient">
-                <span>{{ tw('sentTo', { address: curMail.address }) }}</span>
-                <button type="button" class="mw-copy" :aria-label="tw('copyRecipient')" :title="tw('copyRecipient')"
-                  @click="copyRecipient(curMail.address)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-                </button>
+                <span>{{ tw(showReply ? 'sentToReply' : 'sentTo', { address: curMail.address }) }}</span>
+                <CopyAddressButton :address="curMail.address" />
               </div>
             </div>
           </div>
@@ -687,6 +648,7 @@ onBeforeUnmount(() => {
           />
         </div>
       </section>
+      <div v-else class="mw-no-mail">{{ t('pleaseSelectMail') }}</div>
     </div>
 
   </div>
@@ -694,8 +656,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /*
- * Same structure and metrics as the admin inbox: one 48px toolbar, a full-width
- * message list, and a reader that opens beside the list (or over it on phones).
+ * One 48px toolbar, the message list, and the reader beside it. On phones the
+ * list and the reader are two pages.
  */
 .mail-workbench {
   display: flex;
@@ -704,7 +666,7 @@ onBeforeUnmount(() => {
   min-width: 0;
   min-height: 0;
   height: 100%;
-  background: var(--ets-surface);
+  background: var(--ets-bg);
   color: var(--ets-text);
 }
 
@@ -829,10 +791,6 @@ onBeforeUnmount(() => {
   to { transform: rotate(360deg); }
 }
 
-.mw-address {
-  width: 220px;
-}
-
 /* A capsule: text centred on the cap height (HIG); the padding makes it as tall
    as the other toolbar controls, assuming capitals about 0.7em tall. */
 .mw-chip {
@@ -879,44 +837,6 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
-.mw-search {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  width: 220px;
-  height: var(--ets-control-sm);
-  border-radius: var(--ets-radius-md);
-  padding: 0 10px;
-  background: var(--ets-surface-sunken);
-  color: var(--ets-text-subtle);
-}
-
-.mw-search:focus-within {
-  outline: 2px solid var(--ets-focus-ring);
-  outline-offset: 0;
-}
-
-.mw-search svg {
-  flex: 0 0 auto;
-  width: 15px;
-  height: 15px;
-}
-
-.mw-search input {
-  flex: 1 1 auto;
-  min-width: 0;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--ets-text);
-  font: var(--text-callout) / 1 var(--ets-font-ui);
-  outline: none;
-}
-
-.mw-search input::-webkit-search-cancel-button {
-  cursor: pointer;
-}
-
 .mw-selection-count {
   padding: 0 4px;
   color: var(--ets-text);
@@ -947,40 +867,52 @@ onBeforeUnmount(() => {
 .mw-body {
   display: grid;
   flex: 1 1 auto;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
-}
-
-.mail-workbench.is-reading .mw-body {
-  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
 }
 
 .mw-list {
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
+  border-right: 1px solid var(--ets-divider);
 }
 
-.mail-workbench.is-reading .mw-list {
-  border-right: 1px solid var(--ets-divider);
+.mw-no-mail {
+  display: grid;
+  place-items: center;
+  color: var(--ets-text-muted);
 }
 
 .mail-row {
   position: relative;
   display: grid;
-  grid-template-columns: 22px minmax(120px, 200px) minmax(0, 1fr) auto auto;
-  gap: 12px;
-  align-items: center;
-  min-height: 44px;
-  border-bottom: 1px solid var(--ets-divider);
-  padding: 0 16px 0 12px;
-  background: var(--ets-surface);
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "dot sender time"
+    ". main main"
+    ". to to";
+  gap: 2px 8px;
+  align-items: baseline;
+  padding: 10px 16px 10px 12px;
+  background: var(--ets-bg);
   color: var(--ets-text);
   font-size: var(--text-callout);
   cursor: pointer;
   user-select: none;
   transition: background-color var(--ets-motion-fast) ease;
+}
+
+/* The line between mails starts at the text. */
+.mail-row:not(:last-child)::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 32px;
+  height: 1px;
+  background: var(--ets-divider);
+  content: "";
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -990,7 +922,7 @@ onBeforeUnmount(() => {
 }
 
 .mail-row.is-checked {
-  background: color-mix(in srgb, var(--ets-selected) 60%, var(--ets-surface));
+  background: color-mix(in srgb, var(--ets-selected) 60%, var(--ets-bg));
 }
 
 .mail-row.is-selected {
@@ -999,8 +931,10 @@ onBeforeUnmount(() => {
 
 .mail-row-select-cell {
   display: grid;
+  grid-area: dot;
+  align-self: center;
   place-items: center;
-  width: 22px;
+  width: 16px;
   height: 22px;
   cursor: pointer;
 }
@@ -1014,6 +948,8 @@ onBeforeUnmount(() => {
 }
 
 .mail-row-dot {
+  grid-area: dot;
+  align-self: center;
   justify-self: center;
   width: 8px;
   height: 8px;
@@ -1035,29 +971,24 @@ onBeforeUnmount(() => {
 }
 
 .mail-row-sender {
+  grid-area: sender;
   color: var(--ets-text);
   font-weight: 400;
 }
 
-
 .mail-row-main {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
+  display: grid;
+  grid-area: main;
+  gap: 2px;
   min-width: 0;
-  overflow: hidden;
 }
 
 .mail-row-subject {
-  flex: 0 1 auto;
-  max-width: 75%;
   color: var(--ets-text);
   font-weight: 400;
 }
 
 .mail-row-preview {
-  flex: 1 1 0;
-  min-width: 0;
   color: var(--ets-text-muted);
 }
 
@@ -1067,15 +998,13 @@ onBeforeUnmount(() => {
 }
 
 .mail-row-to {
-  max-width: 180px;
-  border-radius: 999px;
-  padding: 1px 8px;
-  background: var(--ets-surface-sunken);
+  grid-area: to;
   color: var(--ets-text-muted);
-  font-size: var(--text-footnote);
+  font-size: var(--text-subheadline);
 }
 
 .mail-row-time {
+  grid-area: time;
   min-width: 52px;
   color: var(--ets-text-muted);
   font-size: var(--text-subheadline);
@@ -1098,7 +1027,7 @@ onBeforeUnmount(() => {
   gap: 2px;
   border-radius: var(--ets-radius-md);
   padding: 2px;
-  background: var(--ets-surface);
+  background: var(--ets-bg);
   box-shadow: var(--ets-shadow-raised);
   opacity: 0;
   pointer-events: none;
@@ -1127,40 +1056,6 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
-/* Split view: rows become three-line cells like a Mail message list. */
-.mail-workbench.is-reading .mail-row {
-  grid-template-columns: 12px minmax(0, 1fr) auto;
-  grid-template-areas:
-    "dot sender time"
-    ". main main";
-  gap: 2px 8px;
-  align-items: baseline;
-  padding: 10px 12px;
-}
-
-.mail-workbench.is-reading .mail-row-dot,
-.mail-workbench.is-reading .mail-row-select-cell {
-  grid-area: dot;
-  align-self: center;
-}
-
-.mail-workbench.is-reading .mail-row-sender { grid-area: sender; }
-.mail-workbench.is-reading .mail-row-time { grid-area: time; }
-
-.mail-workbench.is-reading .mail-row-main {
-  display: grid;
-  grid-area: main;
-  gap: 2px;
-}
-
-.mail-workbench.is-reading .mail-row-subject {
-  max-width: none;
-}
-
-.mail-workbench.is-reading .mail-row-to {
-  display: none;
-}
-
 .empty-list {
   padding: 64px 16px;
 }
@@ -1187,7 +1082,7 @@ onBeforeUnmount(() => {
   min-height: 44px;
   padding: 6px 12px;
   border-bottom: 1px solid var(--ets-divider);
-  background: var(--ets-surface);
+  background: var(--ets-bg);
 }
 
 .mw-toolbar-spacer {
@@ -1277,40 +1172,13 @@ onBeforeUnmount(() => {
 }
 
 .mw-recipient > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mw-copy {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 0;
-  border-radius: var(--ets-radius-sm);
-  padding: 0;
-  background: transparent;
-  color: var(--ets-text-subtle);
-  cursor: pointer;
-}
-
-.mw-copy svg {
-  width: 14px;
-  height: 14px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .mw-copy:hover {
-    background: var(--ets-hover);
-    color: var(--ets-brand);
-  }
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Narrow layouts ---------- */
 
 @media (max-width: 1100px) {
-  .mail-workbench.is-reading .mw-body {
+  .mw-body {
     grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
   }
 
@@ -1364,54 +1232,25 @@ onBeforeUnmount(() => {
 
   .mw-pager :deep(.mail-pager-btn) { order: 5; }
 
-  .mw-address,
-  .mw-search {
-    order: 7;
-    flex: 1 1 100%;
-    width: auto;
-  }
-
   .mw-search {
     order: 8;
+    flex: 1 1 100%;
+    width: auto;
+    height: 36px;
   }
 
-  .mail-workbench.is-reading .mw-body {
+  .mw-body {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .mw-list {
+    border-right: 0;
+  }
+
+  .mw-no-mail,
   .mail-workbench.is-reading .mw-list,
   .mail-workbench.is-reading .mw-toolbar {
     display: none;
-  }
-
-  .mail-row,
-  .mail-workbench .mail-row {
-    grid-template-columns: 12px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "dot sender time"
-      ". main main";
-    gap: 2px 8px;
-    align-items: baseline;
-    padding: 10px 16px 10px 10px;
-  }
-
-  .mail-row-dot,
-  .mail-row-select-cell {
-    grid-area: dot;
-    align-self: center;
-  }
-
-  .mail-row-sender { grid-area: sender; }
-  .mail-row-time { grid-area: time; }
-
-  .mail-row-main {
-    display: grid;
-    grid-area: main;
-    gap: 2px;
-  }
-
-  .mail-row-subject {
-    max-width: none;
   }
 
   .mail-row-preview {
@@ -1419,10 +1258,6 @@ onBeforeUnmount(() => {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     white-space: normal;
-  }
-
-  .mail-row-to {
-    display: none;
   }
 
   .mail-row-actions {

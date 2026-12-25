@@ -492,8 +492,8 @@ const handleSaveToS3 = async (filename, blob) => {
   inset: 0;
   z-index: 2000;
   overflow: auto;
-  padding: 0 24px 24px;
-  background: var(--ets-surface);
+  padding: var(--ets-safe-top) 24px calc(24px + var(--ets-safe-bottom));
+  background: var(--ets-bg);
   color: var(--ets-text);
 }
 
@@ -506,7 +506,7 @@ const handleSaveToS3 = async (filename, blob) => {
   justify-content: space-between;
   gap: 12px;
   min-height: 52px;
-  background: var(--ets-surface);
+  background: var(--ets-bg);
   border-bottom: 1px solid var(--ets-border);
 }
 

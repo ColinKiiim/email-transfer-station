@@ -25,7 +25,7 @@ const fail = (error) => {
     message.error(error)
 }
 
-const backToLogin = () => router.replace(getRouterPathWithLang('/user', locale.value))
+const backToLogin = () => router.replace(getRouterPathWithLang('/login', locale.value))
 
 onMounted(async () => {
     try {
@@ -52,7 +52,7 @@ onMounted(async () => {
         });
         userJwt.value = res.jwt;
         resultStatus.value = 'success'
-        await router.replace(getRouterPathWithLang('/user', locale.value));
+        await router.replace(getRouterPathWithLang('/', locale.value));
     } catch (error) {
         console.error(error);
         fail(errorMessage(error));
@@ -83,18 +83,14 @@ onMounted(async () => {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: calc(100vh - 60px);
+    min-height: calc(var(--ets-app-height) - var(--ets-header-height));
     padding: 24px 16px;
     box-sizing: border-box;
 }
 
 .oauth-callback-card {
     width: min(100%, 460px);
-    border-radius: 16px;
     padding: 36px 28px;
-    background: var(--ets-surface);
-    border: 1px solid var(--ets-border);
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
     text-align: center;
     box-sizing: border-box;
 }

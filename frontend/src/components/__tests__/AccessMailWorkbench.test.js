@@ -297,7 +297,7 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
         await vi.waitFor(() => {
             expect(updateMailReadState).toHaveBeenCalledWith(1, true)
             expect(updateMailReadState).toHaveBeenCalledWith(2, true)
-            expect(message.warning).toHaveBeenCalledWith('没能更新已读状态')
+            expect(message.warning).toHaveBeenCalledWith('无法更新已读状态')
         })
 
         // Mail 1 must retain its successfully updated read state
@@ -343,7 +343,7 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
 
         await vi.waitFor(() => {
             expect(updateMailReadState).toHaveBeenCalledWith(1, true)
-            expect(message.warning).toHaveBeenCalledWith('没能更新已读状态')
+            expect(message.warning).toHaveBeenCalledWith('无法更新已读状态')
         })
 
         // Mail 1 local state must remain unchanged
@@ -362,7 +362,7 @@ describe('AccessMailWorkbench - Batch mark read/unread operations', () => {
 
         await vi.waitFor(() => {
             expect(updateMailReadState).toHaveBeenCalledWith(2, false)
-            expect(message.warning).toHaveBeenCalledWith('没能更新已读状态')
+            expect(message.warning).toHaveBeenCalledWith('无法更新已读状态')
         })
 
         // Mail 2 local state must remain unchanged

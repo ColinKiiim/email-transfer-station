@@ -17,7 +17,7 @@ Email Transfer Station 是一个运行在 Cloudflare 上的自托管邮件接收
 | 公共站点与地址邮箱 | `/`、`/api/*` | Address bearer credential 或实例配置的站点认证 |
 | 管理控制台 | `/admin` | 管理员账号/密码换取的短期会话；API 使用 `x-admin-auth` |
 | 管理 API | `/api/admin/*` | 管理员会话 |
-| 用户中心 | `/user`、`/user_api/*` | 用户会话；是否开放由实例配置决定 |
+| 用户账号 | `/login`、登录后的 `/`、`/user_api/*` | 用户会话；是否开放由实例配置决定 |
 | 地址分享 | `/i/:token` | 分享 token 换取的短期、只读地址会话 |
 | 公共配置与登录 | `/open_api/*` | 只暴露明确设计为公开的设置和认证入口 |
 

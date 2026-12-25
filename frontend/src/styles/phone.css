@@ -1,0 +1,67 @@
+/*
+ * What iOS does to a page by itself, and how the page answers. Checked against
+ * the iOS table in ui-defaults/phone.md; the status bar layer follows Pebble's
+ * .pb-status-edge.
+ */
+
+html {
+    overscroll-behavior: none;
+}
+
+.n-modal-mask {
+    background-color: var(--ets-scrim) !important;
+}
+
+/*
+ * iOS blurs whatever sits behind the clock unless a fixed layer touches the
+ * top edge, and paints the clock strip with that layer's background-color. So
+ * it is always the page color, without a transition. The top bar never scrolls
+ * away here, so the layer never has to go.
+ */
+.status-edge {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .status-edge {
+        position: fixed;
+        z-index: 9999;
+        inset: 0 0 auto;
+        display: block;
+        height: calc(var(--ets-safe-top) + 12px);
+        background-color: color-mix(in srgb, var(--ets-bg) 1%, transparent);
+        pointer-events: none;
+    }
+
+    /* The clock strip dims with the page under a dialog, sheet or drawer. */
+    :root:has(.n-modal-mask, .modal-backdrop, .account-scrim, .ets-shell.is-drawer-open) .status-edge {
+        height: var(--ets-safe-top);
+        background-color: color-mix(in srgb, var(--ets-bg), #000 var(--ets-scrim-strength));
+    }
+
+    .n-modal-body-wrapper {
+        bottom: var(--ets-keyboard) !important; /* dialogs stay above the keyboard */
+        cursor: pointer; /* a tap on an empty spot sends no click on iOS unless the spot looks clickable */
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* A long press on the app's own links and pictures opens no preview; links in mail
+       live in a shadow root and keep it. */
+    :is(.ets-shell, .app-topbar, .n-modal, .mobile-reader-page) :is(a, img) {
+        -webkit-touch-callout: none;
+        -webkit-user-drag: none;
+    }
+}
+
+/* Added to the home screen it is an app: no pinch or double-tap zoom. */
+.is-standalone {
+    touch-action: pan-x pan-y;
+}
+
+/* Lists run under the home indicator; their last row stops above it. */
+.mw-list,
+.mw-reader,
+.sendbox-list-scroll,
+.main {
+    padding-bottom: var(--ets-safe-bottom);
+}

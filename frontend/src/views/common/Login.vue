@@ -33,6 +33,8 @@ const props = defineProps({
             });
         },
     },
+    // Opened to add an address: start on making a new one when that is allowed.
+    preferNew: { type: Boolean, default: false },
 })
 
 const message = useToast()
@@ -87,7 +89,9 @@ const segmentedOptions = computed(() => {
 
 // 根据 openSettings 初始化登录方式
 const initLoginMethod = () => {
-    if (showAddressPasswordOption.value) {
+    if (props.preferNew && showNewAddressOption.value) {
+        activeMode.value = 'register';
+    } else if (showAddressPasswordOption.value) {
         activeMode.value = 'password';
     } else {
         activeMode.value = 'credential';

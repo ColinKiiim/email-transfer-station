@@ -106,8 +106,6 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 680px;
-  margin: 0 auto;
 }
 
 .hint {
@@ -135,8 +133,7 @@ onBeforeUnmount(() => {
   gap: 12px;
   align-items: center;
   padding: 14px 16px;
-  border: 1px solid var(--ets-border);
-  border-radius: var(--ets-radius-md, 8px);
+  border-radius: var(--ets-radius-lg);
   background: var(--ets-surface-card, #ffffff);
 }
 

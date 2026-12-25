@@ -19,7 +19,7 @@ same-origin Pages frontend provides inbox, sharing, and administration surfaces.
 | Public site and address inbox | `/`, `/api/*` | Address bearer credential or instance-level site authentication |
 | Admin console | `/admin` | Short-lived session obtained with the admin account/password; API uses `x-admin-auth` |
 | Admin API | `/api/admin/*` | Admin session |
-| User center | `/user`, `/user_api/*` | User session; availability is instance-configured |
+| User account | `/login`, then `/`, `/user_api/*` | User session; availability is instance-configured |
 | Address sharing | `/i/:token` | Short-lived, read-only address session exchanged from a share token |
 | Public settings and login | `/open_api/*` | Only settings and authentication endpoints intentionally designed as public |
 

@@ -4,19 +4,21 @@ import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { getRouterPathWithLang } from '../utils'
 
-// Links between the home page, the user center and the admin console.
+// Links between the home page, the account sign-in and the admin console.
 // current: the area this page belongs to, left out of the list.
 const props = defineProps({
   current: { type: String, default: '' },
   compact: { type: Boolean, default: false },
+  // The pages for people who are not signed in also lead to the account sign-in.
+  withLogin: { type: Boolean, default: false },
 })
 
 const { t, locale } = useScopedI18n('components.ProductSurfaceLinks')
-const { isTelegram, showAdminPage } = useGlobalState()
+const { isTelegram, showAdminPage, userSettings } = useGlobalState()
 
 const items = computed(() => [
   { id: 'home', path: '/' },
-  ...(isTelegram.value ? [] : [{ id: 'user', path: '/user' }]),
+  ...(props.withLogin && !isTelegram.value && !userSettings.value.user_email ? [{ id: 'login', path: '/login' }] : []),
   ...(showAdminPage.value ? [{ id: 'admin', path: '/admin' }] : []),
 ]
   .filter((item) => item.id !== props.current)
@@ -24,7 +26,7 @@ const items = computed(() => [
 
 const iconPaths = {
   home: ['M4 11.5 12 5l8 6.5', 'M6.5 10v9h11v-9'],
-  user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8', 'M4 21a8 8 0 0 1 16 0'],
+  login: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8', 'M4 21a8 8 0 0 1 16 0'],
   admin: ['M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z', 'm9 12 2 2 4-5'],
 }
 </script>

@@ -13,8 +13,8 @@ export const MESSAGE_REGISTRY = {
       "en": "Enable",
       "zh": "启用"
     },
-    "fillInDemoTip": { "en": "Replace the URL and the other fields with your own", "zh": "把 URL 等内容改成你自己的" },
-    "notEnabled": { "en": "Webhook isn't open to you. Contact your administrator", "zh": "Webhook 没有对你开放，请联系管理员" },
+    "fillInDemoTip": { "en": "Replace the URL and the other fields with your own", "zh": "将 URL 等内容替换为实际值" },
+    "notEnabled": { "en": "Webhook is not available for your account. Contact your administrator", "zh": "当前账号未开放 Webhook，请联系管理员" },
     "presets": {
       "en": "Presets",
       "zh": "示例模板"
@@ -44,11 +44,11 @@ export const MESSAGE_REGISTRY = {
       "en": "Download Mail",
       "zh": "下载邮件"
     },
-    "emptyInbox": { "en": "No mail yet", "zh": "还没有邮件" },
+    "emptyInbox": { "en": "No mail yet", "zh": "暂无邮件" },
     "forwardMail": { "en": "Forward", "zh": "转发" },
     "markAsRead": { "en": "Mark as read", "zh": "标为已读" },
     "markAsUnread": { "en": "Mark as unread", "zh": "标为未读" },
-    "markReadFailed": { "en": "Couldn't update the read status", "zh": "没能更新已读状态" },
+    "markReadFailed": { "en": "Unable to update the read status", "zh": "无法更新已读状态" },
     "multiAction": { "en": "Select", "zh": "多选" },
     "pleaseSelectMail": { "en": "Select a message", "zh": "选择一封邮件" },
     "refresh": {
@@ -102,7 +102,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Fullscreen",
       "zh": "全屏"
     },
-    "parseFailed": { "en": "This message can't be shown. Download the .eml file to read the original", "zh": "这封邮件显示不了，可以下载 .eml 文件查看原文" },
+    "parseFailed": { "en": "Unable to show this message. Download the .eml file to view the original", "zh": "无法显示此邮件，可下载 .eml 文件查看原文" },
     "recipient": {
       "en": "To",
       "zh": "收件人"
@@ -129,7 +129,7 @@ export const MESSAGE_REGISTRY = {
     "technicalInfo": { "en": "More details", "zh": "更多信息" },
     "mailId": { "en": "Message ID", "zh": "邮件 ID" },
     "cancelMultiAction": { "en": "Cancel selection", "zh": "取消多选" },
-    "emptySent": { "en": "No sent mail yet", "zh": "还没有发出的邮件" },
+    "emptySent": { "en": "No sent mail yet", "zh": "暂无已发送邮件" },
     "multiAction": { "en": "Select", "zh": "多选" },
     "pleaseSelectMail": { "en": "Select a message", "zh": "选择一封邮件" },
     "selectAll": { "en": "Select this page", "zh": "全选本页" },
@@ -139,14 +139,6 @@ export const MESSAGE_REGISTRY = {
     },
     "showCode": { "en": "Show raw data", "zh": "显示原始数据" },
     "unselectAll": { "en": "Clear selection", "zh": "取消全选" }
-  },
-  "components.AddressSelect": {
-    "address": {
-      "en": "Address",
-      "zh": "地址"
-    },
-    "localAddresses": { "en": "On this device", "zh": "这台设备上的地址" },
-    "userAddresses": { "en": "In your account", "zh": "账号里的地址" }
   },
   "components.AddressCredentialModal": {
     "addressCredentialLabel": { "en": "Login credential", "zh": "登录凭证" },
@@ -186,7 +178,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "密码"
     },
     "plainOrProxyTls": { "en": "None, or TLS at the proxy", "zh": "不加密，或由代理加密" },
-    "recipientShare": { "en": "Send to someone", "zh": "发给别人" },
+    "recipientShare": { "en": "Send to others", "zh": "发送给他人" },
     "security": {
       "en": "Security",
       "zh": "安全"
@@ -236,7 +228,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "链接无效"
     },
     "mailbox": { "en": "Shared inbox", "zh": "分享的收件箱" },
-    "errorHint": { "en": "Ask the person who shared it for a new link", "zh": "找分享给你的人要一个新链接" },
+    "errorHint": { "en": "Ask the person who shared it for a new link", "zh": "请联系分享者获取新链接" },
     "backToHome": {
       "en": "Back to home",
       "zh": "返回首页"
@@ -244,45 +236,50 @@ export const MESSAGE_REGISTRY = {
     "retry": { "en": "Try again", "zh": "重试" }
   },
   "views.Index": {
-    "brandContext": { "en": "Mailbox", "zh": "邮箱" },
-    "toggleSidebar": {
-      "en": "Toggle sidebar",
-      "zh": "显示或隐藏侧边栏"
-    },
-    "mainNav": {
-      "en": "Main navigation",
-      "zh": "主导航"
-    },
-    "navGroupSettings": {
-      "en": "Settings",
-      "zh": "设置"
-    },
-    "navGroupMail": {
-      "en": "Mail",
-      "zh": "邮件"
-    },
-    "about": {
-      "en": "About",
-      "zh": "关于"
-    },
-    "accountSettings": { "en": "Address settings", "zh": "地址设置" },
-    "auto_reply": { "en": "Auto reply", "zh": "自动回复" },
-    "mailbox": { "en": "Inbox", "zh": "收件箱" },
-    "s3Attachment": { "en": "Attachments", "zh": "附件" },
+    "toggleSidebar": { "en": "Toggle sidebar", "zh": "显示或隐藏侧边栏" },
+    "mainNav": { "en": "Main navigation", "zh": "主导航" },
+    "allMail": { "en": "All mail", "zh": "全部收件" },
+    "unreadCount": { "en": "{count} unread", "zh": "{count} 封未读" },
+    "newAddress": { "en": "New address…", "zh": "新地址…" },
+    "addAddress": { "en": "Add an address", "zh": "添加地址" },
+    "savedHere": { "en": "Saved on this device", "zh": "已保存在此设备" },
+    "allAddresses": { "en": "All addresses", "zh": "全部地址" },
+    "credential": { "en": "Credential", "zh": "登录凭证" },
+    "admin": { "en": "Admin", "zh": "后台" },
+    "signIn": { "en": "Sign in to your account", "zh": "登录账号" },
+    "accessAdmin": { "en": "Administrator", "zh": "管理员" },
+    "accessCanCreate": { "en": "Can create addresses", "zh": "可以新建地址" },
+    "accessAssigned": { "en": "Addresses assigned by an administrator", "zh": "地址由管理员分配" },
+    "mailboxAccess": { "en": "Open a mailbox", "zh": "登录邮箱" },
+    "userLogin": { "en": "Sign in to your account", "zh": "登录用户账号" },
+    "fetchAddressError": { "en": "Your credential has expired or the network is unavailable. Sign in again", "zh": "登录凭证已失效或网络异常，请重新登录" },
     "saveToS3Success": { "en": "Saved to attachments", "zh": "已存到附件" },
-    "sendbox": { "en": "Sent", "zh": "已发送" },
-    "sendmail": { "en": "Compose", "zh": "写邮件" },
-    "webhookSettings": { "en": "Webhook", "zh": "Webhook" }
+    "page_sent": { "en": "Sent", "zh": "已发送" },
+    "page_compose": { "en": "Compose", "zh": "写信" },
+    "page_authenticators": { "en": "Authenticators", "zh": "验证器" },
+    "page_addresses": { "en": "My addresses", "zh": "我的地址" },
+    "page_account": { "en": "Account settings", "zh": "账号设置" },
+    "page_address": { "en": "Address settings", "zh": "地址设置" },
+    "page_auto_reply": { "en": "Auto reply", "zh": "自动回复" },
+    "page_webhook": { "en": "Webhook", "zh": "Webhook" },
+    "page_files": { "en": "Attachments", "zh": "附件" },
+    "page_display": { "en": "Appearance and language", "zh": "外观和语言" },
+    "page_about": { "en": "About", "zh": "关于" }
+  },
+  "views.user.UserLoginPage": {
+    "loginHeading": { "en": "Sign in to ETS Mail", "zh": "登录 ETS Mail" },
+    "openMailbox": { "en": "Open a mailbox with an address", "zh": "用邮箱地址登录" }
+  },
+  "components.AccountMenu": {
+    "open": { "en": "Menu for {name}", "zh": "{name} 的菜单" }
   },
   "views.user.UserSettings": {
-    "logout": { "en": "Sign out", "zh": "退出登录" },
     "deleteAccount": { "en": "Delete account", "zh": "删除账号" },
-    "deleteAccountHint": { "en": "Your addresses are released and keep their mail", "zh": "地址会解绑，里面的邮件还在" },
+    "deleteAccountHint": { "en": "Your addresses are released and keep their mail", "zh": "地址将解绑，邮件会保留" },
     "deleteAccountConfirm": {
       "en": "Delete this account? This can't be undone.",
-      "zh": "删除这个账号？删除后无法恢复。"
+      "zh": "删除该账号？删除后无法恢复。"
     },
-    "session": { "en": "Sign-in", "zh": "登录" },
     "userAccount": { "en": "Account", "zh": "账号" }
   },
   "views.Header": {
@@ -290,43 +287,6 @@ export const MESSAGE_REGISTRY = {
     "ok": {
       "en": "OK",
       "zh": "确定"
-    },
-    "user": {
-      "en": "User",
-      "zh": "用户"
-    }
-  },
-  "views.User": {
-    "signedInAs": { "en": "Signed in as", "zh": "当前账号" },
-    "toggleSidebar": {
-      "en": "Toggle sidebar",
-      "zh": "显示或隐藏侧边栏"
-    },
-    "mainNav": {
-      "en": "Main navigation",
-      "zh": "主导航"
-    },
-    "navGroupAccount": { "en": "Account", "zh": "账号" },
-    "navGroupMail": {
-      "en": "Mail",
-      "zh": "邮件"
-    },
-    "authenticators": {
-      "en": "Authenticators",
-      "zh": "验证器"
-    },
-    "brandContext": { "en": "Account", "zh": "用户中心" },
-    "address_management": { "en": "My addresses", "zh": "我的地址" },
-    "bind_address": { "en": "New address", "zh": "新建地址" },
-    "user_mail_box_tab": { "en": "Inbox", "zh": "收件箱" },
-    "user_settings": { "en": "Account settings", "zh": "账号设置" },
-    "identityMetaGuest": { "en": "Sign in to see your addresses and mail", "zh": "登录后查看你的地址和邮件" },
-    "identityMetaAdmin": { "en": "Administrator", "zh": "管理员" },
-    "identityMetaCanCreate": { "en": "Can create addresses", "zh": "可以新建地址" },
-    "identityMetaAssigned": { "en": "Addresses assigned by an administrator", "zh": "地址由管理员分配" },
-    "loginHeading": {
-      "en": "Sign in to ETS Mail",
-      "zh": "登录 ETS Mail"
     }
   },
   "views.user.UserLogin": {
@@ -354,27 +314,18 @@ export const MESSAGE_REGISTRY = {
     "verifyCodeSent": { "en": "We sent a code to your email", "zh": "验证码已发到你的邮箱" },
     "waitforVerifyCode": { "en": "Resend in {timeout}s", "zh": "{timeout} 秒后可重发" }
   },
-  "views.user.AddressManagement": {
-    "newAddressRow": { "en": "New Address…", "zh": "新地址…" },
-    "actions": {
-      "en": "Actions",
-      "zh": "操作"
-    },
-    "assignedAddress": { "en": "My addresses", "zh": "我的地址" },
-    "changeMailAddress": {
-      "en": "Open inbox",
-      "zh": "打开邮箱"
-    },
-    "create_or_bind": { "en": "Add address", "zh": "添加地址" },
-    "mail_count": { "en": "Received", "zh": "收件" },
-    "emptyAssignedAddress": { "en": "No addresses assigned to you yet", "zh": "管理员还没有给你分配地址" },
-    "name": { "en": "Address", "zh": "地址" },
-    "send_count": { "en": "Sent", "zh": "已发送" },
-    "targetUserEmail": { "en": "Their account email", "zh": "对方账号的邮箱" },
-    "transferAddress": { "en": "Transfer", "zh": "转给别人" },
-    "transferTitle": { "en": "Transfer {address}?", "zh": "把 {address} 转给别人？" },
-    "transferKeepsMail": { "en": "Its mail goes with it. After that, neither you nor its old share links can open it.", "zh": "里面的信会一起过去。转走后，你和以前的分享链接都打不开它了。" },
-    "unbindAddress": { "en": "Unbind", "zh": "解绑" }
+  "views.index.Addresses": {
+    "newAddressRow": { "en": "New address…", "zh": "新地址…" },
+    "targetUserEmail": { "en": "Their account email", "zh": "接收账号的邮箱" },
+    "transferAddress": { "en": "Transfer", "zh": "转移" },
+    "transferTitle": { "en": "Transfer {address}?", "zh": "转移 {address}" },
+    "transferKeepsMail": { "en": "Its mail goes with it. After that, neither you nor its old share links can open it.", "zh": "邮件将一并转移。转移后，当前账号和已有分享链接都无法再访问该地址。" },
+    "unbindAddress": { "en": "Unbind", "zh": "解绑" },
+    "emptyAssignedAddress": { "en": "No addresses assigned to you yet", "zh": "管理员尚未分配地址" },
+    "savedHere": { "en": "Saved on this device", "zh": "已保存在此设备" },
+    "counts": { "en": "{mail} received · {sent} sent", "zh": "收件 {mail} · 已发送 {sent}" },
+    "removeFromDevice": { "en": "Remove from this device", "zh": "从这台设备移除" },
+    "confirmRemove": { "en": "Confirm remove", "zh": "确认移除" }
   },
   "views.index.AccountSettings": {
     "changePassword": { "en": "Change password", "zh": "修改密码" },
@@ -385,21 +336,20 @@ export const MESSAGE_REGISTRY = {
     },
     "clearSentItems": { "en": "Clear sent mail", "zh": "清空已发送" },
     "clearSentItemsConfirm": { "en": "Clear every sent message?", "zh": "清空已发送的全部邮件？" },
-    "confirmPassword": { "en": "Confirm password", "zh": "再输一次新密码" },
+    "confirmPassword": { "en": "Confirm password", "zh": "确认新密码" },
     "dangerZone": { "en": "Danger zone", "zh": "危险操作" },
-    "dataManagement": { "en": "Mail and sign-in", "zh": "邮件和登录" },
-    "deleteAccount": { "en": "Delete this address", "zh": "删除这个地址" },
+    "dataManagement": { "en": "Mail", "zh": "邮件" },
+    "deleteAccount": { "en": "Delete this address", "zh": "删除该地址" },
     "deleteAccountConfirm": {
       "en": "Delete this address and all of its messages?",
-      "zh": "删除这个邮箱地址和其中的全部邮件？"
+      "zh": "删除该地址和其中的全部邮件？"
     },
     "edit": {
       "en": "Edit",
       "zh": "修改"
     },
-    "logout": { "en": "Sign out", "zh": "退出登录" },
     "newPassword": { "en": "New password", "zh": "新密码" },
-    "passwordMismatch": { "en": "Passwords don't match", "zh": "两次输入的密码不一样" },
+    "passwordMismatch": { "en": "Passwords don't match", "zh": "两次输入的密码不一致" },
     "security": { "en": "Password and credential", "zh": "密码和凭证" },
     "showAddressCredential": { "en": "Credential and connections", "zh": "登录凭证和连接方式" },
     "success": { "en": "Done", "zh": "已完成" },
@@ -411,10 +361,10 @@ export const MESSAGE_REGISTRY = {
   "views.user.UserOauth2Callback": {
     "codeNotFound": { "en": "Sign-in details are missing. Sign in again", "zh": "登录信息不完整，请重新登录" },
     "logging": { "en": "Signing in…", "zh": "正在登录…" },
-    "loginFailed": { "en": "Couldn't sign in", "zh": "没能登录" },
+    "loginFailed": { "en": "Unable to sign in", "zh": "无法登录" },
     "success": { "en": "Signed in", "zh": "已登录" },
     "backToLogin": { "en": "Back to sign in", "zh": "返回登录" },
-    "stateNotMatch": { "en": "This sign-in attempt expired. Sign in again", "zh": "这次登录已失效，请重新登录" }
+    "stateNotMatch": { "en": "This sign-in attempt expired. Sign in again", "zh": "本次登录已失效，请重新登录" }
   },
   "views.index.Attachment": {
     "action": {
@@ -423,7 +373,7 @@ export const MESSAGE_REGISTRY = {
     },
     "deleteConfirm": {
       "en": "Delete this attachment?",
-      "zh": "删除这个附件？"
+      "zh": "删除该附件？"
     },
     "deleteSuccess": { "en": "Deleted", "zh": "已删除" },
     "download": {
@@ -445,8 +395,9 @@ export const MESSAGE_REGISTRY = {
     "success": { "en": "Saved", "zh": "已保存" }
   },
   "views.index.SendMail": {
+    "from": { "en": "From", "zh": "用哪个地址发" },
     "content": { "en": "Body", "zh": "正文" },
-    "contentEmpty": { "en": "Write something first", "zh": "还没有写正文" },
+    "contentEmpty": { "en": "The message body is empty", "zh": "请填写正文" },
     "edit": {
       "en": "Edit",
       "zh": "编辑"
@@ -462,14 +413,14 @@ export const MESSAGE_REGISTRY = {
       "zh": "预览"
     },
     "recipientEmail": { "en": "To", "zh": "收件人" },
-    "recipientName": { "en": "Recipient name (optional)", "zh": "收件人名称（可不填）" },
+    "recipientName": { "en": "Recipient name (optional)", "zh": "收件人名称（选填）" },
     "requestAccess": { "en": "Request access", "zh": "申请发信" },
     "rich text": { "en": "Rich text", "zh": "富文本" },
     "send": {
       "en": "Send",
       "zh": "发送"
     },
-    "send_balance": { "en": "{count} messages left", "zh": "还能发 {count} 封" },
+    "send_balance": { "en": "{count} messages left", "zh": "剩余 {count} 封" },
     "subject": {
       "en": "Subject",
       "zh": "主题"
@@ -480,51 +431,14 @@ export const MESSAGE_REGISTRY = {
     "toMailEmpty": { "en": "Enter a recipient", "zh": "请填写收件人" },
     "tooLarge": { "en": "Files must be under 1 MB", "zh": "文件不能超过 1 MB" },
     "success": { "en": "Requested", "zh": "已申请" },
-    "noBalance": { "en": "You can't send mail yet", "zh": "还不能发信" }
-  },
-  "views.index.TelegramAddress": {
-    "actions": {
-      "en": "Actions",
-      "zh": "操作"
-    },
-    "address": {
-      "en": "Address",
-      "zh": "地址"
-    },
-    "bind": {
-      "en": "Bind",
-      "zh": "绑定"
-    },
-    "bindAddressSuccess": { "en": "Address bound", "zh": "地址已绑定" },
-    "changeMailAddress": { "en": "Switch", "zh": "切换到这个地址" },
-    "unbindMailAddress": { "en": "Unbind", "zh": "解绑" }
-  },
-  "views.index.AddressBar": {
-    "addressManage": { "en": "Manage", "zh": "地址管理" },
-    "fetchAddressError": { "en": "Your credential expired or the network is down. Try signing in again", "zh": "登录凭证失效，或者网络不通，请重新登录试试" },
-    "mailboxAccess": { "en": "Open a mailbox", "zh": "登录邮箱" },
-    "userLogin": { "en": "Sign in to your account", "zh": "登录用户中心" }
-  },
-  "views.index.LocalAddress": {
-    "actions": {
-      "en": "Actions",
-      "zh": "操作"
-    },
-    "address": {
-      "en": "Address",
-      "zh": "地址"
-    },
-    "bindAddressSuccess": { "en": "Address added", "zh": "地址已添加" },
-    "changeMailAddress": { "en": "Switch", "zh": "切换到这个地址" },
-    "create_or_bind": { "en": "Add address", "zh": "添加地址" },
-    "unbindMailAddress": { "en": "Remove from this device", "zh": "从这台设备移除" }
+    "noBalance": { "en": "Sending is not enabled", "zh": "暂无发信权限" }
   },
   "views.common.About": {
     "title": {
       "en": "Email Transfer Station",
       "zh": "Email Transfer Station"
     },
-    "description": { "en": "Receive mail on your own domains and share it with others", "zh": "用自己的域名收信，也能分享给别人看" },
+    "description": { "en": "Receive mail on your own domains and share it with others", "zh": "使用自有域名收信，并可分享收件箱" },
     "announcement": { "en": "Announcement", "zh": "公告" }
   },
   "views.common.Login": {
@@ -533,7 +447,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Auto-generated name",
       "zh": "自动生成名称"
     },
-    "bindUserAddressError": { "en": "Couldn't add this address to your account: {reason}", "zh": "没能把这个地址加到账号：{reason}" },
+    "bindUserAddressError": { "en": "Unable to add this address to your account: {reason}", "zh": "无法将该地址添加到账号：{reason}" },
     "credential": { "en": "Login credential", "zh": "登录凭证" },
     "credentialInput": { "en": "Paste your login credential", "zh": "请粘贴登录凭证" },
     "credentialLogin": { "en": "Use a credential", "zh": "凭证登录" },
@@ -640,15 +554,15 @@ export const MESSAGE_REGISTRY = {
     },
     "retrying": { "en": "Retrying", "zh": "正在重试" },
     "retry": { "en": "Try again", "zh": "重试" },
-    "noMatches": { "en": "Nothing found", "zh": "没有找到" }
+    "noMatches": { "en": "Nothing found", "zh": "无结果" }
   },
   "admin.session": {
-    "noToken": { "en": "Couldn't sign in. Try again", "zh": "没能登录，请再试一次" }
+    "noToken": { "en": "Unable to sign in. Try again", "zh": "无法登录，请重试" }
   },
   "admin.column": {
     "actions": { "en": "Actions", "zh": "操作" },
     "address": { "en": "Address", "zh": "地址" },
-    "balance": { "en": "Messages left", "zh": "还可以发送" },
+    "balance": { "en": "Messages left", "zh": "剩余额度" },
     "createdAt": { "en": "Created", "zh": "创建时间" },
     "domain": { "en": "Domain", "zh": "域名" },
     "feature": { "en": "Feature", "zh": "功能" },
@@ -755,8 +669,8 @@ export const MESSAGE_REGISTRY = {
     "kvAddresses": { "en": "Bound addresses", "zh": "绑定的地址" },
     "kvCreated": { "en": "Created", "zh": "创建时间" },
     "kvUpdated": { "en": "Updated", "zh": "更新时间" },
-    "noRoleTag": { "en": "No role", "zh": "没有角色" },
-    "noRoleText": { "en": "None", "zh": "没有" },
+    "noRoleTag": { "en": "No role", "zh": "无角色" },
+    "noRoleText": { "en": "None", "zh": "无" },
     "actionResetPassword": {
       "en": "Reset password",
       "zh": "重置密码"
@@ -843,8 +757,8 @@ export const MESSAGE_REGISTRY = {
     "checkVerify": { "en": "Check result", "zh": "查看验证结果" },
     "checkRouting": { "en": "Check mail setup", "zh": "检查收信设置" },
     "disable": { "en": "Disable", "zh": "停用" },
-    "emptySenderDesc": { "en": "No addresses with their own sending quota", "zh": "还没有单独设置发信额度的地址" },
-    "emptySendboxDesc": { "en": "No sent mail yet", "zh": "还没有发出的邮件" },
+    "emptySenderDesc": { "en": "No addresses with their own sending quota", "zh": "暂无单独设置发信额度的地址" },
+    "emptySendboxDesc": { "en": "No sent mail yet", "zh": "暂无已发送邮件" },
     "clearFilters": { "en": "Clear filters", "zh": "清除筛选" },
     "newAddressRow": { "en": "New address…", "zh": "新地址…" },
     "newUserRow": { "en": "New user…", "zh": "新用户…" },
@@ -906,7 +820,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Body",
       "zh": "正文"
     },
-    "emptyBody": { "en": "This message has no body", "zh": "这封邮件没有正文" },
+    "emptyBody": { "en": "This message has no body", "zh": "此邮件无正文" },
     "loadingBody": { "en": "Opening…", "zh": "正在打开…" },
     "attachments": {
       "en": "Attachments",
@@ -954,7 +868,7 @@ export const MESSAGE_REGISTRY = {
     },
     "rangeEmpty": {
       "en": "No mail",
-      "zh": "没有邮件"
+      "zh": "暂无邮件"
     },
     "readerPosition": {
       "en": "{index} of {total}",
@@ -999,12 +913,12 @@ export const MESSAGE_REGISTRY = {
     "copyCode": { "en": "Copy code", "zh": "复制验证码" },
     "shared": { "en": "{count} share links", "zh": "{count} 个分享链接" },
     "viewLinks": { "en": "View links", "zh": "查看链接" },
-    "noLinks": { "en": "No active links", "zh": "没有可用的链接" },
-    "shareReplacesOld": { "en": "The old link stops working right away", "zh": "旧链接会马上失效" },
+    "noLinks": { "en": "No active links", "zh": "暂无有效链接" },
+    "shareReplacesOld": { "en": "The old link stops working right away", "zh": "旧链接将立即失效" },
     "noExpiry": { "en": "Never expires", "zh": "一直有效" },
     "revoke": { "en": "Revoke", "zh": "作废" },
     "share": { "en": "Share", "zh": "分享" },
-    "deleteConfirm": { "en": "Delete {label}? Its share links stop working too", "zh": "删除“{label}”？分享出去的链接也会失效" }
+    "deleteConfirm": { "en": "Delete {label}? Its share links stop working too", "zh": "删除“{label}”？已分享的链接也将失效" }
   },
   "admin.console": {
     "signInRequired": { "en": "Not signed in", "zh": "未登录" },
@@ -1012,13 +926,13 @@ export const MESSAGE_REGISTRY = {
     "needsInspection": { "en": "Problem", "zh": "有异常" },
     "available": { "en": "OK", "zh": "正常" },
     "syncing": { "en": "Refreshing", "zh": "正在刷新" },
-    "syncPartiallyFailed": { "en": "Some content didn't load", "zh": "有些内容没加载出来" },
+    "syncPartiallyFailed": { "en": "Some content failed to load", "zh": "部分内容加载失败" },
     "syncedAt": { "en": "Updated {time}", "zh": "{time} 更新" },
     "unreadCount": {
       "en": "{count} unread",
       "zh": "{count} 封未读"
     },
-    "backendPartiallyUnavailable": { "en": "Some content is temporarily unavailable", "zh": "有些内容暂时加载不了" },
+    "backendPartiallyUnavailable": { "en": "Some content is temporarily unavailable", "zh": "部分内容暂时无法加载" },
     "panelAddressLedger": {
       "en": "Email addresses",
       "zh": "邮箱地址"
@@ -1094,26 +1008,26 @@ export const MESSAGE_REGISTRY = {
     },
     "displayLabel": { "en": "Display name", "zh": "显示名称" },
     "optionalPlaceholder": { "en": "Optional", "zh": "可不填" },
-    "zoneIdPlaceholder": { "en": "Optional; found automatically", "zh": "可不填，会自动查找" },
+    "zoneIdPlaceholder": { "en": "Optional; found automatically", "zh": "选填，默认自动查找" },
     "collectorAddress": { "en": "Forward-to address", "zh": "转发到的地址" },
-    "collectorPlaceholder": { "en": "Optional; generated automatically", "zh": "可不填，会自动生成" },
-    "allowRandomSubdomain": { "en": "Allow random subdomains", "zh": "可以使用随机子域名" },
-    "cloudflareScopeNote": { "en": "Turns on Email Routing in Cloudflare, brings all mail for this domain here, then gives you a verification address", "zh": "会在 Cloudflare 打开邮件路由，把这个域名的信都收到这里，再给你一个验证地址" },
-    "improvmxScopeNote": { "en": "You get a forward-to address. In ImprovMX, forward this domain's * alias to it, send a test message, then come back and check the result", "zh": "新建后会得到一个转发地址。到 ImprovMX 把这个域名的 * 别名转发给它，再发一封测试邮件，回来查看验证结果" },
+    "collectorPlaceholder": { "en": "Optional; generated automatically", "zh": "选填，默认自动生成" },
+    "allowRandomSubdomain": { "en": "Allow random subdomains", "zh": "允许使用随机子域名" },
+    "cloudflareScopeNote": { "en": "Turns on Email Routing in Cloudflare, brings all mail for this domain here, then gives you a verification address", "zh": "将在 Cloudflare 开启邮件路由，接收该域名的全部邮件，并生成验证地址" },
+    "improvmxScopeNote": { "en": "You get a forward-to address. In ImprovMX, forward this domain's * alias to it, send a test message, then come back and check the result", "zh": "新建后会生成转发地址。请在 ImprovMX 将该域名的 * 别名转发到此地址，再发送测试邮件并查看验证结果" },
     "running": { "en": "Working…", "zh": "处理中…" },
     "createAndActivate": { "en": "Create", "zh": "新建" },
     "addressName": { "en": "Name", "zh": "名称" },
     "usePrefix": { "en": "Add the prefix {prefix}", "zh": "加上前缀 {prefix}" },
     "randomSubdomainUnderDomain": { "en": "Use a random subdomain", "zh": "使用随机子域名" },
-    "noDomainsTitle": { "en": "No domains yet", "zh": "还没有可用的域名" },
-    "noDomainsNote": { "en": "Create one under Domains first", "zh": "先到“域名”里新建一个" },
+    "noDomainsTitle": { "en": "No domains yet", "zh": "暂无可用域名" },
+    "noDomainsNote": { "en": "Create one under Domains first", "zh": "请先在“域名”中新建" },
     "address": {
       "en": "Address",
       "zh": "地址"
     },
     "label": { "en": "Note", "zh": "备注" },
-    "shareReplacesOld": { "en": "The old link stops working right away", "zh": "旧链接会马上失效" },
-    "labelPlaceholder": { "en": "e.g. for a colleague", "zh": "比如“给同事看”" },
+    "shareReplacesOld": { "en": "The old link stops working right away", "zh": "旧链接将立即失效" },
+    "labelPlaceholder": { "en": "e.g. for a colleague", "zh": "备注名称" },
     "email": {
       "en": "Email",
       "zh": "邮箱"
@@ -1135,7 +1049,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Role",
       "zh": "角色"
     },
-    "noRoleOption": { "en": "No role", "zh": "没有角色" },
+    "noRoleOption": { "en": "No role", "zh": "无角色" },
     "boundAddresses": { "en": "Bound addresses", "zh": "已绑定的地址" },
     "bindNewAddress": { "en": "Bind an address", "zh": "绑定地址" },
     "addressNameOrId": { "en": "Address or ID", "zh": "地址或编号" },
@@ -1147,13 +1061,16 @@ export const MESSAGE_REGISTRY = {
       "en": "Bind",
       "zh": "绑定"
     },
-    "noBoundAddresses": { "en": "No bound addresses", "zh": "还没有绑定地址" },
+    "noBoundAddresses": { "en": "No bound addresses", "zh": "暂无绑定地址" },
     "user": {
       "en": "User",
       "zh": "用户"
     }
   },
   "components.AccessMailWorkbench": {
+    "noMatch": { "en": "Nothing here matches", "zh": "当前页无符合条件的邮件" },
+    "sentToReply": { "en": "To {address}. Replies are sent from it.", "zh": "发到 {address}，回复将从该地址发出" },
+    "sentTo": { "en": "To {address}", "zh": "发到 {address}" },
     "unreadFilter": {
       "en": "Unread only",
       "zh": "只看未读"
@@ -1166,7 +1083,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Copy address",
       "zh": "复制地址"
     },
-    "sentTo": { "en": "To {address}", "zh": "发给 {address}" },
     "refresh": {
       "en": "Refresh",
       "zh": "刷新"
@@ -1199,10 +1115,6 @@ export const MESSAGE_REGISTRY = {
       "en": "{start}–{end} of {total}",
       "zh": "第 {start}-{end} 封，共 {total} 封"
     },
-    "allAddresses": {
-      "en": "All addresses",
-      "zh": "全部地址"
-    },
     "searchCurrentPage": { "en": "Search this page", "zh": "搜索这一页" },
     "unread": {
       "en": "Unread",
@@ -1234,93 +1146,93 @@ export const MESSAGE_REGISTRY = {
     "scopeFilteredMails": { "en": "filtered messages", "zh": "筛选出的邮件" },
     "noProductionMailsToDelete": {
       "en": "No mail to delete",
-      "zh": "没有可删除的邮件"
+      "zh": "无可删除的邮件"
     },
     "confirmDeleteMails": {
       "en": "Delete {count} {scope}?",
       "zh": "删除这 {count} 封{scope}？"
     },
-    "deleteMailFailed": { "en": "Couldn't delete: {label}", "zh": "没能删除：{label}" },
-    "markReadPartialFailed": { "en": "Only {count} messages were updated. Try again", "zh": "只更新了 {count} 封，请再试一次" },
+    "deleteMailFailed": { "en": "Unable to delete: {label}", "zh": "无法删除：{label}" },
+    "markReadPartialFailed": { "en": "Only {count} messages were updated. Try again", "zh": "仅更新了 {count} 封，请重试" },
     "noMailsToExport": {
       "en": "No messages to export",
-      "zh": "没有可导出的邮件"
+      "zh": "无可导出的邮件"
     },
-    "noMailsSelected": { "en": "No messages selected", "zh": "还没有选邮件" },
-    "selectMailFirst": { "en": "Select a message first", "zh": "先选一封邮件" },
-    "busy": { "en": "The last action is still running", "zh": "上一个操作还没完成，请稍等" },
+    "noMailsSelected": { "en": "No messages selected", "zh": "未选择邮件" },
+    "selectMailFirst": { "en": "Select a message first", "zh": "请先选择邮件" },
+    "busy": { "en": "The previous operation is still in progress", "zh": "上一项操作尚未完成，请稍候" },
     "addressNameAndDomainRequired": { "en": "Enter a name and choose a domain", "zh": "请填写名称并选择域名" },
     "addressCreatedTitle": { "en": "Address created: {address}", "zh": "地址已新建：{address}" },
-    "addressCreatedNoCredential": { "en": "The address was created without its credential. Find it in the address list", "zh": "地址已新建，但没拿到登录凭证，可以在地址列表里查看" },
-    "selectProductionAddressFirst": { "en": "Select an address first", "zh": "先选一个地址" },
+    "addressCreatedNoCredential": { "en": "The address was created without its credential. Find it in the address list", "zh": "地址已新建，登录凭证请在地址列表中查看" },
+    "selectProductionAddressFirst": { "en": "Select an address first", "zh": "请先选择地址" },
     "sharePackageCreatedTitle": { "en": "Share link created: {address}", "zh": "分享链接已新建：{address}" },
-    "sharePackageCreatedNoToken": { "en": "The share was created without its link. Try again", "zh": "分享链接已新建，但没拿到链接，请再试一次" },
-    "addressNotProductionDelete": { "en": "This address isn't managed here, so it can't be deleted", "zh": "这个地址不在本站管理，不能删除" },
+    "sharePackageCreatedNoToken": { "en": "The share was created without its link. Try again", "zh": "分享链接已新建，但无法获取链接，请重试" },
+    "addressNotProductionDelete": { "en": "This address isn't managed here, so it can't be deleted", "zh": "该地址不由本站管理，无法删除" },
     "confirmDeleteAddress": { "en": "Delete {address}? Its {mailCount} received and {sentCount} sent messages are deleted too", "zh": "删除 {address}？里面的 {mailCount} 封收件和 {sentCount} 封已发送也会删除" },
-    "deleteAddressFailed": { "en": "Couldn't delete the address", "zh": "没能删除这个地址" },
-    "domainNotManagedDisable": { "en": "This domain is set in the server config and can't be disabled here", "zh": "这个域名写在服务配置里，不能在这里停用" },
+    "deleteAddressFailed": { "en": "Unable to delete the address", "zh": "无法删除该地址" },
+    "domainNotManagedDisable": { "en": "This domain is set in the server config and can't be disabled here", "zh": "该域名由服务配置管理，无法在此停用" },
     "confirmDisableDomain": { "en": "Disable {domain}? It has {addressCount} addresses and {mailCount} messages", "zh": "停用 {domain}？它有 {addressCount} 个地址、{mailCount} 封邮件" },
-    "disableDomainFailed": { "en": "Couldn't disable the domain", "zh": "没能停用这个域名" },
-    "addressNotProductionShowCredential": { "en": "This address isn't managed here, so its credential can't be shown", "zh": "这个地址不在本站管理，看不到登录凭证" },
+    "disableDomainFailed": { "en": "Unable to disable the domain", "zh": "无法停用该域名" },
+    "addressNotProductionShowCredential": { "en": "This address isn't managed here, so its credential can't be shown", "zh": "该地址不由本站管理，无法查看登录凭证" },
     "credentialTitle": { "en": "Login credential: {address}", "zh": "登录凭证：{address}" },
-    "addressNotProductionRotate": { "en": "This address isn't managed here, so its credential can't be renewed", "zh": "这个地址不在本站管理，不能换新凭证" },
-    "confirmRotateCredential": { "en": "Renew the credential for {address}? The old one stops working right away", "zh": "换新 {address} 的登录凭证？旧的会马上失效" },
+    "addressNotProductionRotate": { "en": "This address isn't managed here, so its credential can't be renewed", "zh": "该地址不由本站管理，无法更换登录凭证" },
+    "confirmRotateCredential": { "en": "Renew the credential for {address}? The old one stops working right away", "zh": "更换 {address} 的登录凭证？旧凭证将立即失效" },
     "credentialRotatedTitle": { "en": "New login credential: {address}", "zh": "新的登录凭证：{address}" },
-    "credentialRotated": { "en": "Renewed the credential for {address}", "zh": "{address} 的登录凭证已换新" },
-    "addressNotProductionRevoke": { "en": "This address isn't managed here, so its share links can't be revoked", "zh": "这个地址不在本站管理，不能作废分享链接" },
+    "credentialRotated": { "en": "Renewed the credential for {address}", "zh": "已更换 {address} 的登录凭证" },
+    "addressNotProductionRevoke": { "en": "This address isn't managed here, so its share links can't be revoked", "zh": "该地址不由本站管理，无法作废分享链接" },
     "confirmRevokeSharePackages": { "en": "Revoke every share link for {address}?", "zh": "作废 {address} 的全部分享链接？" },
-    "revokeSharePackagesFailed": { "en": "Couldn't revoke the share links", "zh": "没能作废分享链接" },
-    "addressNotProductionClearInbox": { "en": "This address isn't managed here, so its inbox can't be cleared", "zh": "这个地址不在本站管理，不能清空收件箱" },
+    "revokeSharePackagesFailed": { "en": "Unable to revoke the share links", "zh": "无法作废分享链接" },
+    "addressNotProductionClearInbox": { "en": "This address isn't managed here, so its inbox can't be cleared", "zh": "该地址不由本站管理，无法清空收件箱" },
     "confirmClearInbox": { "en": "Clear {count} messages from {address}?", "zh": "清空 {address} 的 {count} 封收件？" },
-    "clearInboxFailed": { "en": "Couldn't clear the inbox", "zh": "没能清空收件箱" },
-    "domainFromPublicSettingsCheck": { "en": "This domain is set in the server config and can't be checked here", "zh": "这个域名写在服务配置里，不能在这里检查" },
+    "clearInboxFailed": { "en": "Unable to clear the inbox", "zh": "无法清空收件箱" },
+    "domainFromPublicSettingsCheck": { "en": "This domain is set in the server config and can't be checked here", "zh": "该域名由服务配置管理，无法在此检查" },
     "cloudflareRouteCheckDone": { "en": "Checked: {count} routing rules in Cloudflare", "zh": "检查完成，Cloudflare 上有 {count} 条收信规则" },
-    "domainNotManaged": { "en": "This domain is set in the server config and can't be changed here", "zh": "这个域名写在服务配置里，不能在这里改" },
+    "domainNotManaged": { "en": "This domain is set in the server config and can't be changed here", "zh": "该域名由服务配置管理，无法在此修改" },
     "verificationAddressFallback": { "en": "the verification address", "zh": "验证地址" },
-    "verificationStarted": { "en": "Send a test message to {address}, then check the result", "zh": "请发一封测试邮件到 {address}，再查看验证结果" },
-    "domainNotManagedVerifyCheck": { "en": "This domain is set in the server config and needs no verification", "zh": "这个域名写在服务配置里，不需要验证" },
-    "verificationMailNotReceived": { "en": "No test message to {address} yet", "zh": "还没有收到发给 {address} 的测试邮件" },
-    "domainVerified": { "en": "{domain} is verified. You can create addresses now", "zh": "{domain} 已验证，可以新建地址了" },
-    "notCloudflareZoneRoot": { "en": "Subdomains can't be set up automatically yet. Set it up in Cloudflare", "zh": "子域名暂时不能自动配置，请到 Cloudflare 手动设置" },
+    "verificationStarted": { "en": "Send a test message to {address}, then check the result", "zh": "请发送测试邮件到 {address}，再查看验证结果" },
+    "domainNotManagedVerifyCheck": { "en": "This domain is set in the server config and needs no verification", "zh": "该域名由服务配置管理，无需验证" },
+    "verificationMailNotReceived": { "en": "No test message to {address} yet", "zh": "尚未收到发给 {address} 的测试邮件" },
+    "domainVerified": { "en": "{domain} is verified. You can create addresses now", "zh": "{domain} 已验证，可新建地址" },
+    "notCloudflareZoneRoot": { "en": "Subdomains can't be set up automatically yet. Set it up in Cloudflare", "zh": "子域名不支持自动配置，请在 Cloudflare 手动设置" },
     "confirmReplaceCatchAll": { "en": "{domain} already has a catch-all rule in Cloudflare. Replace it?", "zh": "{domain} 在 Cloudflare 上已有收信规则，替换它？" },
-    "domainNotManagedCloudflareSetup": { "en": "This domain is set in the server config and can't be set up here", "zh": "这个域名写在服务配置里，不能自动配置" },
-    "domainNotCloudflareMode": { "en": "This domain doesn't receive through Cloudflare", "zh": "这个域名不是用 Cloudflare 收信的" },
+    "domainNotManagedCloudflareSetup": { "en": "This domain is set in the server config and can't be set up here", "zh": "该域名由服务配置管理，无法自动配置" },
+    "domainNotCloudflareMode": { "en": "This domain doesn't receive through Cloudflare", "zh": "该域名未使用 Cloudflare 收信" },
     "confirmCloudflareSetup": {
       "en": "Set up mail receiving for {domain} in Cloudflare?",
       "zh": "在 Cloudflare 为 {domain} 配置收信？"
     },
     "domainRequired": { "en": "Enter a domain", "zh": "请填写域名" },
-    "domainCreatedNotFound": { "en": "The domain was created. Refresh to see it", "zh": "域名已新建，刷新后就能看到" },
+    "domainCreatedNotFound": { "en": "The domain was created. Refresh to see it", "zh": "域名已新建，请刷新查看" },
     "refreshToView": { "en": "refresh to see it", "zh": "刷新后查看" },
     "improvmxCollectorReady": { "en": "In ImprovMX, forward the * alias to {address}", "zh": "请在 ImprovMX 把 * 别名转发到 {address}" },
-    "currentDomainFallback": { "en": "this domain", "zh": "这个域名" },
-    "unsupportedAction": { "en": "This isn't supported here", "zh": "这里还不能这样操作" },
-    "cloudflareConfiguredStartVerification": { "en": "Cloudflare is set up. Start the verification", "zh": "Cloudflare 已配置好，可以开始验证了" },
-    "cloudflareConfiguredSendTest": { "en": "Cloudflare is set up. Send a test message to {address}, then check the result", "zh": "Cloudflare 已配置好。发一封测试邮件到 {address}，再查看验证结果" },
-    "confirmRegenerateVerification": { "en": "Get a new verification address for {domain}? The old one stops working", "zh": "给 {domain} 换一个验证地址？旧的会失效" },
-    "selectUserFirst": { "en": "Select a user first", "zh": "先选一个用户" },
-    "confirmDeleteUser": { "en": "Delete user {user}? Their addresses are released and keep their mail", "zh": "删除用户 {user}？绑定的地址会解绑，邮件还在" },
+    "currentDomainFallback": { "en": "this domain", "zh": "该域名" },
+    "unsupportedAction": { "en": "This isn't supported here", "zh": "暂不支持此操作" },
+    "cloudflareConfiguredStartVerification": { "en": "Cloudflare is set up. Start the verification", "zh": "Cloudflare 已配置完成，可以开始验证" },
+    "cloudflareConfiguredSendTest": { "en": "Cloudflare is set up. Send a test message to {address}, then check the result", "zh": "Cloudflare 已配置完成。请发送测试邮件到 {address}，再查看验证结果" },
+    "confirmRegenerateVerification": { "en": "Get a new verification address for {domain}? The old one stops working", "zh": "更换 {domain} 的验证地址？旧地址将失效" },
+    "selectUserFirst": { "en": "Select a user first", "zh": "请先选择用户" },
+    "confirmDeleteUser": { "en": "Delete user {user}? Their addresses are released and keep their mail", "zh": "删除用户 {user}？绑定的地址将解绑，邮件会保留" },
     "passwordRequired": { "en": "Enter a password", "zh": "请填写密码" },
     "emailRequired": { "en": "Enter an email", "zh": "请填写邮箱" },
     "addressRequired": { "en": "Enter or choose an address", "zh": "请填写或选择地址" },
-    "actorProtectedConflict": { "en": "You can't do this to your own account", "zh": "不能对自己的账号这样操作" },
-    "lastAdminProtectedConflict": { "en": "This is the last administrator and can't be demoted or deleted", "zh": "这是最后一个管理员，不能降级或删除" }
+    "actorProtectedConflict": { "en": "You can't do this to your own account", "zh": "无法对当前账号执行此操作" },
+    "lastAdminProtectedConflict": { "en": "This is the last administrator and can't be demoted or deleted", "zh": "无法降级或删除最后一个管理员" }
   },
   "views.user.UserAuthenticators": {
     "label": { "en": "Name", "zh": "名称" },
-    "empty": { "en": "No authenticators yet", "zh": "还没有验证器" },
+    "empty": { "en": "No authenticators yet", "zh": "暂无验证器" },
     "copyCode": { "en": "Copy code", "zh": "复制验证码" },
-    "deleteConfirm": { "en": "Delete this authenticator?", "zh": "删除这个验证器？" }
+    "deleteConfirm": { "en": "Delete this authenticator?", "zh": "删除该验证器？" }
   },
   "views.AuthenticatorShare": {
     "kicker": { "en": "Shared authenticator", "zh": "分享的验证器" },
     "save": { "en": "Add to my account", "zh": "添加到我的账号" },
     "expires": { "en": "Expires:", "zh": "有效期到：" },
     "invalid": { "en": "This link is invalid or expired", "zh": "链接无效或已过期" },
-    "invalidHint": { "en": "Ask the person who shared it for a new link", "zh": "找分享给你的人要一个新链接" },
+    "invalidHint": { "en": "Ask the person who shared it for a new link", "zh": "请联系分享者获取新链接" },
     "retry": { "en": "Try again", "zh": "重试" },
     "copyCode": { "en": "Copy code", "zh": "复制验证码" },
-    "saved": { "en": "Added to your account", "zh": "已添加到你的账号" }
+    "saved": { "en": "Added to your account", "zh": "已添加到账号" }
   },
   "components.AppUtilityMenu": {
     "mailSection": { "en": "Mail", "zh": "邮件" },
@@ -1347,9 +1259,9 @@ export const MESSAGE_REGISTRY = {
     "markAsUnread": { "en": "Mark as unread", "zh": "标为未读" }
   },
   "components.ProductSurfaceLinks": {
+    "login": { "en": "Sign in", "zh": "用户登录" },
     "label": { "en": "Pages", "zh": "页面" },
     "home": { "en": "Home", "zh": "首页" },
-    "user": { "en": "Account", "zh": "用户中心" },
     "admin": { "en": "Admin", "zh": "后台" }
   },
   "components.AppTopbar": {
@@ -1365,10 +1277,10 @@ export const MESSAGE_REGISTRY = {
   },
   "utils.clipboard": {
     "copied": { "en": "Copied", "zh": "已复制" },
-    "copyFailed": { "en": "Couldn't copy. Select the text and copy it yourself", "zh": "没能复制，请选中后手动复制" }
+    "copyFailed": { "en": "Unable to copy. Select the text and copy it manually", "zh": "无法复制，请手动选择并复制" }
   },
   "utils.confirm": {
-    "discardDraft": { "en": "Discard the message you were writing?", "zh": "放弃写了一半的邮件？" },
+    "discardDraft": { "en": "Discard the message you were writing?", "zh": "放弃未完成的邮件？" },
     "discard": { "en": "Discard", "zh": "放弃" },
     "clear": { "en": "Clear", "zh": "清空" },
     "deleteMail": { "en": "Delete this message?", "zh": "删除这封邮件？" },
@@ -1380,22 +1292,22 @@ export const MESSAGE_REGISTRY = {
     "deletedCount": { "en": "Deleted {count} messages", "zh": "已删除 {count} 封邮件" }
   },
   "utils.apiError": {
-    "noDomains": { "en": "No domains yet. Contact your administrator", "zh": "还没有可用的域名，请联系管理员" },
-    "badRequest": { "en": "Something you entered isn't right. Check it and try again", "zh": "填写的内容有问题，请检查后再试" },
+    "noDomains": { "en": "No domains yet. Contact your administrator", "zh": "暂无可用域名，请联系管理员" },
+    "badRequest": { "en": "Invalid input. Check it and try again", "zh": "输入内容无效，请检查后重试" },
     "unauthorized": { "en": "Your sign-in expired. Sign in again", "zh": "登录已过期，请重新登录" },
-    "forbidden": { "en": "You don't have permission to do this", "zh": "你没有权限这样做" },
-    "notFound": { "en": "Not found. It may have been deleted", "zh": "找不到，可能已被删除" },
-    "stateChanged": { "en": "This was changed elsewhere. Refresh and try again", "zh": "内容有变化，请刷新后再试" },
+    "forbidden": { "en": "You don't have permission to do this", "zh": "没有权限执行此操作" },
+    "notFound": { "en": "Not found. It may have been deleted", "zh": "找不到该内容，可能已被删除" },
+    "stateChanged": { "en": "This was changed elsewhere. Refresh and try again", "zh": "内容已更改，请刷新后重试" },
     "tooLarge": {
       "en": "The content is too large",
-      "zh": "内容太大"
+      "zh": "内容过大"
     },
-    "tooManyRequests": { "en": "Too many attempts. Try again in a while", "zh": "操作太频繁，过一会儿再试" },
-    "serverError": { "en": "The service is unavailable. Try again in a while", "zh": "服务暂时不可用，过一会儿再试" },
-    "network": { "en": "Network error. Check your connection and try again", "zh": "网络不通，请检查后再试" },
-    "requestFailed": { "en": "Something went wrong. Try again", "zh": "没有成功，请再试一次" },
-    "lastAdminProtected": { "en": "The last administrator can't be removed", "zh": "这是最后一个管理员，不能移除" },
-    "currentAdminProtected": { "en": "You can't do this to your own account", "zh": "不能对自己的账号这样操作" },
+    "tooManyRequests": { "en": "Too many attempts. Try again later", "zh": "操作过于频繁，请稍后重试" },
+    "serverError": { "en": "The service is unavailable. Try again later", "zh": "服务暂时不可用，请稍后重试" },
+    "network": { "en": "Network error. Check your connection and try again", "zh": "网络连接失败，请检查网络后重试" },
+    "requestFailed": { "en": "The operation failed. Try again", "zh": "操作失败，请重试" },
+    "lastAdminProtected": { "en": "The last administrator can't be removed", "zh": "无法移除最后一个管理员" },
+    "currentAdminProtected": { "en": "You can't do this to your own account", "zh": "无法对当前账号执行此操作" },
     "invalidLink": {
       "en": "This link is invalid",
       "zh": "链接无效"
@@ -1414,7 +1326,7 @@ export const MESSAGE_REGISTRY = {
     },
     "adminManaged": {
       "en": "This authenticator is managed by an administrator",
-      "zh": "这个验证器由管理员管理"
+      "zh": "该验证器由管理员管理"
     },
     "domainExists": {
       "en": "This domain already exists",

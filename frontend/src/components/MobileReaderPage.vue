@@ -44,7 +44,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  background: var(--ets-surface);
+  background: var(--ets-bg);
   color: var(--ets-text);
 }
 
@@ -53,7 +53,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   align-items: center;
   gap: 4px;
   min-height: 48px;
-  padding: env(safe-area-inset-top) 12px 0 4px;
+  padding: var(--ets-safe-top) 12px 0 4px;
   border-bottom: 1px solid var(--ets-border, rgba(127, 127, 127, 0.2));
   flex-shrink: 0;
 }
@@ -86,7 +86,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .mobile-reader-body {
   flex: 1;
   min-height: 0;
-  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  padding: 12px 12px calc(12px + var(--ets-safe-bottom));
   overflow: auto;
   overscroll-behavior: contain;
 }

@@ -104,26 +104,24 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="attachment-page-wrapper">
-        <div class="attachment-container">
-            <div class="attachment-card">
-                <div class="attachment-header">
-                    <div>
-                        <h3 class="attachment-title">{{ t('title') }}</h3>
-                    </div>
-                    <n-button secondary size="small" :loading="loading" @click="fetchData">
-                        {{ tCommon('refresh') }}
-                    </n-button>
+    <div>
+        <div class="attachment-card">
+            <div class="attachment-header">
+                <div>
+                    <h3 class="attachment-title">{{ t('title') }}</h3>
                 </div>
-                <div class="attachment-table-wrapper">
-                    <n-data-table
-                        :columns="columns"
-                        :data="data"
-                        :bordered="false"
-                        :loading="loading"
-                        size="small"
-                    />
-                </div>
+                <n-button secondary size="small" :loading="loading" @click="fetchData">
+                    {{ tCommon('refresh') }}
+                </n-button>
+            </div>
+            <div class="attachment-table-wrapper">
+                <n-data-table
+                    :columns="columns"
+                    :data="data"
+                    :bordered="false"
+                    :loading="loading"
+                    size="small"
+                />
             </div>
         </div>
 
@@ -149,22 +147,9 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.attachment-page-wrapper {
-    display: flex;
-    justify-content: center;
-    padding: 8px 12px 24px 12px;
-}
-
-.attachment-container {
-    max-width: 860px;
-    width: 100%;
-}
-
 .attachment-card {
     background: var(--ets-surface-card, #ffffff);
-    border: 1px solid var(--ets-border, #e5e7eb);
     border-radius: var(--ets-radius-lg, 10px);
-    box-shadow: var(--ets-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
     box-sizing: border-box;
     overflow: hidden;
 }

@@ -84,7 +84,7 @@ onMounted(resolveToken)
       <AppUtilityMenu mail-options />
     </template>
 
-    <div v-if="resolving" class="shell-page">
+    <div v-if="resolving" class="shell-page token-wait">
       <n-skeleton text :repeat="8" />
     </div>
 
@@ -129,10 +129,15 @@ onMounted(resolveToken)
 </template>
 
 <style scoped>
+/* The inbox that comes next is plain white, without the grouped background. */
+.ets-shell .token-wait {
+  background: var(--ets-bg);
+}
+
 .token-state-card {
   min-width: 0;
   border-radius: 8px;
-  background: var(--ets-surface);
+  background: var(--ets-bg);
   box-shadow: var(--ets-shadow-card);
 }
 

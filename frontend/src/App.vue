@@ -15,7 +15,7 @@ import ConfirmDialogHost from './components/ConfirmDialogHost.vue'
 
 const {
   isDark, telegramApp, isTelegram,
-  settings,
+  settings, userSettings,
 } = useGlobalState()
 const { locale } = useI18n({ useScope: 'global' });
 const route = useRoute()
@@ -26,7 +26,8 @@ const themeOverrides = computed(() => isDark.value ? naiveDarkOverrides : naiveL
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const isShareOnlyRoute = computed(() => route.meta?.shareOnly === true)
 const isFullScreenRoute = computed(() => route.meta?.fullScreen === true
-  || (route.meta?.addressWorkspace === true && !!settings.value.address))
+  || (route.meta?.home === true
+    && (!!settings.value.address || (!!userSettings.value.user_email && !isTelegram.value))))
 const showAppChrome = computed(() => !isShareOnlyRoute.value && !isFullScreenRoute.value)
 
 watchEffect(() => {
@@ -160,8 +161,9 @@ body,
 
 <style scoped>
 .app-root {
-  height: 100dvh;
-  min-height: 100dvh;
+  box-sizing: content-box;
+  height: var(--ets-app-height);
+  padding-top: var(--ets-safe-top);
   display: flex;
   flex-direction: column;
   background: var(--ets-bg);

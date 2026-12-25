@@ -13,7 +13,7 @@ export const useGlobalState = createGlobalState(
         watch(isDark, (dark) => {
             if (typeof document === 'undefined') return
             for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-                meta.setAttribute('content', dark ? '#16181c' : '#f3f6fb')
+                meta.setAttribute('content', dark ? '#000000' : '#ffffff')
             }
         }, { immediate: true })
         const loading = ref(false);
@@ -78,6 +78,7 @@ export const useGlobalState = createGlobalState(
             }
         });
         const sendMailModel = useSessionStorage('sendMailModel', {
+            from: "",
             fromName: "",
             toName: "",
             toMail: "",
@@ -96,8 +97,8 @@ export const useGlobalState = createGlobalState(
         const preferShowTextMail = useStorage('preferShowTextMail', false);
         const userJwt = useStorage('userJwt', '');
         const preferredLocale = useStorage('preferredLocale', '');
-        const userTab = useSessionStorage('userTab', 'address_management');
-        const indexTab = useSessionStorage('indexTab', 'mailbox');
+        // The home page of an account starts on all of its mail; a link with ?jwt= or a chosen address turns this off.
+        const viewAll = useSessionStorage('viewAll', true);
         const autoRefresh = useStorage('autoRefresh', false);
         const configAutoRefreshInterval = useStorage("configAutoRefreshInterval", 60);
         const userOpenSettings = ref({
@@ -161,8 +162,7 @@ export const useGlobalState = createGlobalState(
             preferShowTextMail,
             userJwt,
             preferredLocale,
-            userTab,
-            indexTab,
+            viewAll,
             userOpenSettings,
             userSettings,
             autoRefresh,

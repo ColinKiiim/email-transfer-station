@@ -22,9 +22,9 @@ const props = defineProps({
     default: false,
     required: false
   },
-  showEMailFrom: {
-    type: Boolean,
-    default: false
+  title: {
+    type: String,
+    default: ''
   },
   fetchMailData: {
     type: Function,
@@ -91,9 +91,7 @@ const refresh = async () => {
       }
       return item;
     });
-    if (totalCount > 0) {
-      count.value = totalCount;
-    }
+    if (page.value === 1) count.value = totalCount || 0;
     if (!isMobile.value && !curMail.value && data.value.length > 0) {
       curMail.value = data.value[0];
     }
@@ -226,6 +224,7 @@ onMounted(async () => {
     <div v-if="!isMobile" class="sendbox-desktop">
       <div class="sendbox-toolbar">
         <div class="toolbar-left">
+          <h2 v-if="title" class="sendbox-title">{{ title }}</h2>
           <template v-if="multiActionMode">
             <n-button size="small" @click="multiActionModeClick(false)" tertiary>
               {{ t('cancelMultiAction') }}
@@ -248,6 +247,7 @@ onMounted(async () => {
             <n-button size="small" @click="refresh" type="primary" tertiary>
               {{ tCommon('refresh') }}
             </n-button>
+            <slot name="filter" />
           </template>
         </div>
         <div class="toolbar-right">
@@ -256,7 +256,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <n-split direction="horizontal" :max="0.75" :min="0.25" :default-size="0.25" class="sendbox-split">
+      <n-split direction="horizontal" :max="0.75" :min="0.25" :default-size="0.32" class="sendbox-split">
         <template #1>
           <div class="sendbox-list-scroll">
             <n-empty v-if="isLoaded && data.length === 0" class="empty-list" :description="t('emptySent')" />
@@ -280,7 +280,7 @@ onMounted(async () => {
                   <div class="row-main">
                     <div class="row-head">
                       <span class="row-recipient" :title="row.to_mail">
-                        <strong>TO:</strong> {{ row.to_mail }}
+                        {{ t('metaTo') }} {{ row.to_mail }}
                       </span>
                       <span class="row-meta">
                         <span class="row-date">{{ utcToLocalDate(row.created_at) }}</span>
@@ -350,6 +350,7 @@ onMounted(async () => {
         <n-button @click="refresh" size="small" type="primary" tertiary>
           {{ tCommon('refresh') }}
         </n-button>
+        <slot name="filter" />
       </div>
       <div class="sendbox-list-scroll">
         <n-empty v-if="isLoaded && data.length === 0" class="empty-list" :description="t('emptySent')" />
@@ -368,7 +369,7 @@ onMounted(async () => {
           >
             <div class="row-main">
               <div class="row-head">
-                <span class="row-recipient"><strong>TO:</strong> {{ row.to_mail }}</span>
+                <span class="row-recipient">{{ t('metaTo') }} {{ row.to_mail }}</span>
               </div>
               <div class="row-body">
                 <span class="row-subject">{{ row.subject || t('noSubject') }}</span>
@@ -381,6 +382,7 @@ onMounted(async () => {
         <div class="mobile-detail-content">
           <div class="detail-meta-row" style="margin-bottom: 12px;">
             <span class="meta-tag"><strong>{{ t('metaTime') }}:</strong> {{ utcToLocalDate(curMail.created_at) }}</span>
+            <span class="meta-tag" v-if="curMail.address"><strong>{{ t('metaFrom') }}:</strong> {{ curMail.address }}</span>
             <span class="meta-tag"><strong>{{ t('metaTo') }}:</strong> {{ curMail.to_mail }}</span>
           </div>
           <div style="margin-bottom: 14px; display: flex; gap: 8px;">
@@ -442,12 +444,17 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
-  margin-bottom: 8px;
-  background: var(--ets-surface-card);
-  border: 1px solid var(--ets-border);
-  border-radius: var(--ets-radius-md);
-  box-shadow: var(--ets-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--ets-divider);
+}
+
+.sendbox-title {
+  margin: 0 6px 0 0;
+  font-size: var(--text-title3);
+  font-weight: 600;
+  line-height: var(--text-title3-lh);
 }
 
 .toolbar-left {
@@ -466,16 +473,20 @@ onMounted(async () => {
 .sendbox-split {
   flex: 1;
   min-height: 0;
-  border: 1px solid var(--ets-border);
-  border-radius: var(--ets-radius-md);
-  background: var(--ets-surface);
   overflow: hidden;
 }
 
 .sendbox-list-scroll {
   overflow-y: auto;
   height: 100%;
-  background: var(--ets-surface);
+}
+
+.sendbox-mail-row :deep(.n-list-item__main) {
+  min-width: 0;
+}
+
+.sendbox-list {
+  background: transparent;
 }
 
 .sendbox-mail-row {
@@ -500,10 +511,6 @@ onMounted(async () => {
 
 .mail-row-active {
   background-color: var(--ets-selected, #e8f0fe) !important;
-}
-
-html.dark .mail-row-active {
-  background-color: var(--ets-selected, #1c3550) !important;
 }
 
 .mail-row-content {
@@ -577,7 +584,7 @@ html.dark .mail-row-active {
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
-  padding: 16px 20px;
+  padding: 16px 20px calc(16px + var(--ets-safe-bottom));
   box-sizing: border-box;
   text-align: left;
 }
@@ -608,10 +615,7 @@ html.dark .mail-row-active {
 }
 
 .meta-tag {
-  background: var(--ets-surface-alt);
-  padding: 3px 8px;
-  border-radius: 4px;
-  border: 1px solid var(--ets-border);
+  overflow-wrap: anywhere;
 }
 
 .detail-actions {
@@ -622,10 +626,6 @@ html.dark .mail-row-active {
 
 .detail-body-card {
   flex: 1;
-  background: var(--ets-surface-card);
-  border: 1px solid var(--ets-border);
-  border-radius: var(--ets-radius-md);
-  padding: 16px;
 }
 
 .plain-body,
@@ -649,7 +649,9 @@ html.dark .mail-row-active {
 .mobile-toolbar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
-  padding: 8px 0;
+  padding: 8px 16px;
 }
 </style>

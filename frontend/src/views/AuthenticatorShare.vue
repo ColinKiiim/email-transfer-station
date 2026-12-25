@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .share-page {
-    min-height: 100vh;
+    min-height: var(--ets-app-height);
     display: flex;
     align-items: center;
     justify-content: center;

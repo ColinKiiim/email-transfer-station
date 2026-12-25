@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Index from '../views/Index.vue'
-import User from '../views/User.vue'
+import UserLoginPage from '../views/user/UserLoginPage.vue'
 import UserOauth2Callback from '../views/user/UserOauth2Callback.vue'
 import i18n from '../i18n'
 import { useGlobalState } from '../store'
@@ -12,7 +12,7 @@ import {
     resolveSupportedLocale,
 } from '../i18n/utils'
 
-const { jwt, preferredLocale } = useGlobalState()
+const { jwt, viewAll, preferredLocale } = useGlobalState()
 
 function getRouteSection(path) {
     const segments = path.split('/').filter(Boolean)
@@ -30,24 +30,31 @@ const router = createRouter({
         {
             path: '/',
             component: Index,
-            // Full-screen app shell once an address is signed in (see App.vue).
-            meta: { addressWorkspace: true }
+            // Full-screen app shell once someone is signed in (see App.vue).
+            meta: { home: true }
         },
         {
             path: '/:lang/',
             component: Index,
-            // Full-screen app shell once an address is signed in (see App.vue).
-            meta: { addressWorkspace: true }
+            // Full-screen app shell once someone is signed in (see App.vue).
+            meta: { home: true }
         },
         {
+            path: '/login',
+            component: UserLoginPage
+        },
+        {
+            path: '/:lang/login',
+            component: UserLoginPage
+        },
+        // The user center became part of the home page; the sign-in page sends signed-in people there.
+        {
             path: '/user',
-            component: User,
-            meta: { fullScreen: true }
+            redirect: (to) => ({ path: to.query.jwt ? '/' : '/login', query: to.query })
         },
         {
             path: '/:lang/user',
-            component: User,
-            meta: { fullScreen: true }
+            redirect: (to) => ({ path: `/${to.params.lang}/${to.query.jwt ? '' : 'login'}`, query: to.query })
         },
         {
             path: '/user/oauth2/callback',
@@ -122,6 +129,7 @@ router.beforeEach((to, from, next) => {
         const jwtQuery = Array.isArray(to.query.jwt) ? to.query.jwt[0] : to.query.jwt
         if (typeof jwtQuery === 'string' && !isAdminSurfacePath(to.path)) {
             jwt.value = jwtQuery
+            viewAll.value = false
         }
         const query = { ...to.query }
         delete query.jwt

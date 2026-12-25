@@ -3,27 +3,27 @@ import { useToast } from '@/utils/toast'
 import { errorMessage } from '../../utils/api-error'
 import { ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { useRouter } from 'vue-router'
 
 import { useGlobalState } from '../../store'
 import { signOut } from '../../utils/sign-out'
 import { api } from '../../api'
-import { getRouterPathWithLang } from '../../utils'
 import SettingsCardShell from '../../components/SettingsCardShell.vue'
 import SettingsItemRow from '../../components/SettingsItemRow.vue'
-import ConfirmTapButton from '../../components/ConfirmTapButton.vue'
 import { confirmAction } from '../../utils/confirm-dialog'
+import { useRouter } from 'vue-router'
+import { useMailbox } from '../../utils/mailbox'
 
 const {
     jwt, settings, showAddressCredential, loading, openSettings
 } = useGlobalState()
+const { addresses, hasAccount, forget } = useMailbox()
 const router = useRouter()
 const message = useToast()
 
 const showChangePassword = ref(false)
 const newPassword = ref('')
 const confirmPassword = ref('')
-const { locale, t } = useScopedI18n('views.index.AccountSettings')
+const { t } = useScopedI18n('views.index.AccountSettings')
 const { t: tc } = useScopedI18n('utils.confirm')
 const { t: tCommon } = useScopedI18n('common')
 
@@ -31,18 +31,23 @@ const confirmThen = async (message, confirmText, run) => {
     if (await confirmAction({ message, confirmText })) await run()
 }
 
-// removeAddress deletes the address itself on the way out.
-const logout = async (removeAddress) => {
+// Someone with an account or another address stays signed in there.
+const deleteAccount = async () => {
+    const { address } = settings.value
+    const remove = () => api.fetch(`/api/delete_address`, { method: 'DELETE' })
     try {
-        await signOut(removeAddress)
-        await router.push(getRouterPathWithLang("/", locale.value))
-        location.reload()
+        if (!hasAccount.value && addresses.value.length <= 1) {
+            await signOut(remove)
+            location.reload()
+            return
+        }
+        await remove()
+        await forget(address)
+        await router.replace({ query: {} })
     } catch (error) {
         message.error(errorMessage(error))
     }
 }
-
-const deleteAccount = () => logout(() => api.fetch(`/api/delete_address`, { method: 'DELETE' }))
 
 const clearInbox = async () => {
     try {
@@ -93,70 +98,53 @@ const changePassword = async () => {
 </script>
 
 <template>
-    <div class="settings-page-wrapper" v-if="settings.address">
-        <div class="settings-container">
+    <div class="shell-stack" v-if="settings.address">
+        <!-- Section 1: Security & Credentials -->
+        <SettingsCardShell :title="t('security')">
+            <SettingsItemRow :title="t('showAddressCredential')">
+                <n-button @click="showAddressCredential = true" secondary size="small" type="primary">
+                    {{ t('view') }}
+                </n-button>
+            </SettingsItemRow>
+            <SettingsItemRow
+                v-if="openSettings?.enableAddressPassword"
+                :title="t('changePassword')"
+            >
+                <n-button @click="showChangePassword = true" secondary size="small">
+                    {{ t('edit') }}
+                </n-button>
+            </SettingsItemRow>
+        </SettingsCardShell>
 
-            <!-- Section 1: Security & Credentials -->
-            <SettingsCardShell :title="t('security')">
-                <SettingsItemRow :title="t('showAddressCredential')">
-                    <n-button @click="showAddressCredential = true" secondary size="small" type="primary">
-                        {{ t('view') }}
-                    </n-button>
-                </SettingsItemRow>
-                <SettingsItemRow
-                    v-if="openSettings?.enableAddressPassword"
-                    :title="t('changePassword')"
-                >
-                    <n-button @click="showChangePassword = true" secondary size="small">
-                        {{ t('edit') }}
-                    </n-button>
-                </SettingsItemRow>
-            </SettingsCardShell>
+        <!-- Section 2: Data -->
+        <SettingsCardShell v-if="openSettings.enableUserDeleteEmail" :title="t('dataManagement')">
+            <SettingsItemRow :title="t('clearInbox')">
+                <n-button @click="confirmThen(t('clearInboxConfirm'), tc('clear'), clearInbox)" secondary size="small" type="warning">
+                    {{ tc('clear') }}
+                </n-button>
+            </SettingsItemRow>
+            <SettingsItemRow :title="t('clearSentItems')">
+                <n-button @click="confirmThen(t('clearSentItemsConfirm'), tc('clear'), clearSentItems)" secondary size="small" type="warning">
+                    {{ tc('clear') }}
+                </n-button>
+            </SettingsItemRow>
+        </SettingsCardShell>
 
-            <!-- Section 2: Data & Session -->
-            <SettingsCardShell :title="t('dataManagement')">
-                <SettingsItemRow
-                    v-if="openSettings.enableUserDeleteEmail"
-                    :title="t('clearInbox')"
-                >
-                    <n-button @click="confirmThen(t('clearInboxConfirm'), tc('clear'), clearInbox)" secondary size="small" type="warning">
-                        {{ tc('clear') }}
-                    </n-button>
-                </SettingsItemRow>
-                <SettingsItemRow
-                    v-if="openSettings.enableUserDeleteEmail"
-                    :title="t('clearSentItems')"
-                >
-                    <n-button @click="confirmThen(t('clearSentItemsConfirm'), tc('clear'), clearSentItems)" secondary size="small" type="warning">
-                        {{ tc('clear') }}
-                    </n-button>
-                </SettingsItemRow>
-                <SettingsItemRow :title="t('logout')">
-                    <ConfirmTapButton secondary size="small"
-                        :label="tc('signOut')" :armed-label="tc('confirmLogout')" @confirm="logout" />
-                </SettingsItemRow>
-            </SettingsCardShell>
-
-            <!-- Section 3: Danger Zone -->
-            <SettingsCardShell
-                v-if="openSettings.enableUserDeleteEmail"
-                :title="t('dangerZone')"
+        <!-- Section 3: Danger Zone -->
+        <SettingsCardShell
+            v-if="openSettings.enableUserDeleteEmail"
+            :title="t('dangerZone')"
+            :danger="true"
+        >
+            <SettingsItemRow
+                :title="t('deleteAccount')"
                 :danger="true"
             >
-                <SettingsItemRow
-                    :title="t('deleteAccount')"
-                    :danger="true"
-                >
-                    <n-button @click="confirmThen(t('deleteAccountConfirm'), tCommon('delete'), deleteAccount)" type="error" secondary size="small">
-                        {{ tCommon('delete') }}
-                    </n-button>
-                </SettingsItemRow>
-            </SettingsCardShell>
-        </div>
-
-
-
-
+                <n-button @click="confirmThen(t('deleteAccountConfirm'), tCommon('delete'), deleteAccount)" type="error" secondary size="small">
+                    {{ tCommon('delete') }}
+                </n-button>
+            </SettingsItemRow>
+        </SettingsCardShell>
 
         <n-modal v-model:show="showChangePassword" preset="dialog" :title="t('changePassword')">
             <n-form :model="{ newPassword, confirmPassword }">
@@ -177,19 +165,3 @@ const changePassword = async () => {
         </n-modal>
     </div>
 </template>
-
-<style scoped>
-.settings-page-wrapper {
-    display: flex;
-    justify-content: center;
-    padding: 8px 0 24px 0;
-}
-
-.settings-container {
-    max-width: 680px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-</style>

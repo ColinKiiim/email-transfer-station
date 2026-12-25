@@ -1,8 +1,7 @@
 /**
  * Credential teardown shared by every sign-out entry point.
  *
- * Each surface used to clear only the credential it knew about — `/user`
- * cleared `userJwt` and nothing else — so on a shared browser the next person
+ * Each page used to clear only the credential it knew about, so on a shared browser the next person
  * could still read the previous user's mailbox through the address JWT that
  * survived in localStorage.
  *
@@ -24,8 +23,7 @@ export const CREDENTIAL_STORAGE_KEYS = Object.freeze({
         'adminAuth',        // admin session
         'addressPassword',  // address password held for the tab
         'sendMailModel',    // compose draft: recipient, subject, body
-        'userTab',
-        'indexTab',
+        'viewAll',          // whether one address or all of them were open
     ],
 })
 

@@ -74,7 +74,7 @@ const onLogoClick = async () => {
       </button>
 
       <div class="header-top-actions">
-        <ProductSurfaceLinks />
+        <ProductSurfaceLinks with-login />
         <AppUtilityMenu />
       </div>
     </header>
@@ -104,7 +104,7 @@ const onLogoClick = async () => {
   min-height: var(--ets-header-height, 56px);
   flex-shrink: 0;
   padding: 0 16px;
-  background: var(--ets-surface);
+  background: var(--ets-bg);
   border-bottom: 1px solid var(--ets-border);
   box-sizing: border-box;
   transition: background-color var(--ets-motion-base), border-color var(--ets-motion-base);

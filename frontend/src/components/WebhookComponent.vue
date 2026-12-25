@@ -4,6 +4,7 @@ import { errorMessage } from '../utils/api-error'
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import type { DropdownOption } from 'naive-ui'
+import SettingsCardShell from './SettingsCardShell.vue'
 
 const props = defineProps({
     fetchData: {
@@ -215,90 +216,64 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="settings-page-wrapper">
-        <div class="settings-container">
-            <div class="settings-card" v-if="enableWebhook">
-                <div v-if="webhookSettings.enabled" class="settings-card-header">
-                    <div class="header-actions">
-                        <n-a
-                            v-if="selectedPreset?.doc"
-                            :href="selectedPreset.doc"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="preset-doc-link"
-                        >
-                            {{ t('viewDoc') }} ↗
-                        </n-a>
-                        <n-dropdown :options="presetDropdownOptions" @select="handlePresetSelect">
-                            <n-button secondary size="small">
-                                {{ t('presets') }}
-                            </n-button>
-                        </n-dropdown>
-                    </div>
+    <div class="shell-stack">
+        <SettingsCardShell v-if="enableWebhook">
+            <div v-if="webhookSettings.enabled" class="settings-card-header">
+                <div class="header-actions">
+                    <n-a
+                        v-if="selectedPreset?.doc"
+                        :href="selectedPreset.doc"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="preset-doc-link"
+                    >
+                        {{ t('viewDoc') }} ↗
+                    </n-a>
+                    <n-dropdown :options="presetDropdownOptions" @select="handlePresetSelect">
+                        <n-button secondary size="small">
+                            {{ t('presets') }}
+                        </n-button>
+                    </n-dropdown>
                 </div>
+            </div>
 
-                <div class="settings-form">
-                    <n-form-item :label="t('enable')">
-                        <n-switch v-model:value="webhookSettings.enabled" :round="false" />
+            <div class="settings-form">
+                <n-form-item :label="t('enable')">
+                    <n-switch v-model:value="webhookSettings.enabled" :round="false" />
+                </n-form-item>
+                <div v-if="webhookSettings.enabled" class="webhook-form-fields">
+                    <n-form-item label="URL">
+                        <n-input v-model:value="webhookSettings.url" placeholder="https://..." />
                     </n-form-item>
-                    <div v-if="webhookSettings.enabled" class="webhook-form-fields">
-                        <n-form-item label="URL">
-                            <n-input v-model:value="webhookSettings.url" placeholder="https://..." />
-                        </n-form-item>
-                        <n-form-item :label="t('method')">
-                            <n-select v-model:value="webhookSettings.method" :options='[
-                                { label: "POST", value: "POST" }
-                            ]' />
-                        </n-form-item>
-                        <n-form-item :label="t('headers')">
-                            <n-input v-model:value="webhookSettings.headers" type="textarea" class="code-textarea" :autosize="{ minRows: 3 }" />
-                        </n-form-item>
-                        <n-form-item :label="t('body')">
-                            <n-input v-model:value="webhookSettings.body" type="textarea" class="code-textarea" :autosize="{ minRows: 4 }" />
-                        </n-form-item>
-                    </div>
-                    <n-flex justify="end" class="action-row">
-                        <n-button v-if="webhookSettings.enabled" @click="testSettings" secondary>
-                            {{ t('test') }}
-                        </n-button>
-                        <n-button @click="saveSettings" type="primary">
-                            {{ tCommon('save') }}
-                        </n-button>
-                    </n-flex>
+                    <n-form-item :label="t('method')">
+                        <n-select v-model:value="webhookSettings.method" :options='[
+                            { label: "POST", value: "POST" }
+                        ]' />
+                    </n-form-item>
+                    <n-form-item :label="t('headers')">
+                        <n-input v-model:value="webhookSettings.headers" type="textarea" class="code-textarea" :autosize="{ minRows: 3 }" />
+                    </n-form-item>
+                    <n-form-item :label="t('body')">
+                        <n-input v-model:value="webhookSettings.body" type="textarea" class="code-textarea" :autosize="{ minRows: 4 }" />
+                    </n-form-item>
                 </div>
+                <n-flex justify="end" class="action-row">
+                    <n-button v-if="webhookSettings.enabled" @click="testSettings" secondary>
+                        {{ t('test') }}
+                    </n-button>
+                    <n-button @click="saveSettings" type="primary">
+                        {{ tCommon('save') }}
+                    </n-button>
+                </n-flex>
             </div>
-            <div class="settings-card empty-card" v-else-if="isLoaded">
-                <n-empty :description="t('notEnabled')" size="large" />
-            </div>
-        </div>
+        </SettingsCardShell>
+        <SettingsCardShell v-else-if="isLoaded" class="empty-card">
+            <n-empty :description="t('notEnabled')" size="large" />
+        </SettingsCardShell>
     </div>
 </template>
 
 <style scoped>
-.settings-page-wrapper {
-    display: flex;
-    justify-content: center;
-    padding: 8px 0 24px 0;
-}
-
-.settings-container {
-    max-width: 680px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.settings-card {
-    background: var(--ets-surface-card, #ffffff);
-    border: 1px solid var(--ets-border, #e5e7eb);
-    border-radius: var(--ets-radius-lg, 10px);
-    padding: 20px 24px;
-    box-shadow: var(--ets-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
-    box-sizing: border-box;
-    text-align: left;
-}
-
 .empty-card {
     display: flex;
     align-items: center;

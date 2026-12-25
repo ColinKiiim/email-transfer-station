@@ -70,7 +70,6 @@ const onKeyDown = async (event, currentIndex) => {
   width: 100%;
   padding: 3px;
   background: var(--ets-surface-sunken, rgba(0, 0, 0, 0.05));
-  border: 1px solid var(--ets-border);
   border-radius: var(--ets-radius-md, 8px);
   box-sizing: border-box;
   margin-bottom: 20px;
@@ -99,12 +98,12 @@ const onKeyDown = async (event, currentIndex) => {
 @media (hover: hover) and (pointer: fine) {
   .segment-item:hover:not(.is-active) {
     color: var(--ets-text);
-    background: rgba(128, 128, 128, 0.06);
+    background: var(--ets-hover);
   }
 }
 
 .segment-item.is-active {
-  background: var(--ets-surface);
+  background: var(--ets-segment);
   color: var(--ets-text-strong);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);

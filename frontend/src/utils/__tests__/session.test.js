@@ -8,10 +8,9 @@ import {
 } from '../session'
 
 /*
- * Signing out of one surface used to clear only that surface's credential.
- * `/user` cleared `userJwt` and left the address JWT in localStorage, so on a
- * shared browser the next visitor could open `/` and read the previous user's
- * mailbox. These tests pin the shared teardown.
+ * Signing out once cleared only the account session and left the address JWT in
+ * localStorage, so on a shared browser the next visitor could read the previous
+ * user's mailbox. These tests pin the shared teardown.
  */
 
 beforeEach(() => {

@@ -84,6 +84,7 @@ export default defineConfig({
         short_name: 'Email Station',
         description: 'Email Transfer Station',
         theme_color: '#ffffff',
+        background_color: '#ffffff',
         icons: [
           {
             src: '/logo.png',

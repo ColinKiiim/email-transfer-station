@@ -51,8 +51,6 @@ const safeAnnouncement = computed(() => sanitizeRichText(announcement.value))
     padding: 32px 24px;
     border-radius: 16px;
     background: var(--ets-surface);
-    border: 1px solid var(--ets-border);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     text-align: center;
     box-sizing: border-box;
 }
@@ -68,11 +66,10 @@ const safeAnnouncement = computed(() => sanitizeRichText(announcement.value))
     width: 56px;
     height: 56px;
     border-radius: 14px;
-    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    background: var(--ets-fill);
     color: #ffffff;
     display: grid;
     place-items: center;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
 }
 
 .about-title {

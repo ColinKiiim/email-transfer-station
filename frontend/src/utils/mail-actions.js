@@ -26,7 +26,8 @@ function sanitizeContent(mail) {
   return '';
 }
 
-const hasWriting = (draft) => Boolean(
+/** Whether someone wrote anything in this draft; an untouched one may be replaced. */
+export const hasWriting = (draft) => Boolean(
   draft.toMail?.trim()
   || draft.subject?.trim()
   || draft.content?.replace(/<(?!img)[^>]*>|&nbsp;/gi, '').trim()

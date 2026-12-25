@@ -1,6 +1,6 @@
 /*
- * Shared application frame (AppShell.vue). Every signed-in surface — admin
- * console, user workspace, shared-inbox link — draws its chrome from this
+ * Shared application frame (AppShell.vue). Every signed-in surface — home
+ * page, admin console, shared-inbox link — draws its chrome from this
  * sheet, so their top bar, sidebar and workspace stay identical.
  *
  * Only shell geometry and shell controls live here. Page content keeps its
@@ -25,7 +25,7 @@ body:has(.ets-shell),
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: var(--shell-chrome-height) minmax(0, 1fr);
-    height: 100dvh;
+    height: var(--ets-app-height);
     min-height: 0;
     overflow: hidden;
     background: var(--ets-bg);
@@ -64,7 +64,7 @@ body:has(.ets-shell),
     align-items: center;
     min-width: 0;
     height: var(--shell-chrome-height);
-    border-bottom: 1px solid var(--ets-border);
+    border-bottom: 1px solid var(--ets-divider);
     background: var(--ets-bg);
 }
 
@@ -244,6 +244,7 @@ body:has(.ets-shell),
     min-height: 0;
     overflow: hidden;
     padding: 8px 10px 12px;
+    border-right: 1px solid var(--ets-divider);
     background: var(--ets-bg);
     color: var(--ets-text);
 }
@@ -302,6 +303,52 @@ body:has(.ets-shell),
     }
 }
 
+.ets-shell .shell-nav-link.is-quiet {
+    color: var(--ets-text-muted);
+}
+
+/* The one filled button of the page: write a message. */
+.ets-shell .shell-compose {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 36px;
+    margin-bottom: 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ets-fill);
+    color: var(--ets-text-on-accent);
+    font: 600 var(--text-callout) / 1 var(--ets-font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.ets-shell .shell-compose svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .ets-shell .shell-compose:hover {
+        background: var(--ets-fill-hover);
+    }
+}
+
+.ets-shell.is-rail .shell-compose {
+    width: 52px;
+}
+
+.ets-shell.is-rail .shell-compose span {
+    display: none;
+}
+
 /* Selected item: tinted fill and accent symbol, like a macOS source list. */
 .ets-shell .shell-nav-link.is-active {
     background: var(--ets-selected);
@@ -315,6 +362,7 @@ body:has(.ets-shell),
 
 .ets-shell .shell-nav-text {
     min-width: 0;
+    line-height: 20px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -412,15 +460,7 @@ body:has(.ets-shell),
     grid-column: -2 / -1;
     min-width: 0;
     min-height: 0;
-    margin: 0 12px 12px 0;
     overflow: hidden;
-    border-radius: var(--ets-radius-lg);
-    background: var(--ets-surface);
-    box-shadow: var(--ets-shadow-card);
-}
-
-.ets-shell:not(.has-nav) .shell-workspace {
-    margin-left: 12px;
 }
 
 .ets-shell .shell-scrim {
@@ -460,10 +500,17 @@ body:has(.ets-shell),
     min-height: 0;
     overflow: auto;
     padding: 20px 24px 32px;
+    background: var(--ets-bg-grouped);
 }
 
 .ets-shell .shell-page-narrow {
     max-width: 680px;
+}
+
+/* The cards of a settings page, one under another. */
+.shell-stack {
+    display: grid;
+    gap: 14px;
 }
 
 /* ---------- Narrow screens: sidebar becomes a drawer ---------- */
@@ -542,8 +589,9 @@ body:has(.ets-shell),
         left: 0;
         z-index: 40;
         width: min(300px, 84vw);
-        padding-top: calc(12px + env(safe-area-inset-top));
-        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+        padding-top: calc(12px + var(--ets-safe-top));
+        padding-bottom: calc(12px + var(--ets-safe-bottom));
+        border-right: 0;
         background: var(--ets-surface);
         transform: translateX(-105%);
         transition: transform var(--ets-motion-base) var(--ets-motion-ease);
@@ -576,22 +624,91 @@ body:has(.ets-shell),
         font-size: var(--text-body);
     }
 
-    .ets-shell .shell-workspace,
-    .ets-shell:not(.has-nav) .shell-workspace {
+    .ets-shell .shell-workspace {
         grid-column: 1;
-        margin: 0;
-        border-radius: 0;
-        box-shadow: none;
     }
 
     .ets-shell .shell-page {
-        padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+        padding: 16px 16px calc(24px + var(--ets-safe-bottom));
     }
 
     .ets-shell .shell-toolbar {
         padding: 6px 12px;
     }
 
+}
+
+/* The page title opens the navigation as a menu under it. */
+@media (max-width: 900px) {
+    .ets-shell.has-title-menu .shell-chrome {
+        grid-template-columns: minmax(0, 1fr) auto;
+        border-bottom: 0;
+    }
+
+    .ets-shell.has-title-menu .shell-brand {
+        padding: 0 0 0 16px;
+    }
+
+    .ets-shell .shell-title-toggle {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        min-width: 0;
+        min-height: 44px;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--ets-text);
+        font: 700 24px/1.2 var(--ets-font-ui);
+        cursor: pointer;
+    }
+
+    .ets-shell .shell-title-toggle svg {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: var(--ets-text-muted);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ets-shell.has-title-menu .shell-sidebar-toggle {
+        margin-left: -8px;
+    }
+
+    .ets-shell.has-title-menu .shell-sidebar {
+        top: calc(var(--ets-safe-top) + var(--shell-chrome-height) + 4px);
+        bottom: auto;
+        left: 12px;
+        width: min(320px, calc(100vw - 24px));
+        max-height: calc(var(--ets-app-height) - var(--shell-chrome-height) - 24px);
+        padding: 8px;
+        border-radius: 16px;
+        background: var(--ets-bg-elevated);
+        box-shadow: var(--ets-shadow-overlay);
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.96);
+        transform-origin: top left;
+        transition: opacity var(--ets-motion-fast) ease, transform var(--ets-motion-fast) ease,
+            visibility var(--ets-motion-fast);
+    }
+
+    .ets-shell.has-title-menu.is-drawer-open .shell-sidebar {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .ets-shell.has-title-menu .shell-nav {
+        padding: 0;
+    }
+
+    .ets-shell.has-title-menu .shell-nav-group:last-of-type {
+        margin-bottom: 0;
+    }
 }
 
 /* Phones: the search field moves to its own row under the top bar. */

@@ -242,7 +242,7 @@ describe('admin console action controller', () => {
             message: 'Conflict',
         })
         await harness.actions.updateUserRoleAction()
-        expect(harness.showToast).toHaveBeenCalledWith('这是最后一个管理员，不能降级或删除', 'error')
+        expect(harness.showToast).toHaveBeenCalledWith('无法降级或删除最后一个管理员', 'error')
     })
 
     it('deletes user after confirmation and handles self-deletion protection', async () => {
@@ -277,7 +277,7 @@ describe('admin console action controller', () => {
         const protectedPromise = harness.actions.deleteUserAction(harness.user)
         settleConfirm(true)
         await protectedPromise
-        expect(harness.showToast).toHaveBeenCalledWith('不能对自己的账号这样操作', 'error')
+        expect(harness.showToast).toHaveBeenCalledWith('无法对当前账号执行此操作', 'error')
     })
 
     it('binds and unbinds address to/from user with confirmation', async () => {
@@ -603,7 +603,7 @@ describe('admin console action controller', () => {
                 configVersion: 3,
                 confirmReplaceCatchAll: true,
             })
-            expect(harness.showToast).toHaveBeenCalledWith('Cloudflare 已配置好。发一封测试邮件到 verify@example.test，再查看验证结果', 'success')
+            expect(harness.showToast).toHaveBeenCalledWith('Cloudflare 已配置完成。请发送测试邮件到 verify@example.test，再查看验证结果', 'success')
         })
     })
 })

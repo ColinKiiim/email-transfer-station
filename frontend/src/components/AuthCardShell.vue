@@ -53,7 +53,7 @@ defineProps({
   justify-content: center;
   width: 100%;
   flex: 1;
-  min-height: calc(100dvh - var(--ets-header-height, 56px));
+  min-height: calc(var(--ets-app-height) - var(--ets-header-height));
   padding: 24px 16px;
   box-sizing: border-box;
 }
@@ -61,16 +61,10 @@ defineProps({
 .auth-card {
   width: min(100%, 420px);
   min-height: 440px;
-  background: var(--ets-surface);
-  border: 1px solid var(--ets-border);
-  border-radius: var(--ets-radius-xl, 16px);
-  box-shadow: var(--ets-shadow-overlay, 0 16px 36px rgba(0, 0, 0, 0.08));
-  padding: 32px 28px;
   box-sizing: border-box;
   text-align: center;
   display: flex;
   flex-direction: column;
-  transition: box-shadow var(--ets-motion-fast, 120ms) ease, border-color var(--ets-motion-fast, 120ms) ease;
 }
 
 .auth-card-header {
@@ -87,10 +81,9 @@ defineProps({
   width: 48px;
   height: 48px;
   border-radius: var(--ets-radius-md, 12px);
-  background: linear-gradient(135deg, var(--ets-brand, #0f6cbd), #2563eb);
+  background: var(--ets-fill);
   color: #ffffff;
   margin-bottom: 14px;
-  box-shadow: var(--ets-shadow-sm, 0 4px 12px rgba(15, 108, 189, 0.25));
   flex-shrink: 0;
 }
 

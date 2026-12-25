@@ -261,7 +261,7 @@ describe('AdminNext behavior baseline', () => {
         expect(pending.wrapper.text()).toContain('正在刷新')
         resolveOverview({ totals: {}, domains: [] })
         await settle()
-        expect(pending.wrapper.text()).toContain('没有找到')
+        expect(pending.wrapper.text()).toContain('无结果')
         expect(pending.wrapper.find('.mail-row').exists()).toBe(false)
         pending.wrapper.unmount()
 
@@ -272,7 +272,7 @@ describe('AdminNext behavior baseline', () => {
         const failed = await mountAdmin({ path: '/admin?view=flow' })
         expect(failed.wrapper.text()).toContain('加载失败')
         expect(failed.wrapper.text()).toContain('邮件接口不可用')
-        expect(failed.wrapper.get('.sync-state').text()).toBe('有些内容没加载出来')
+        expect(failed.wrapper.get('.sync-state').text()).toBe('部分内容加载失败')
         expect(failed.wrapper.get('.sync-state').text()).not.toContain('更新')
         expect(failed.wrapper.get('.notice[role="alert"]').text()).toContain('邮件接口不可用')
         expect(failed.wrapper.get('.notice[role="alert"] button').text()).toBe('重试')

@@ -1,9 +1,8 @@
 /*
  * Email Transfer Station design tokens.
  *
- * One source of truth for every product surface: the public mailbox (`/`),
- * the user workspace (`/user`), the shared-inbox link (`/i/:token`) and the
- * admin console (`/admin`). Surfaces map these tokens onto their own local
+ * One source of truth for every product surface: the home page (`/`), the
+ * shared-inbox link (`/i/:token`) and the admin console (`/admin`). Surfaces map these tokens onto their own local
  * variable names, so a palette change here reaches all of them.
  *
  * The system follows Apple's Human Interface Guidelines:
@@ -35,29 +34,34 @@
     --ets-fill-hover: #0068d9;
     --ets-fill-pressed: #0059ba;
 
-    /* Backgrounds — window, content, grouped */
-    --ets-bg: #f5f5f7;
+    /* Backgrounds — the page is plain white (black in dark mode) and lists lie
+       straight on it; pages made of grouped cards use --ets-bg-grouped.
+       Greys are neutral, and fills are translucent so they work on all of them. */
+    --ets-bg: #ffffff;
+    --ets-bg-grouped: #f2f2f7;
     --ets-bg-elevated: #ffffff;
     --ets-surface: #ffffff;
     --ets-surface-card: #ffffff;
-    --ets-surface-alt: #f9f9fb;
-    --ets-surface-sunken: #efeff2;
-    --ets-scrim: rgba(0, 0, 0, 0.32);
+    --ets-surface-alt: #f7f7f7;
+    --ets-surface-sunken: rgba(0, 0, 0, 0.055);
+    --ets-segment: #ffffff;
+    --ets-scrim-strength: 32%;
+    --ets-scrim: rgb(0 0 0 / var(--ets-scrim-strength));
 
     /* Labels — primary, secondary, tertiary */
-    --ets-text: #1d1d1f;
+    --ets-text: #111111;
     --ets-text-strong: #000000;
-    --ets-text-muted: #6e6e73;
-    --ets-text-subtle: #8e8e93;
+    --ets-text-muted: #666666;
+    --ets-text-subtle: #767676;
     --ets-text-on-accent: #ffffff;
 
     /* Separators */
-    --ets-border: #e3e3e8;
-    --ets-border-strong: #c7c7cc;
-    --ets-divider: rgba(60, 60, 67, 0.12);
+    --ets-border: #e5e5e5;
+    --ets-border-strong: #c7c7c7;
+    --ets-divider: rgba(0, 0, 0, 0.12);
 
     /* Interaction */
-    --ets-hover: #f0f0f3;
+    --ets-hover: rgba(0, 0, 0, 0.045);
     --ets-selected: #e5f1ff;
     --ets-selected-strong: #cfe5ff;
     --ets-focus-ring: rgba(0, 122, 255, 0.5);
@@ -97,7 +101,7 @@
     --ets-mix-fg: #000000;
 
     /* Inverted chrome (toasts, tooltips): contrasts with the page in both modes. */
-    --ets-inverted: #1d1d1f;
+    --ets-inverted: #1c1c1c;
     --ets-inverted-strong: #000000;
     --ets-on-inverted: #ffffff;
 
@@ -133,6 +137,12 @@
 
     /* Layout & surface geometry */
     --ets-header-height: 52px;
+
+    /* Room for the app: below the clock, above the on-screen keyboard (utils/keyboard.js) */
+    --ets-keyboard: 0px;
+    --ets-safe-top: env(safe-area-inset-top);
+    --ets-safe-bottom: env(safe-area-inset-bottom);
+    --ets-app-height: calc(100dvh - var(--ets-safe-top) - var(--ets-keyboard));
     --ets-sidebar-width: 240px;
     --ets-sidebar-collapsed-width: 72px;
     --ets-content-max-width: 1400px;
@@ -190,25 +200,27 @@ html.dark {
     --ets-brand-contrast: #ffffff;
     --ets-on-brand-soft: #9ecbff;
 
-    --ets-bg: #161618;
-    --ets-bg-elevated: #232325;
-    --ets-surface: #1c1c1e;
-    --ets-surface-card: #1c1c1e;
-    --ets-surface-alt: #232325;
-    --ets-surface-sunken: #121214;
-    --ets-scrim: rgba(0, 0, 0, 0.56);
+    --ets-bg: #000000;
+    --ets-bg-grouped: #000000;
+    --ets-bg-elevated: #1c1c1c;
+    --ets-surface: #1c1c1c;
+    --ets-surface-card: #1c1c1c;
+    --ets-surface-alt: #262626;
+    --ets-surface-sunken: rgba(255, 255, 255, 0.12);
+    --ets-segment: #5a5a5a;
+    --ets-scrim-strength: 56%;
 
-    --ets-text: #f5f5f7;
+    --ets-text: #f5f5f5;
     --ets-text-strong: #ffffff;
-    --ets-text-muted: #a1a1a6;
-    --ets-text-subtle: #8e8e93;
+    --ets-text-muted: #a3a3a3;
+    --ets-text-subtle: #8e8e8e;
     --ets-text-on-accent: #ffffff;
 
-    --ets-border: #333336;
-    --ets-border-strong: #48484a;
-    --ets-divider: rgba(255, 255, 255, 0.08);
+    --ets-border: #333333;
+    --ets-border-strong: #4a4a4a;
+    --ets-divider: rgba(255, 255, 255, 0.16);
 
-    --ets-hover: #2a2a2d;
+    --ets-hover: rgba(255, 255, 255, 0.08);
     --ets-selected: #0f2a47;
     --ets-selected-strong: #163a61;
     --ets-focus-ring: rgba(10, 132, 255, 0.6);
@@ -225,13 +237,12 @@ html.dark {
     --ets-mix-bg: var(--ets-surface);
     --ets-mix-fg: #ffffff;
 
-    --ets-inverted: #f5f5f7;
+    --ets-inverted: #f5f5f5;
     --ets-inverted-strong: #ffffff;
-    --ets-on-inverted: #1d1d1f;
+    --ets-on-inverted: #1c1c1c;
 
     --ets-mail-canvas: #ececee;
     --ets-mail-text: #1d1d1f;
-
 
     --ets-shadow-hairline: 0 0 0 1px var(--ets-border);
     --ets-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -321,4 +332,8 @@ html.dark {
     .n-base-selection .n-base-selection-input {
         font-size: 16px !important;
     }
+}
+
+:root[data-keyboard] {
+    --ets-safe-bottom: 0px; /* the home indicator is behind the keyboard */
 }

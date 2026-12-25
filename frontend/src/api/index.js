@@ -219,19 +219,23 @@ const getOpenSettings = async (message, notification) => {
     return await openSettingsPromise;
 }
 
-const getSettings = async () => {
+// Another credential is checked first: the open address is only left once the new one works.
+const getSettings = async (credential = jwt.value) => {
+    const isCurrent = credential === jwt.value;
     try {
-        if (typeof jwt.value != 'string' || jwt.value.trim() === '' || jwt.value === 'undefined') {
+        if (typeof credential != 'string' || credential.trim() === '' || credential === 'undefined') {
             return "";
         }
-        const res = await apiFetch("/api/settings");;
+        const res = await apiFetch("/api/settings", { jwt: credential });
+        if (isCurrent && credential !== jwt.value) return "";
+        jwt.value = credential;
         settings.value = {
             address: res["address"],
             auto_reply: res["auto_reply"],
             send_balance: res["send_balance"],
         };
     } catch (error) {
-        if (error instanceof ApiRequestError
+        if (isCurrent && error instanceof ApiRequestError
             && error.status === 401
             && openSettings.value.fetched
             && !openSettings.value.needAuth

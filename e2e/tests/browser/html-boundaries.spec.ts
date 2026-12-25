@@ -72,7 +72,8 @@ test.describe('Browser HTML trust boundaries', () => {
     await expect(notificationLink).toHaveAttribute('rel', 'noopener noreferrer nofollow');
     await expect(notificationLink).toHaveAttribute('referrerpolicy', 'no-referrer');
 
-    await page.locator('.shell-nav-link').filter({ hasText: 'About' }).click();
+    await page.locator('.account-avatar').click();
+    await page.getByRole('menuitem', { name: 'About' }).click();
     const about = page.locator('.about-card');
     const aboutAnnouncement = about.getByRole('heading', { name: 'Maintenance window' }).locator('..');
     await expect(aboutAnnouncement).toBeVisible();
@@ -82,7 +83,7 @@ test.describe('Browser HTML trust boundaries', () => {
       'noopener noreferrer nofollow',
     );
 
-    await page.goto(`${FRONTEND_URL}/en/user`);
+    await page.goto(`${FRONTEND_URL}/en/login`);
     const providerButton = page.getByRole('button', { name: /Fixture Provider/ });
     await expect(providerButton).toBeVisible();
     await expect(page.locator('.n-button--loading')).toHaveCount(0);
