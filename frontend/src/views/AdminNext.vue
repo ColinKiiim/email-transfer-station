@@ -41,6 +41,7 @@ import {
     formatNumber,
 } from '../admin/admin-formatters'
 import {
+    DEFAULT_VIEW,
     SIDEBAR_COLLAPSED_KEY,
     TABLE_SPECS as tableSpecs,
     VIEW_IDS,
@@ -117,7 +118,6 @@ const startMailColumnResize = (event) => {
 
 const live = reactive({
     overview: null,
-    statistics: null,
     domains: [],
     domainAutomation: null,
     mailDomains: [],
@@ -148,7 +148,7 @@ const sidebarCollapsed = ref(
         : localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'
 )
 
-const activeView = computed(() => VIEW_IDS.includes(ui.view) ? ui.view : 'overview')
+const activeView = computed(() => VIEW_IDS.includes(ui.view) ? ui.view : DEFAULT_VIEW)
 const pageTitle = computed(() => `${tNav(activeView.value)} · Email Transfer Station`)
 const detailContext = computed(() => ui.detailKind || activeView.value)
 const workerStatusLabel = computed(() => {
@@ -187,7 +187,6 @@ useHead({
 const clearAdminSessionState = () => {
     adminLoadGeneration += 1
     live.overview = null
-    live.statistics = null
     live.domains = []
     live.domainAutomation = null
     live.mailDomains = []
@@ -538,7 +537,6 @@ const pageLoadErrors = computed(() => {
     return []
 })
 const navBadges = computed(() => ({
-    overview: null,
     mails: explicitUnreadMailCount.value > 0
         ? { value: explicitUnreadMailCount.value, label: t('unreadCount', { count: formatNumber(explicitUnreadMailCount.value) }) }
         : null,
@@ -607,20 +605,6 @@ const activePanels = computed(() => {
 const selectRow = (kind, id) => {
     if (ui.selected[kind] !== undefined) {
         ui.selected[kind] = id
-    }
-    if (kind === 'flow' && activeView.value !== 'flow') {
-        ui.view = 'flow'
-        ui.detailKind = kind
-        ui.flowMode = 'detail'
-        detailOpen.value = false
-        persistView('flow')
-        replaceRouteQuery({
-            view: 'flow',
-            mailId: id,
-            mode: 'detail',
-        }, ['item'])
-        markAdminMailRead(mailRows.value.find((item) => item.id === id))
-        return
     }
     ui.detailKind = kind
     detailOpen.value = kind !== 'flow'
@@ -811,7 +795,6 @@ const workspaceModel = computed(() => ({
     canPrevPage: canPrevMailPage.value,
     canNextPage: canNextMailPage.value,
     mailTotalCount: live.mailTotalCount,
-    mailRows: mailRows.value,
     isAllVisibleSelected: isAllVisibleSelected.value,
     isSomeVisibleSelected: isSomeVisibleSelected.value,
     selectedMailCount: selectedMailCount.value,
@@ -821,15 +804,8 @@ const workspaceModel = computed(() => ({
     currentMail: currentMail.value,
     currentRendererMail: currentRendererMail.value,
     isDetailParsing: isDetailParsing.value,
-    explicitUnreadMailCount: explicitUnreadMailCount.value,
     domainRows: domainRows.value,
     addressRows: addressRows.value,
-    // The overview never loads address rows; the statistics read carries the real total.
-    addressTotal: Number.isFinite(Number(live.statistics?.addressCount)) ? Number(live.statistics.addressCount) : addressRows.value.length,
-    blockingLoadErrors: blockingLoadErrors.value,
-    workerStatusLabel: workerStatusLabel.value,
-    workerStatusTone: workerStatusTone.value,
-    dbVersionLabel: dbVersionLabel.value,
     activePanels: activePanels.value,
 }))
 

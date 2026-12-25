@@ -61,10 +61,10 @@ test.describe('Admin console', () => {
       await expect(page).toHaveURL(/q=Admin(?:\+|%20)console/);
       await expect(page.locator('.mail-row', { hasText: subject })).toHaveCount(1);
 
-      await page.goto('/zh/admin?view=overview');
+      await page.goto('/zh/admin?view=identity');
       await page.goto(detailUrl);
       await page.goBack();
-      await expect(page).toHaveURL(/view=overview/);
+      await expect(page).toHaveURL(/view=identity/);
       await page.goForward();
       await expect(page).toHaveURL(/view=flow/);
       await expect(page.locator('.mail-row[aria-current="true"]', { hasText: subject })).toBeVisible();

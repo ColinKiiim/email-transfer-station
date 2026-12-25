@@ -580,10 +580,6 @@ export const MESSAGE_REGISTRY = {
   }
 ,
   "admin.nav": {
-    "overview": {
-      "en": "Overview",
-      "zh": "总览"
-    },
     "flow": {
       "en": "Inbox",
       "zh": "收件箱"
@@ -834,16 +830,6 @@ export const MESSAGE_REGISTRY = {
     "actionDisableDomain": { "en": "Disable domain", "zh": "停用域名" }
   },
   "admin.resource": {
-    "overviewAria": { "en": "Overview", "zh": "总览" },
-    "unreadCount": { "en": "{count} unread", "zh": "{count} 封未读" },
-    "version": { "en": "Version {version}", "zh": "版本 {version}" },
-    "recentActivity": { "en": "Recent mail", "zh": "最近邮件" },
-    "noRecentLogs": { "en": "No mail yet", "zh": "还没有收到邮件" },
-    "tableTime": { "en": "Time", "zh": "时间" },
-    "tableSender": { "en": "From", "zh": "发件人" },
-    "tableRecipient": { "en": "To", "zh": "收件人" },
-    "tableSubject": { "en": "Subject", "zh": "主题" },
-    "noSubject": { "en": "(No subject)", "zh": "(无主题)" },
     "allDomains": { "en": "All domains", "zh": "全部域名" },
     "countAddresses": { "en": "{count} addresses", "zh": "共 {count} 个地址" },
     "countDomains": { "en": "{count} domains", "zh": "共 {count} 个域名" },

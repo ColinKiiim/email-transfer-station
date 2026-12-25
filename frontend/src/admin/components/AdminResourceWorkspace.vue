@@ -16,7 +16,6 @@ const props = defineProps({
 
 const { t: tCol } = useScopedI18n('admin.column')
 const { t } = useScopedI18n('admin.resource')
-const { t: tNav } = useScopedI18n('admin.nav')
 const { t: tCommon } = useScopedI18n('common')
 
 // Items for the "More" menu at the end of each row.
@@ -49,10 +48,6 @@ const domainMenuItems = (row) => [
         ? [{ label: t('disable'), danger: true, disabled: rowLocked(row), run: () => props.actions.handleDomainRowAction(row, 'domain-disable') }]
         : []),
 ]
-
-const recentMails = computed(() => {
-    return (props.model.mailRows || []).slice(0, 6)
-})
 
 const addressDomainStats = computed(() => {
     const counts = {}
@@ -89,69 +84,10 @@ const columnClass = (column) => [
     `col-${column.key || column.main || column.type}`,
     { num: column.type === 'number', 'text-right': isTextRight(column), 'text-center': column.type === 'status' },
 ]
-
-const overviewCards = computed(() => [
-    {
-        view: 'flow',
-        value: formatNumber(props.model.mailTotalCount ?? props.model.mailRows.length),
-        note: t('unreadCount', { count: formatNumber(props.model.explicitUnreadMailCount) }),
-    },
-    { view: 'identity', value: formatNumber(props.model.addressTotal) },
-    { view: 'routing', value: formatNumber(props.model.domainRows.length) },
-    {
-        view: 'ops',
-        value: props.model.workerStatusLabel,
-        note: props.model.dbVersionLabel && t('version', { version: props.model.dbVersionLabel }),
-        warn: props.model.workerStatusTone === 'warn' || props.model.blockingLoadErrors.length > 0,
-    },
-])
 </script>
 
 <template>
-    <div v-if="model.activeView === 'overview'" class="overview-dashboard" :aria-label="t('overviewAria')">
-        <div class="overview-grid">
-            <button v-for="card in overviewCards" :key="card.view" type="button" class="overview-card"
-                :class="{ warn: card.warn }" @click="actions.setView(card.view)">
-                <span class="card-label">{{ tNav(card.view) }}</span>
-                <strong class="card-value">{{ card.value }}</strong>
-                <span v-if="card.note" class="card-note">{{ card.note }}</span>
-            </button>
-        </div>
-        <section class="panel overview-stream-panel">
-            <div class="panel-head">
-                <div>
-                    <h2>{{ t('recentActivity') }}</h2>
-                </div>
-            </div>
-            <div class="table-wrap">
-                <table v-if="recentMails.length" class="overview-table">
-                    <thead>
-                        <tr>
-                            <th>{{ t('tableTime') }}</th>
-                            <th>{{ t('tableSender') }}</th>
-                            <th>{{ t('tableRecipient') }}</th>
-                            <th>{{ t('tableSubject') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="mail in recentMails" :key="mail.id" tabindex="0"
-                            @click="actions.selectRow('flow', mail.id)">
-                            <td class="time-text">{{ mail.time }}</td>
-                            <td class="cell-truncate" :title="mail.sender">{{ mail.sender || '-' }}</td>
-                            <td class="cell-truncate" :title="mail.to"><strong>{{ mail.to || '-' }}</strong></td>
-                            <td class="cell-truncate">{{ mail.subject || t('noSubject') }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div v-else-if="model.isLoaded" class="empty-pad">
-                    <p class="text-muted">{{ t('noRecentLogs') }}</p>
-                </div>
-            </div>
-        </section>
-    </div>
-
-    <!-- Regular Resource View Grid -->
-    <div v-else class="view-grid">
+    <div class="view-grid">
         <section v-for="panel in model.activePanels" :key="panel.id" class="panel" :class="`panel-${panel.id}`">
             <!-- Primary Panel Toolbar: Standard 48px height across all views -->
             <div v-if="isPrimaryPanel(panel)" class="workspace-toolbar">

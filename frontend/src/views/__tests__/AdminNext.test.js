@@ -86,7 +86,6 @@ const fixtureResponse = async (path, options = {}) => {
         if (runtime.overviewPromise) return runtime.overviewPromise
         return { totals: {}, domains: [] }
     }
-    if (path === '/api/admin/statistics') return {}
     if (path === '/api/admin/domains') return { results: runtime.domains }
     if (path === '/api/admin/mail_domains') return { results: [] }
     if (path === '/api/admin/mail_addresses') return { results: [] }
@@ -283,6 +282,14 @@ describe('AdminNext behavior baseline', () => {
         expect(failed.wrapper.find('#admin-auth-title').exists()).toBe(true)
         expect(failed.wrapper.find('.admin-next.ets-shell').exists()).toBe(false)
         failed.wrapper.unmount()
+    })
+
+    it('opens the inbox, also from an old link to the removed overview', async () => {
+        for (const path of ['/admin', '/admin?view=overview']) {
+            const { wrapper } = await mountAdmin({ path })
+            expect(wrapper.find('.mail-row').exists()).toBe(true)
+            wrapper.unmount()
+        }
     })
 
     it('deletes one mail only on the second press of its button', async () => {

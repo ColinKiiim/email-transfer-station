@@ -2,6 +2,7 @@ import { watch } from 'vue'
 
 import { queryValue } from './admin-formatters'
 import {
+    DEFAULT_VIEW,
     FLOW_STATUS_OPTIONS,
     VIEW_IDS,
 } from './admin-view-config'
@@ -18,7 +19,7 @@ export const createInitialAdminRouteState = (query = {}, storage) => {
     const storedView = storage?.getItem?.(VIEW_STORAGE_KEY) || ''
     const initialView = VIEW_IDS.includes(queryView)
         ? queryView
-        : (queryView ? 'overview' : (VIEW_IDS.includes(storedView) ? storedView : 'overview'))
+        : (!queryView && VIEW_IDS.includes(storedView) ? storedView : DEFAULT_VIEW)
     return {
         view: initialView,
         query: queryValue(query.q),
@@ -96,9 +97,9 @@ export const useAdminRouteState = ({ route, router, ui, detailOpen, storage }) =
     watch(() => route.query.view, (value) => {
         const nextView = queryValue(value)
         if (!VIEW_IDS.includes(nextView)) {
-            applyView('overview')
-            persistView('overview')
-            replaceRouteQuery({ view: 'overview' }, ['mailId', 'item', 'mode'])
+            applyView(DEFAULT_VIEW)
+            persistView(DEFAULT_VIEW)
+            replaceRouteQuery({ view: DEFAULT_VIEW }, ['mailId', 'item', 'mode'])
             return
         }
         if (nextView !== ui.view) applyView(nextView)
@@ -116,7 +117,7 @@ export const useAdminRouteState = ({ route, router, ui, detailOpen, storage }) =
 
     const initialQueryView = queryValue(route.query.view)
     if (initialQueryView && !VIEW_IDS.includes(initialQueryView)) {
-        replaceRouteQuery({ view: 'overview' }, ['mailId', 'item', 'mode'])
+        replaceRouteQuery({ view: DEFAULT_VIEW }, ['mailId', 'item', 'mode'])
     }
 
     return {

@@ -1,6 +1,7 @@
 import { errorMessage } from '../utils/api-error'
 import { api } from '../api'
 import { createAdminRequestId } from '../security/admin-request'
+import { DEFAULT_VIEW } from './admin-view-config'
 
 const ADMIN_MAIL_PAGE_LIMIT = 25
 // The most rows the Worker returns at once.
@@ -38,7 +39,6 @@ export const createAdminApi = (fetcher, { requestIdFactory = createAdminRequestI
     })),
 
     getOverview: () => fetcher('/api/admin/overview'),
-    getStatistics: () => fetcher('/api/admin/statistics'),
     listDomains: () => fetcher('/api/admin/domains'),
     listMailDomains: () => fetcher('/api/admin/mail_domains'),
     listMailAddresses: () => fetcher('/api/admin/mail_addresses'),
@@ -175,7 +175,6 @@ const finiteNumber = (value) => Number.isFinite(Number(value)) ? Number(value) :
 
 export const normalizeAdminSnapshot = (raw, errors = []) => ({
     overview: raw.overview ?? null,
-    statistics: raw.statistics ?? null,
     domains: resultRows(raw.domains),
     domainAutomation: raw.domains?.cloudflare_automation || null,
     mailDomains: resultRows(raw.mailDomains),
@@ -197,7 +196,6 @@ export const normalizeAdminSnapshot = (raw, errors = []) => ({
 })
 
 export const VIEW_SNAPSHOT_KEYS = {
-    overview: ['overview', 'statistics', 'domains', 'domainAutomation', 'mailDomains', 'mails', 'mailTotalCount', 'mailUnreadCount', 'workerConfig', 'dbVersion'],
     flow: ['workerConfig', 'dbVersion', 'domains', 'domainAutomation', 'mailDomains', 'mailAddresses', 'mails', 'mailTotalCount', 'mailUnreadCount'],
     identity: ['workerConfig', 'dbVersion', 'domains', 'domainAutomation', 'addresses', 'users', 'userTotalCount'],
     routing: ['overview', 'workerConfig', 'dbVersion', 'domains', 'domainAutomation', 'mailDomains'],
@@ -213,14 +211,6 @@ const SHARED_STATUS_READS = [
 ]
 
 const VIEW_READS = {
-    overview: [
-        ...SHARED_STATUS_READS,
-        ['overview', 'overview', 'getOverview'],
-        ['statistics', 'statistics', 'getStatistics'],
-        ['domains', 'domains', 'listDomains'],
-        ['mailDomains', 'mail domains', 'listMailDomains'],
-        ['mails', 'mails', 'listMails'],
-    ],
     flow: [
         ...SHARED_STATUS_READS,
         ['domains', 'domains', 'listDomains'],
@@ -262,9 +252,9 @@ const VIEW_READS = {
     authenticators: [...SHARED_STATUS_READS],
 }
 
-export const loadAdminViewSnapshot = async (client = adminApi, view = 'overview', args = {}) => {
+export const loadAdminViewSnapshot = async (client = adminApi, view = DEFAULT_VIEW, args = {}) => {
     const errors = []
-    const reads = VIEW_READS[view] || VIEW_READS.overview
+    const reads = VIEW_READS[view] || VIEW_READS[DEFAULT_VIEW]
     const safeRead = async ([key, label, method, shouldRecord = true]) => {
         try {
             return [key, await client[method](args[method])]

@@ -4,14 +4,14 @@ export const FLOW_STATUS_OPTIONS = ['all', 'unread', 'read', 'attachment']
 export const SIDEBAR_COLLAPSED_KEY = 'ets-admin-next-sidebar-collapsed'
 
 // Titles come from `admin.nav.<view id>`.
-export const VIEW_IDS = ['overview', 'flow', 'identity', 'routing', 'delivery', 'users', 'authenticators', 'ops']
+export const VIEW_IDS = ['flow', 'identity', 'routing', 'delivery', 'users', 'authenticators', 'ops']
+export const DEFAULT_VIEW = 'flow'
 
 /** `labelKey` and each item's `id` resolve against the `admin.nav` namespace. */
 export const NAV_GROUPS = [
     {
         labelKey: 'groupWorkbench',
         items: [
-            { id: 'overview', badgeKey: 'overview', icon: 'overview' },
             { id: 'flow', badgeKey: 'mails', icon: 'flow' },
         ],
     },
@@ -34,7 +34,6 @@ export const NAV_GROUPS = [
 ]
 
 export const ICON_SHAPES = {
-    overview: [{ tag: 'path', attrs: { d: 'M4 13h7V4H4zM13 20h7V4h-7zM4 20h7v-5H4z' } }],
     flow: [{ tag: 'path', attrs: { d: 'M4 6h16v12H4z' } }, { tag: 'path', attrs: { d: 'm4 7 8 6 8-6' } }],
     identity: [{ tag: 'path', attrs: { d: 'M4 7h16v10H4z' } }, { tag: 'path', attrs: { d: 'M8 11h5M8 14h8' } }],
     routing: [
