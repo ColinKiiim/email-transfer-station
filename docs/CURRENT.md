@@ -2,6 +2,21 @@
 
 Updated: 2026-12-26 (Asia/Singapore)
 
+## New addresses keep dots, hyphens and underscores — 2026-12-26
+
+- `newAddress` silently removed everything but a-z and 0-9, so
+  `gmail-junyu.chatgpt@…` became `gmailjunyuchatgpt@…` and the real address
+  could not be owned or shared. The default rule in `worker/src/common.ts` now
+  keeps `.`, `_` and `-`, except dots at either end or in a row (878382a,
+  `__tests__/address_name.test.ts`). `ADDRESS_REGEX` still overrides it.
+  Capital letters are still removed.
+
+Worker deployed from this machine: version
+`9d2913d4-0bac-405d-9ff2-2f685da860be`. CI run
+51965832221 passed and Deploy run 51966018071 deployed Pages (Worker skipped in
+Actions as before).
+Not checked: creating and sharing such an address in signed-in production.
+
 ## One inbox, plain white, neutral wording — 2026-12-26
 
 - One inbox (0c5aba8, baa2b6d; sketch approved by the owner): `/` opens on
