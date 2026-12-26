@@ -45,7 +45,7 @@ const COMMANDS = [
     },
     {
         command: "new",
-        description: "新建邮箱, /new <name>@<domain>, name[a-z0-9]有效, 为空随机生成, @domain可选 | Create address, /new <name>@<domain>, name[a-z0-9] valid, empty=random, @domain optional"
+        description: "新建邮箱, /new <name>@<domain>, name[a-z0-9._-]有效, 为空随机生成, @domain可选 | Create address, /new <name>@<domain>, name[a-z0-9._-] valid, empty=random, @domain optional"
     },
     {
         command: "address",

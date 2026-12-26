@@ -24,7 +24,8 @@ import {
 import { deleteAddressS3Objects } from './mails_api/s3_attachment';
 import { parseMail } from './email/mail_parser';
 
-const DEFAULT_NAME_REGEX = /[^a-z0-9]/g;
+// Removes what a mailbox name cannot hold, including dots at either end or in a row.
+const DEFAULT_NAME_REGEX = /[^a-z0-9._-]|^\.+|\.+$|\.(?=\.)/g;
 const DEFAULT_RANDOM_SUBDOMAIN_LENGTH = 8;
 const LOWERCASE_ALPHANUMERIC = "abcdefghijklmnopqrstuvwxyz0123456789";
 const MAX_RANDOM_SUBDOMAIN_ATTEMPTS = 5;
